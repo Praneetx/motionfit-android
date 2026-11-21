@@ -41,6 +41,7 @@
     <dimen name="touch_min">48dp</dimen>
     <dimen name="row_height">60dp</dimen>
     <dimen name="hairline">1dp</dimen>
+    <dimen name="input_focus_stroke">2dp</dimen>
     <dimen name="ring_size">228dp</dimen>
     <dimen name="ring_stroke">10dp</dimen>
     <dimen name="ring_value_width">180dp</dimen>

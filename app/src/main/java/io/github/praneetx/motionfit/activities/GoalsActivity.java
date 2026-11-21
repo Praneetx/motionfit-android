@@ -167,7 +167,6 @@ public class GoalsActivity extends AppCompatActivity {
 
         OperationResult result = goalRepository.saveGoal(steps.value, minutes.value);
         if (result.isSuccess()) {
-            Toast.makeText(this, R.string.goals_saved, Toast.LENGTH_SHORT).show();
             finish();
         } else {
             Toast.makeText(this, result.getMessage(), Toast.LENGTH_LONG).show();

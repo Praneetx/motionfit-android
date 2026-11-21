@@ -47,12 +47,8 @@
 
                         <ImageButton
                             android:id="@+id/btnPrevDay"
-                            android:layout_width="@dimen/touch_min"
-                            android:layout_height="@dimen/touch_min"
-                            android:background="?attr/selectableItemBackgroundBorderless"
+                            style="@style/Widget.Wise.IconButton"
                             android:contentDescription="@string/content_desc_previous_day"
-                            android:padding="@dimen/spacing_sm"
-                            android:scaleType="centerInside"
                             android:src="@drawable/ic_chevron_left"
                             app:tint="@color/ink" />
 
@@ -70,12 +66,8 @@
 
                         <ImageButton
                             android:id="@+id/btnNextDay"
-                            android:layout_width="@dimen/touch_min"
-                            android:layout_height="@dimen/touch_min"
-                            android:background="?attr/selectableItemBackgroundBorderless"
+                            style="@style/Widget.Wise.IconButton"
                             android:contentDescription="@string/content_desc_next_day"
-                            android:padding="@dimen/spacing_sm"
-                            android:scaleType="centerInside"
                             android:src="@drawable/ic_chevron_right"
                             app:tint="@color/ink" />
                     </LinearLayout>
@@ -90,12 +82,8 @@
 
                 <ImageButton
                     android:id="@+id/btnQuickAdd"
-                    android:layout_width="@dimen/touch_min"
-                    android:layout_height="@dimen/touch_min"
-                    android:background="@drawable/bg_icon_circular"
+                    style="@style/Widget.Wise.IconButton"
                     android:contentDescription="@string/content_desc_add"
-                    android:padding="@dimen/spacing_md"
-                    android:scaleType="centerInside"
                     android:src="@drawable/ic_add"
                     app:tint="@color/ink" />
             </LinearLayout>
@@ -175,14 +163,6 @@
                             android:autoSizeTextType="uniform"
                             android:maxLines="1"
                             android:singleLine="true" />
-
-                        <TextView
-                            android:id="@+id/stepsPercent"
-                            style="@style/Text.Wise.Caption.OnDark"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_xs"
-                            android:alpha="0.8" />
                     </LinearLayout>
                 </FrameLayout>
 

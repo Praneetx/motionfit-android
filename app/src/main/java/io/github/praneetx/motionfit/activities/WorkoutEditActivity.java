@@ -261,7 +261,6 @@ public class WorkoutEditActivity extends AppCompatActivity {
                 .setPositiveButton(R.string.action_delete, (dialog, which) -> {
                     OperationResult result = workoutRepository.delete(existingWorkout.getId());
                     if (result.isSuccess()) {
-                        Toast.makeText(this, R.string.workout_deleted, Toast.LENGTH_SHORT).show();
                         finish();
                     } else {
                         Toast.makeText(this, result.getMessage(), Toast.LENGTH_LONG).show();

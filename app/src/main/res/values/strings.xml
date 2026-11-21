@@ -48,14 +48,14 @@
     <string name="dashboard_goal_of_steps">of %1$s steps goal</string>
     <string name="dashboard_goal_of_minutes">of %1$s min goal</string>
     <string name="dashboard_recent_title">Recent workouts</string>
-    <string name="dashboard_empty_recent">No workouts recorded yet.\nTap “Add workout” to start.</string>
+    <string name="dashboard_empty_recent">No workouts recorded yet.</string>
     <string name="dashboard_empty_title">No activity yet</string>
     <string name="dashboard_error_title">Could not load this day</string>
     <string name="dashboard_error">Could not load your activity data. Please try again.</string>
-    <string name="dashboard_no_steps_yet">No steps logged for this day yet.</string>
+    <string name="dashboard_no_steps_yet">Log today’s count to get started.</string>
     <string name="content_desc_previous_day">Previous day</string>
     <string name="content_desc_next_day">Next day</string>
-    <string name="dashboard_edit_steps">Edit steps</string>
+    <string name="dashboard_edit_steps">Log steps</string>
     <string name="dashboard_edit_steps_on_date">Edit steps for %1$s</string>
     <string name="dashboard_date_description">Selected date: %1$s</string>
     <string name="dashboard_steps_value_description">%1$s steps, %2$s of %3$s goal</string>
@@ -95,14 +95,14 @@
     <string name="tracking_status_description">Automatic counting status: %1$s</string>
 
     <!-- Workouts -->
-    <string name="workouts_empty">No workouts yet.\nAdd your first workout to see it here.</string>
+    <string name="workouts_empty">No workouts yet.</string>
     <string name="workouts_error_title">Could not load workouts</string>
     <string name="workouts_error">Could not load your workout history. Please try again.</string>
     <string name="workouts_filter_all">All types</string>
     <string name="workout_duration_value">%1$d min</string>
-    <string name="workout_row_meta">%1$s · %2$s</string>
-    <string name="workout_row_meta_running">%1$s · %2$s · %3$s steps</string>
-    <string name="workout_row_meta_running_no_steps">%1$s · %2$s · steps unavailable</string>
+    <string name="workout_row_meta">%1$s, %2$s</string>
+    <string name="workout_row_meta_running">%1$s, %2$s, %3$s steps</string>
+    <string name="workout_row_meta_running_no_steps">%1$s, %2$s, steps unavailable</string>
     <string name="workout_running_metrics_title">Recorded run</string>
     <string name="workout_running_metrics_caption">Exact values saved by Running mode. Steps are read-only.</string>
     <string name="workout_recorded_duration_label">Recorded duration</string>
@@ -113,7 +113,6 @@
     <string name="workout_notes_label">Notes: %1$s</string>
     <string name="workout_delete_title">Delete workout?</string>
     <string name="workout_delete_message">This workout will be permanently removed. This cannot be undone.</string>
-    <string name="workout_deleted">Workout deleted.</string>
     <string name="workout_delete_failed">Could not delete the workout.</string>
     <string name="workout_missing">This workout could not be found.</string>
 
@@ -141,7 +140,6 @@
     <string name="goals_decrease_minutes">Decrease daily workout minutes goal</string>
     <string name="goals_increase_minutes">Increase daily workout minutes goal</string>
     <string name="goals_help">Goals drive the dashboard progress bars. Changing a goal never changes past records.</string>
-    <string name="goals_saved">Goals updated.</string>
     <string name="goals_save_failed">Could not save the goals.</string>
     <string name="goals_invalid">Goals must be whole numbers greater than zero.</string>
 
@@ -158,7 +156,7 @@
     <string name="progress_chart_title">Steps per day</string>
     <string name="chart_accessibility_summary">Chart with %1$d bars. Highest value %2$d.</string>
     <string name="progress_empty_title">No activity for this period</string>
-    <string name="progress_empty">No activity recorded for this period.</string>
+    <string name="progress_empty">Log steps or shift the period.</string>
     <string name="progress_error_title">Could not load progress</string>
     <string name="progress_error">Could not load your progress data. Please try again.</string>
     <string name="progress_period_description">Showing %1$s</string>
@@ -206,7 +204,6 @@
     <string name="settings_cleared">All local data cleared.</string>
     <string name="settings_clear_failed">Could not clear the data.</string>
     <string name="settings_version_format">Version %1$s</string>
-    <string name="settings_built_with">Java + Kotlin + XML + SQLite — fully offline</string>
     <string name="settings_about_text">Motionfit records your daily steps, workouts and goals entirely on your device.\n\nNo account, no analytics, no internet permission. Distance tracking and calorie estimation are not included.</string>
     <string name="settings_go_goals">Edit fitness goals</string>
     <string name="settings_go_progress">View progress summaries</string>
@@ -261,8 +258,7 @@
     <string name="progress_steps_this_period">Steps this period</string>
     <string name="progress_average">Average per day</string>
     <string name="progress_step_history_title">Step history</string>
-    <string name="progress_step_history_caption">The 7 most recent recorded days, newest first.</string>
-    <string name="progress_step_history_empty">No step history yet. Log today’s steps to start your history.</string>
+    <string name="progress_step_history_empty">Log today’s steps to start your history.</string>
     <string name="progress_step_history_action">View all</string>
     <string name="chart_minutes_title">Workout time</string>
     <string name="chart_workouts_title">Workout count</string>

@@ -36,12 +36,8 @@
 
                 <ImageButton
                     android:id="@+id/btnCloseRunning"
-                    android:layout_width="@dimen/touch_min"
-                    android:layout_height="@dimen/touch_min"
-                    android:background="?attr/selectableItemBackgroundBorderless"
+                    style="@style/Widget.Wise.IconButton"
                     android:contentDescription="@string/running_close"
-                    android:padding="@dimen/spacing_md"
-                    android:scaleType="centerInside"
                     android:src="@drawable/ic_chevron_left"
                     app:tint="@color/ink" />
 

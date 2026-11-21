@@ -35,12 +35,8 @@
 
                 <ImageButton
                     android:id="@+id/btnBack"
-                    android:layout_width="@dimen/touch_min"
-                    android:layout_height="@dimen/touch_min"
-                    android:background="@drawable/bg_icon_circular"
+                    style="@style/Widget.Wise.IconButton"
                     android:contentDescription="@string/action_back"
-                    android:padding="@dimen/spacing_md"
-                    android:scaleType="centerInside"
                     android:src="@drawable/ic_arrow_back"
                     app:tint="@color/ink" />
 

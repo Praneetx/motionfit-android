@@ -87,13 +87,14 @@
                         android:id="@+id/switchAutoSteps"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/spacing_md"
                         android:minHeight="@dimen/touch_min"
                         android:minWidth="@dimen/touch_min" />
                 </LinearLayout>
 
                 <TextView
                     android:id="@+id/autoStepsStatus"
-                    style="@style/Text.Wise.MetricLarge"
+                    style="@style/Text.Wise.Metric"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/spacing_sm"
@@ -168,6 +169,7 @@
                         android:id="@+id/switchReminder"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/spacing_md"
                         android:minHeight="@dimen/touch_min"
                         android:minWidth="@dimen/touch_min" />
                 </LinearLayout>

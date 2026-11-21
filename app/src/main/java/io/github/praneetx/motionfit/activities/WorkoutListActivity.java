@@ -155,7 +155,6 @@ public class WorkoutListActivity extends AppCompatActivity implements WorkoutAda
                 .setPositiveButton(R.string.action_delete, (dialog, which) -> {
                     OperationResult result = workoutRepository.delete(workout.getId());
                     if (result.isSuccess()) {
-                        Toast.makeText(this, R.string.workout_deleted, Toast.LENGTH_SHORT).show();
                         loadWorkouts();
                     } else {
                         Toast.makeText(this, result.getMessage(), Toast.LENGTH_LONG).show();

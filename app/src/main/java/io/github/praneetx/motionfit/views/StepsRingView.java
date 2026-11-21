@@ -63,7 +63,7 @@ public class StepsRingView extends ProgressBar {
         trackPaint.setStyle(Paint.Style.STROKE);
         trackPaint.setStrokeWidth(strokeWidth);
         trackPaint.setStrokeCap(Paint.Cap.ROUND);
-        trackPaint.setColor(context.getColor(R.color.ink_deep));
+        trackPaint.setColor(context.getColor(R.color.ring_track));
 
         progressPaint.setStyle(Paint.Style.STROKE);
         progressPaint.setStrokeWidth(strokeWidth);

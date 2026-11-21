@@ -163,7 +163,7 @@ public class BarChartView extends View {
         baselinePaint.setStrokeWidth(Math.max(1f, density));
 
         labelPaint.setColor(labelColor);
-        labelPaint.setTextSize(9f * scaledDensity);
+        labelPaint.setTextSize(11f * scaledDensity);
         labelPaint.setTextAlign(Paint.Align.CENTER);
 
         emptyPaint.setColor(emptyColor);
@@ -234,7 +234,16 @@ public class BarChartView extends View {
             canvas.drawLine(left, goalY, right, goalY, goalPaint);
         }
 
-        int labelEvery = count <= 7 ? 1 : (int) Math.ceil(count / 6.0);
+        // Narrow charts cannot fit every tick label at 11sp; draw every other
+        // label instead of letting them collide.
+        float widestLabel = 0f;
+        for (String label : labels) {
+            if (label != null) {
+                widestLabel = Math.max(widestLabel, labelPaint.measureText(label));
+            }
+        }
+        int labelEvery = Math.max(1,
+                (int) Math.ceil((widestLabel + 6f * density) / slot));
         for (int i = 0; i < count; i++) {
             if (i % labelEvery != 0 && i != count - 1) {
                 continue;

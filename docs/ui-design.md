@@ -16,19 +16,23 @@ Defined in `res/values/colors.xml`.
 | `primary_active` | `#CDFFAD` | goal line on the dark chart, ripples |
 | `primary_pale` | `#E2F6D5` | positive badge background |
 | `ink` | `#0E0F0C` | hero cards, nav pill, headings |
-| `ink_deep` | `#163300` | ring track, dark chart baseline |
+| `ink_deep` | `#163300` | dark chart baseline |
 | `body` | `#454745` | secondary text |
 | `mute` | `#5F615F` | captions, hints |
 | `canvas` | `#FFFFFF` | cards, inputs, circular icon buttons |
 | `canvas_soft` | `#E8EBE6` | screen canvas, status and navigation bars |
 | `positive` | `#2EAD4B` | success (never the lime brand colour) |
 | `negative` | `#D03238` | destructive actions and errors |
-| `accent_cyan` | `#38C8FF` | workout-minutes data only |
-| `accent_orange` | `#FFC091` | workout-count data only |
+| `accent_cyan` | `#0B7FA6` | workout-minutes data only |
+| `accent_orange` | `#B85F14` | workout-count data only |
+| `ring_track` | `#5A7046` | steps ring and segment track |
 
 Lime is reserved for primary actions and the key progress figure; success uses
 `positive` green. Cyan and orange appear **only** inside charts and progress bars,
-never on buttons or navigation.
+never on buttons or navigation. Their earlier pale values sat at 1.3 to 1.6:1
+against the sage track; these deep values clear the 3:1 a data graphic needs.
+`ring_track` does the same for the steps ring, where `ink_deep` disappeared at 0
+steps (1.4:1).
 
 **Elevation is surface contrast.** There are no shadows or gradients: cards are plain
 `LinearLayout`s with rounded drawables, so elevation is exactly zero.

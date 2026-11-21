@@ -10,6 +10,7 @@
 
 plugins {
     id 'com.android.application'
+    id 'org.jetbrains.kotlin.plugin.compose'
 }
 
 android {
@@ -39,6 +40,8 @@ android {
         // Settings shows the installed version from BuildConfig instead of a
         // hardcoded string.
         buildConfig true
+        // Compose compiles the ui/theme package added in this phase.
+        compose true
     }
 
     compileOptions {
@@ -60,10 +63,27 @@ dependencies {
     implementation 'com.google.android.material:material:1.14.0'
     implementation 'androidx.recyclerview:recyclerview:1.4.0'
 
+    // Compose foundation. Screens are still XML in this phase; only the theme
+    // package uses these libraries. BOM 2026.09.00 is the current stable line
+    // that compiles against SDK 37.0; the 1.13 BOM requires SDK 37.1.
+    def composeBom = platform('androidx.compose:compose-bom:2026.09.00')
+    implementation composeBom
+    implementation 'androidx.compose.ui:ui'
+    implementation 'androidx.compose.ui:ui-tooling-preview'
+    implementation 'androidx.compose.material3:material3'
+    // Hosts Compose content in the single-activity migration.
+    implementation 'androidx.activity:activity-compose:1.13.0'
+
+    // Preview rendering and layout inspection are debug-only.
+    debugImplementation 'androidx.compose.ui:ui-tooling'
+    debugImplementation 'androidx.compose.ui:ui-test-manifest'
+
     // Local JVM unit tests (no Android device required).
     testImplementation 'junit:junit:4.13.2'
 
     // Instrumented tests that run on an emulator / device.
+    androidTestImplementation composeBom
+    androidTestImplementation 'androidx.compose.ui:ui-test-junit4'
     androidTestImplementation 'androidx.test.ext:junit:1.3.0'
     androidTestImplementation 'androidx.test:runner:1.7.0'
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.7.0'

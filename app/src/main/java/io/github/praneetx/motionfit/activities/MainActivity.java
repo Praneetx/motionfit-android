@@ -53,7 +53,6 @@ public class MainActivity extends AppCompatActivity implements WorkoutAdapter.Li
     private TextView stepsValue;
     private TextView stepsGoalView;
     private StepsRingView stepsProgress;
-    private TextView stepsPercentView;
     private TextView workoutCountValue;
     private TextView workoutMinutesValue;
     private TextView workoutGoalView;
@@ -104,7 +103,6 @@ public class MainActivity extends AppCompatActivity implements WorkoutAdapter.Li
         stepsValue = findViewById(R.id.stepsValue);
         stepsGoalView = findViewById(R.id.stepsGoal);
         stepsProgress = findViewById(R.id.stepsProgress);
-        stepsPercentView = findViewById(R.id.stepsPercent);
         workoutCountValue = findViewById(R.id.workoutCountValue);
         workoutMinutesValue = findViewById(R.id.workoutMinutesValue);
         workoutGoalView = findViewById(R.id.workoutGoal);
@@ -172,7 +170,6 @@ public class MainActivity extends AppCompatActivity implements WorkoutAdapter.Li
         stepsGoalView.setText(getString(R.string.of_steps_goal,
                 FormatUtils.intText(data.stepGoal)));
         String stepPercent = GoalProgressCalculator.formatPercent(data.steps, data.stepGoal);
-        stepsPercentView.setText(stepPercent);
         stepsValue.setContentDescription(getString(R.string.dashboard_steps_value_description,
                 FormatUtils.intText(data.steps), stepPercent, FormatUtils.intText(data.stepGoal)));
         editStepsButton.setContentDescription(
@@ -265,7 +262,6 @@ public class MainActivity extends AppCompatActivity implements WorkoutAdapter.Li
                 .setPositiveButton(R.string.action_delete, (dialog, which) -> {
                     OperationResult result = workoutRepository.delete(workout.getId());
                     if (result.isSuccess()) {
-                        Toast.makeText(this, R.string.workout_deleted, Toast.LENGTH_SHORT).show();
                         loadDashboard();
                     } else {
                         Toast.makeText(this, result.getMessage(), Toast.LENGTH_LONG).show();

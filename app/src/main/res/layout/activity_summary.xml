@@ -86,12 +86,8 @@
 
                 <ImageButton
                     android:id="@+id/btnPrevPeriod"
-                    android:layout_width="@dimen/touch_min"
-                    android:layout_height="@dimen/touch_min"
-                    android:background="@drawable/bg_icon_circular"
+                    style="@style/Widget.Wise.IconButton"
                     android:contentDescription="@string/progress_prev"
-                    android:padding="@dimen/spacing_sm"
-                    android:scaleType="centerInside"
                     android:src="@drawable/ic_chevron_left"
                     app:tint="@color/ink" />
 
@@ -111,12 +107,8 @@
 
                 <ImageButton
                     android:id="@+id/btnNextPeriod"
-                    android:layout_width="@dimen/touch_min"
-                    android:layout_height="@dimen/touch_min"
-                    android:background="@drawable/bg_icon_circular"
+                    style="@style/Widget.Wise.IconButton"
                     android:contentDescription="@string/progress_next"
-                    android:padding="@dimen/spacing_sm"
-                    android:scaleType="centerInside"
                     android:src="@drawable/ic_chevron_right"
                     app:tint="@color/ink" />
             </LinearLayout>
@@ -406,12 +398,6 @@
                         android:minHeight="@dimen/touch_min"
                         android:text="@string/progress_step_history_action" />
                 </LinearLayout>
-
-                <TextView
-                    style="@style/Text.Wise.Caption"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/progress_step_history_caption" />
 
                 <TextView
                     android:id="@+id/progressStepHistoryEmpty"

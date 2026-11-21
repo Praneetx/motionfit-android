@@ -35,12 +35,8 @@
 
                 <ImageButton
                     android:id="@+id/btnAddWorkout"
-                    android:layout_width="@dimen/touch_min"
-                    android:layout_height="@dimen/touch_min"
-                    android:background="@drawable/bg_icon_circular"
+                    style="@style/Widget.Wise.IconButton"
                     android:contentDescription="@string/content_desc_add"
-                    android:padding="@dimen/spacing_md"
-                    android:scaleType="centerInside"
                     android:src="@drawable/ic_add"
                     app:tint="@color/ink" />
             </LinearLayout>
@@ -118,6 +114,7 @@
             android:layout_marginBottom="@dimen/nav_content_padding"
             android:layout_weight="1"
             android:background="@drawable/bg_wise_card"
+            android:gravity="center"
             android:orientation="vertical"
             android:paddingStart="@dimen/card_padding"
             android:paddingTop="@dimen/spacing_md"
