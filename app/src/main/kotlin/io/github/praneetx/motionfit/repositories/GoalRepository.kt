@@ -6,8 +6,10 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteException
 import android.util.Log
 
+import androidx.sqlite.db.SupportSQLiteDatabase
+
 import io.github.praneetx.motionfit.database.DatabaseContract
-import io.github.praneetx.motionfit.database.FitnessDatabaseHelper
+import io.github.praneetx.motionfit.database.MotionfitDatabase
 import io.github.praneetx.motionfit.models.FitnessGoal
 import io.github.praneetx.motionfit.utils.DateUtils
 import io.github.praneetx.motionfit.utils.OperationResult
@@ -17,25 +19,18 @@ import io.github.praneetx.motionfit.utils.OperationResult
  */
 class GoalRepository(context: Context) {
 
-    private val helper: FitnessDatabaseHelper = FitnessDatabaseHelper.getInstance(context)
+    private val database: MotionfitDatabase = MotionfitDatabase.getInstance(context)
 
     /** Returns the current goal, falling back to the defaults if it is missing. */
     fun getGoal(): FitnessGoal {
         try {
-            val db = helper.getReadableDatabase()
+            val db = database.openHelper.readableDatabase
             val cursor = db.query(
-                DatabaseContract.TABLE_FITNESS_GOALS,
-                arrayOf(
-                    DatabaseContract.COL_G_ID,
-                    DatabaseContract.COL_G_STEP_GOAL,
-                    DatabaseContract.COL_G_MINUTES_GOAL,
-                    DatabaseContract.COL_G_UPDATED_AT,
-                ),
-                DatabaseContract.COL_G_ID + " = ?",
+                "SELECT " + DatabaseContract.COL_G_ID + ", " + DatabaseContract.COL_G_STEP_GOAL +
+                    ", " + DatabaseContract.COL_G_MINUTES_GOAL + ", " + DatabaseContract.COL_G_UPDATED_AT +
+                    " FROM " + DatabaseContract.TABLE_FITNESS_GOALS +
+                    " WHERE " + DatabaseContract.COL_G_ID + " = ?",
                 arrayOf("1"),
-                null,
-                null,
-                null,
             )
             cursor.use {
                 if (it.moveToFirst()) {
@@ -68,7 +63,7 @@ class GoalRepository(context: Context) {
             return OperationResult.error("Daily workout goal must be greater than zero.")
         }
         return try {
-            val db = helper.getWritableDatabase()
+            val db = database.openHelper.writableDatabase
             val values = ContentValues()
             values.put(DatabaseContract.COL_G_STEP_GOAL, dailyStepGoal)
             values.put(DatabaseContract.COL_G_MINUTES_GOAL, dailyWorkoutMinutesGoal)
@@ -76,17 +71,17 @@ class GoalRepository(context: Context) {
 
             val rowsUpdated = db.update(
                 DatabaseContract.TABLE_FITNESS_GOALS,
+                SQLiteDatabase.CONFLICT_NONE,
                 values,
                 DatabaseContract.COL_G_ID + " = ?",
                 arrayOf("1"),
             )
             if (rowsUpdated == 0) {
                 values.put(DatabaseContract.COL_G_ID, 1)
-                db.insertWithOnConflict(
+                db.insert(
                     DatabaseContract.TABLE_FITNESS_GOALS,
-                    null,
-                    values,
                     SQLiteDatabase.CONFLICT_REPLACE,
+                    values,
                 )
             }
             OperationResult.ok()

@@ -8,14 +8,14 @@ import static org.junit.Assert.assertTrue;
 
 import android.content.ContentValues;
 import android.content.Context;
-import android.database.DatabaseUtils;
 import android.database.sqlite.SQLiteDatabase;
+import androidx.sqlite.db.SupportSQLiteDatabase;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
 import io.github.praneetx.motionfit.database.DatabaseContract;
-import io.github.praneetx.motionfit.database.FitnessDatabaseHelper;
+import io.github.praneetx.motionfit.database.MotionfitDatabase;
 import io.github.praneetx.motionfit.models.DailySteps;
 import io.github.praneetx.motionfit.utils.OperationResult;
 
@@ -38,14 +38,14 @@ public class StepsRepositoryTest {
     private static final String OTHER_DATE = "2031-06-11";
 
     private StepsRepository repository;
-    private SQLiteDatabase db;
+    private SupportSQLiteDatabase db;
 
     @Before
     public void setUp() {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         assertTrue(new DataResetRepository(context).clearAllData().isSuccess());
         repository = new StepsRepository(context);
-        db = FitnessDatabaseHelper.getInstance(context).getWritableDatabase();
+        db = MotionfitDatabase.getInstance(context).getOpenHelper().getWritableDatabase();
     }
 
     @Test
@@ -74,6 +74,7 @@ public class StepsRepositoryTest {
         oldTimestamp.put(DatabaseContract.COL_DS_UPDATED_AT, "2000-01-01T00:00:00");
         assertEquals(1, db.update(
                 DatabaseContract.TABLE_DAILY_STEPS,
+                SQLiteDatabase.CONFLICT_NONE,
                 oldTimestamp,
                 DatabaseContract.COL_DS_DATE + " = ?",
                 new String[]{DATE}));
@@ -178,11 +179,8 @@ public class StepsRepositoryTest {
         assertTrue(repository.applySensorReading(DATE, 3000L).isSuccess());
         assertTrue(repository.applySensorReading(OTHER_DATE, 3100L).isSuccess());
 
-        assertEquals(1L, DatabaseUtils.queryNumEntries(
-                db,
-                DatabaseContract.TABLE_DAILY_STEPS,
-                DatabaseContract.COL_DS_DATE + " = ?",
-                new String[]{DATE}));
+        assertEquals(1L, countRowsWhere(db, DatabaseContract.TABLE_DAILY_STEPS,
+                DatabaseContract.COL_DS_DATE + " = ?", new String[]{DATE}));
         assertEquals(2, repository.getAll().size());
     }
 
@@ -246,8 +244,25 @@ public class StepsRepositoryTest {
         values.put(DatabaseContract.COL_DS_SOURCE, source);
         assertEquals(1, db.update(
                 DatabaseContract.TABLE_DAILY_STEPS,
+                SQLiteDatabase.CONFLICT_NONE,
                 values,
                 DatabaseContract.COL_DS_DATE + " = ?",
                 new String[]{DATE}));
+    }
+
+    private static long countRows(SupportSQLiteDatabase db, String table) {
+        try (android.database.Cursor cursor = db.query("SELECT COUNT(*) FROM " + table)) {
+            cursor.moveToFirst();
+            return cursor.getLong(0);
+        }
+    }
+
+    private static long countRowsWhere(SupportSQLiteDatabase db, String table,
+                                       String where, String[] args) {
+        try (android.database.Cursor cursor = db.query(
+                "SELECT COUNT(*) FROM " + table + " WHERE " + where, args)) {
+            cursor.moveToFirst();
+            return cursor.getLong(0);
+        }
     }
 }

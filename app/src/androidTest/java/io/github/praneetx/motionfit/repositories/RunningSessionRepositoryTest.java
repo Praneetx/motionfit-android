@@ -7,14 +7,13 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
-import android.database.DatabaseUtils;
-import android.database.sqlite.SQLiteDatabase;
+import androidx.sqlite.db.SupportSQLiteDatabase;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
 import io.github.praneetx.motionfit.database.DatabaseContract;
-import io.github.praneetx.motionfit.database.FitnessDatabaseHelper;
+import io.github.praneetx.motionfit.database.MotionfitDatabase;
 import io.github.praneetx.motionfit.logic.RunningStatus;
 import io.github.praneetx.motionfit.models.RunningSession;
 import io.github.praneetx.motionfit.models.Workout;
@@ -39,7 +38,7 @@ public class RunningSessionRepositoryTest {
 
     private RunningSessionRepository repository;
     private WorkoutRepository workoutRepository;
-    private SQLiteDatabase db;
+    private SupportSQLiteDatabase db;
 
     @Before
     public void setUp() {
@@ -47,7 +46,7 @@ public class RunningSessionRepositoryTest {
         assertTrue(new DataResetRepository(context).clearAllData().isSuccess());
         repository = new RunningSessionRepository(context);
         workoutRepository = new WorkoutRepository(context);
-        db = FitnessDatabaseHelper.getInstance(context).getWritableDatabase();
+        db = MotionfitDatabase.getInstance(context).getOpenHelper().getWritableDatabase();
     }
 
     @Test
@@ -296,6 +295,10 @@ public class RunningSessionRepositoryTest {
     }
 
     private long sessionCount() {
-        return DatabaseUtils.queryNumEntries(db, DatabaseContract.TABLE_RUNNING_SESSIONS);
+        try (android.database.Cursor cursor = db.query(
+                "SELECT COUNT(*) FROM " + DatabaseContract.TABLE_RUNNING_SESSIONS)) {
+            cursor.moveToFirst();
+            return cursor.getLong(0);
+        }
     }
 }

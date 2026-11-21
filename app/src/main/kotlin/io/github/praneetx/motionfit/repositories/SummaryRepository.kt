@@ -5,7 +5,7 @@ import android.database.sqlite.SQLiteException
 import android.util.Log
 
 import io.github.praneetx.motionfit.database.DatabaseContract
-import io.github.praneetx.motionfit.database.FitnessDatabaseHelper
+import io.github.praneetx.motionfit.database.MotionfitDatabase
 import io.github.praneetx.motionfit.logic.ActivitySummaryCalculator
 import io.github.praneetx.motionfit.logic.DayActivity
 import io.github.praneetx.motionfit.models.DaySummary
@@ -25,7 +25,7 @@ import java.util.HashMap
  */
 open class SummaryRepository(context: Context) {
 
-    private val helper: FitnessDatabaseHelper = FitnessDatabaseHelper.getInstance(context)
+    private val database: MotionfitDatabase = MotionfitDatabase.getInstance(context)
 
     /** Steps + workout totals for a single calendar day. */
     fun getDaySummary(dateIso: String?): DaySummary {
@@ -52,9 +52,9 @@ open class SummaryRepository(context: Context) {
         }
         val date = dateIso!!
 
-        val db = helper.readableDatabase
+        val db = database.openHelper.readableDatabase
 
-        val stepCursor = db.rawQuery(
+        val stepCursor = db.query(
             "SELECT " + DatabaseContract.COL_DS_STEPS +
                 " FROM " + DatabaseContract.TABLE_DAILY_STEPS +
                 " WHERE " + DatabaseContract.COL_DS_DATE + " = ?",
@@ -66,7 +66,7 @@ open class SummaryRepository(context: Context) {
             }
         }
 
-        val workoutCursor = db.rawQuery(
+        val workoutCursor = db.query(
             "SELECT COUNT(*), IFNULL(SUM(" + DatabaseContract.COL_W_DURATION + "), 0)" +
                 " FROM " + DatabaseContract.TABLE_WORKOUTS +
                 " WHERE " + DatabaseContract.COL_W_DATE + " = ?",
@@ -139,9 +139,9 @@ open class SummaryRepository(context: Context) {
         // index 0 = steps, index 1 = workoutMinutes, index 2 = workoutCount
         val perDay = HashMap<String, IntArray>()
 
-        val db = helper.readableDatabase
+        val db = database.openHelper.readableDatabase
 
-        val stepCursor = db.rawQuery(
+        val stepCursor = db.query(
             "SELECT " + DatabaseContract.COL_DS_DATE + ", " + DatabaseContract.COL_DS_STEPS +
                 " FROM " + DatabaseContract.TABLE_DAILY_STEPS +
                 " WHERE " + DatabaseContract.COL_DS_DATE + " BETWEEN ? AND ?",
@@ -155,7 +155,7 @@ open class SummaryRepository(context: Context) {
             }
         }
 
-        val workoutCursor = db.rawQuery(
+        val workoutCursor = db.query(
             "SELECT " + DatabaseContract.COL_W_DATE +
                 ", COUNT(*)" +
                 ", IFNULL(SUM(" + DatabaseContract.COL_W_DURATION + "), 0)" +

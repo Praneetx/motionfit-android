@@ -8,14 +8,15 @@ import static org.junit.Assert.assertTrue;
 
 import android.content.ContentValues;
 import android.content.Context;
-import android.database.DatabaseUtils;
 import android.database.sqlite.SQLiteDatabase;
+
+import androidx.sqlite.db.SupportSQLiteDatabase;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
 import io.github.praneetx.motionfit.database.DatabaseContract;
-import io.github.praneetx.motionfit.database.FitnessDatabaseHelper;
+import io.github.praneetx.motionfit.database.MotionfitDatabase;
 import io.github.praneetx.motionfit.logic.ActivitySummaryCalculator;
 import io.github.praneetx.motionfit.logic.DayActivity;
 import io.github.praneetx.motionfit.models.AppSettings;
@@ -170,7 +171,7 @@ public class DatabaseInstrumentedTest {
 
     @Test
     public void clearAllData_removesRunningSessionAndResetsNewSettings() {
-        SQLiteDatabase db = FitnessDatabaseHelper.getInstance(context).getWritableDatabase();
+        SupportSQLiteDatabase db = MotionfitDatabase.getInstance(context).getOpenHelper().getWritableDatabase();
         String now = DateUtils.nowTimestamp();
         ContentValues session = new ContentValues();
         session.put(DatabaseContract.COL_RS_ID, 1);
@@ -179,7 +180,8 @@ public class DatabaseInstrumentedTest {
         session.put(DatabaseContract.COL_RS_STARTED_ELAPSED_MS, 1000L);
         session.put(DatabaseContract.COL_RS_CREATED_AT, now);
         session.put(DatabaseContract.COL_RS_UPDATED_AT, now);
-        assertTrue(db.insertOrThrow(DatabaseContract.TABLE_RUNNING_SESSIONS, null, session) > 0);
+        assertTrue(db.insert(DatabaseContract.TABLE_RUNNING_SESSIONS,
+                SQLiteDatabase.CONFLICT_ABORT, session) > 0);
 
         assertTrue(settingsRepository.saveReminder(true, 7, 30).isSuccess());
         assertTrue(settingsRepository.setAutoStepsEnabled(true).isSuccess());
@@ -190,8 +192,11 @@ public class DatabaseInstrumentedTest {
 
         assertTrue(dataResetRepository.clearAllData().isSuccess());
 
-        assertEquals("an in-progress run must be discarded", 0L,
-                DatabaseUtils.queryNumEntries(db, DatabaseContract.TABLE_RUNNING_SESSIONS));
+        try (android.database.Cursor cursor = db.query(
+                "SELECT COUNT(*) FROM " + DatabaseContract.TABLE_RUNNING_SESSIONS)) {
+            cursor.moveToFirst();
+            assertEquals("an in-progress run must be discarded", 0L, cursor.getLong(0));
+        }
 
         AppSettings settings = settingsRepository.getSettings();
         assertFalse(settings.isReminderEnabled());

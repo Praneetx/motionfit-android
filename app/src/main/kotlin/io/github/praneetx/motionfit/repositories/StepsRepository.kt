@@ -5,11 +5,13 @@ import android.content.Context
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteException
-import android.database.sqlite.SQLiteStatement
 import android.util.Log
 
+import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.sqlite.db.SupportSQLiteStatement
+
 import io.github.praneetx.motionfit.database.DatabaseContract
-import io.github.praneetx.motionfit.database.FitnessDatabaseHelper
+import io.github.praneetx.motionfit.database.MotionfitDatabase
 import io.github.praneetx.motionfit.logic.StepCountEngine
 import io.github.praneetx.motionfit.logic.StepDayState
 import io.github.praneetx.motionfit.logic.StepSource
@@ -33,7 +35,7 @@ import io.github.praneetx.motionfit.utils.OperationResult
  */
 class StepsRepository(context: Context) {
 
-    private val helper: FitnessDatabaseHelper = FitnessDatabaseHelper.getInstance(context)
+    private val database: MotionfitDatabase = MotionfitDatabase.getInstance(context)
 
     /**
      * Creates or updates the consolidated step total for one date.
@@ -57,7 +59,7 @@ class StepsRepository(context: Context) {
         val date = dateIso!!
 
         return try {
-            val db = helper.writableDatabase
+            val db = database.openHelper.writableDatabase
             db.beginTransaction()
             try {
                 val update = ContentValues()
@@ -68,6 +70,7 @@ class StepsRepository(context: Context) {
 
                 val rowsUpdated = db.update(
                     DatabaseContract.TABLE_DAILY_STEPS,
+                    SQLiteDatabase.CONFLICT_NONE,
                     update,
                     DatabaseContract.COL_DS_DATE + " = ?",
                     arrayOf(date),
@@ -81,11 +84,10 @@ class StepsRepository(context: Context) {
                     insert.put(DatabaseContract.COL_DS_CREATED_AT, now)
                     insert.put(DatabaseContract.COL_DS_UPDATED_AT, now)
                     // CONFLICT_IGNORE protects against a race with another insert.
-                    db.insertWithOnConflict(
+                    db.insert(
                         DatabaseContract.TABLE_DAILY_STEPS,
-                        null,
-                        insert,
                         SQLiteDatabase.CONFLICT_IGNORE,
+                        insert,
                     )
                 }
 
@@ -266,15 +268,10 @@ class StepsRepository(context: Context) {
     fun getAll(): List<DailySteps> {
         val results = ArrayList<DailySteps>()
         try {
-            val db = helper.readableDatabase
+            val db = database.openHelper.readableDatabase
             val cursor = db.query(
-                DatabaseContract.TABLE_DAILY_STEPS,
-                null,
-                null,
-                null,
-                null,
-                null,
-                DatabaseContract.COL_DS_DATE + " DESC",
+                "SELECT * FROM " + DatabaseContract.TABLE_DAILY_STEPS +
+                    " ORDER BY " + DatabaseContract.COL_DS_DATE + " DESC",
             )
             cursor.use {
                 while (it.moveToNext()) {
@@ -290,7 +287,7 @@ class StepsRepository(context: Context) {
     /** Deletes every step record (used by "clear all data"). */
     fun deleteAll(): OperationResult {
         return try {
-            helper.writableDatabase.delete(DatabaseContract.TABLE_DAILY_STEPS, null, null)
+            database.openHelper.writableDatabase.delete(DatabaseContract.TABLE_DAILY_STEPS, null, null)
             OperationResult.ok()
         } catch (e: SQLiteException) {
             Log.e(TAG, "deleteAll failed", e)
@@ -299,7 +296,7 @@ class StepsRepository(context: Context) {
     }
 
     private fun writeSensorUpdate(dateIso: String, current: DailySteps?, update: StepUpdate): Int {
-        val db = helper.writableDatabase
+        val db = database.openHelper.writableDatabase
         db.beginTransaction()
         try {
             val rows = if (current == null) {
@@ -317,7 +314,7 @@ class StepsRepository(context: Context) {
     }
 
     private fun writeCalibrationUpdate(dateIso: String, current: DailySteps?, update: StepUpdate): Int {
-        val db = helper.writableDatabase
+        val db = database.openHelper.writableDatabase
         db.beginTransaction()
         try {
             val rows = if (current == null) {
@@ -333,15 +330,11 @@ class StepsRepository(context: Context) {
     }
 
     private fun readForDate(dateIso: String): DailySteps? {
-        val db = helper.readableDatabase
+        val db = database.openHelper.readableDatabase
         db.query(
-            DatabaseContract.TABLE_DAILY_STEPS,
-            null,
-            DatabaseContract.COL_DS_DATE + " = ?",
+            "SELECT * FROM " + DatabaseContract.TABLE_DAILY_STEPS +
+                " WHERE " + DatabaseContract.COL_DS_DATE + " = ?",
             arrayOf(dateIso),
-            null,
-            null,
-            null,
         ).use { cursor ->
             if (cursor.moveToFirst()) {
                 return mapCursor(cursor)
@@ -356,22 +349,21 @@ class StepsRepository(context: Context) {
         /** Bound retries for a genuine concurrent writer changing the checkpoint. */
         private const val MAX_CONFLICT_ATTEMPTS = 5
 
-        private fun insertState(db: SQLiteDatabase, dateIso: String, update: StepUpdate): Int {
+        private fun insertState(db: SupportSQLiteDatabase, dateIso: String, update: StepUpdate): Int {
             val values = stateValues(update)
             val now = DateUtils.nowTimestamp()
             values.put(DatabaseContract.COL_DS_DATE, dateIso)
             values.put(DatabaseContract.COL_DS_CREATED_AT, now)
             values.put(DatabaseContract.COL_DS_UPDATED_AT, now)
-            val rowId = db.insertWithOnConflict(
+            val rowId = db.insert(
                 DatabaseContract.TABLE_DAILY_STEPS,
-                null,
-                values,
                 SQLiteDatabase.CONFLICT_IGNORE,
+                values,
             )
             return if (rowId == -1L) 0 else 1
         }
 
-        private fun updateDelta(db: SQLiteDatabase, dateIso: String, update: StepUpdate): Int {
+        private fun updateDelta(db: SupportSQLiteDatabase, dateIso: String, update: StepUpdate): Int {
             val state = update.state
             val expected = update.expectedLastRawSensor
             val sql = "UPDATE " + DatabaseContract.TABLE_DAILY_STEPS +
@@ -400,7 +392,7 @@ class StepsRepository(context: Context) {
             }
         }
 
-        private fun updateAbsolute(db: SQLiteDatabase, dateIso: String, update: StepUpdate): Int {
+        private fun updateAbsolute(db: SupportSQLiteDatabase, dateIso: String, update: StepUpdate): Int {
             val values = stateValues(update)
             values.put(DatabaseContract.COL_DS_UPDATED_AT, DateUtils.nowTimestamp())
 
@@ -415,6 +407,7 @@ class StepsRepository(context: Context) {
             }
             return db.update(
                 DatabaseContract.TABLE_DAILY_STEPS,
+                SQLiteDatabase.CONFLICT_NONE,
                 values,
                 selection,
                 args,
@@ -434,7 +427,7 @@ class StepsRepository(context: Context) {
             return values
         }
 
-        private fun bindNullableLong(statement: SQLiteStatement, index: Int, value: Long?) {
+        private fun bindNullableLong(statement: SupportSQLiteStatement, index: Int, value: Long?) {
             if (value == null) {
                 statement.bindNull(index)
             } else {

@@ -9,15 +9,15 @@ import android.util.Log
 import io.github.praneetx.motionfit.utils.DateUtils
 
 /**
- * Owns the SQLite database file. It creates every table on first launch, seeds
- * sensible defaults (goals + settings) and performs additive schema migrations.
+ * Legacy SQLiteOpenHelper.
  *
- * A single shared instance is used across the whole app so that we never open
- * the database file from several helpers at once.
+ * The production schema is now owned by [MotionfitDatabase]. This helper is
+ * kept only because the v1 -> v2 migration tests build historical fixtures with
+ * it. It must never be used to open the production database, or it would
+ * downgrade the file to version 2 and destroy data.
  *
- * The three-argument constructor is a test seam: it opens a named database at an
- * explicit target version so a migration can be exercised without touching the
- * production singleton.
+ * The three-argument constructor opens a named database at an explicit target
+ * version so a migration can be exercised without touching production data.
  */
 class FitnessDatabaseHelper(
     context: Context,
@@ -57,20 +57,6 @@ class FitnessDatabaseHelper(
 
     companion object {
         private const val TAG = "FitnessDatabaseHelper"
-
-        @Volatile
-        private var instance: FitnessDatabaseHelper? = null
-
-        /** Returns the process-wide database helper (double-checked locking). */
-        @JvmStatic
-        fun getInstance(context: Context): FitnessDatabaseHelper =
-            instance ?: synchronized(this) {
-                instance ?: FitnessDatabaseHelper(
-                    context.applicationContext,
-                    DatabaseContract.DATABASE_NAME,
-                    DatabaseContract.DATABASE_VERSION,
-                ).also { instance = it }
-            }
 
         /**
          * Additive 1 -> 2 migration. It must never call onCreate as a shortcut:

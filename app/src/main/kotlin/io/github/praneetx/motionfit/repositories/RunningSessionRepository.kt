@@ -7,8 +7,10 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteException
 import android.util.Log
 
+import androidx.sqlite.db.SupportSQLiteDatabase
+
 import io.github.praneetx.motionfit.database.DatabaseContract
-import io.github.praneetx.motionfit.database.FitnessDatabaseHelper
+import io.github.praneetx.motionfit.database.MotionfitDatabase
 import io.github.praneetx.motionfit.logic.RunningClockState
 import io.github.praneetx.motionfit.logic.RunningSessionClock
 import io.github.praneetx.motionfit.logic.RunningStatus
@@ -30,7 +32,7 @@ import java.time.format.DateTimeParseException
  */
 class RunningSessionRepository(context: Context) {
 
-    private val helper: FitnessDatabaseHelper = FitnessDatabaseHelper.getInstance(context)
+    private val database: MotionfitDatabase = MotionfitDatabase.getInstance(context)
 
     /**
      * Starts the only allowed session. A second start is rejected and leaves the
@@ -54,7 +56,7 @@ class RunningSessionRepository(context: Context) {
 
         val clock = RunningSessionClock.start(startedElapsedMs)
         return try {
-            val db = helper.writableDatabase
+            val db = database.openHelper.writableDatabase
             db.beginTransaction()
             try {
                 if (readSession(db) != null) {
@@ -82,9 +84,9 @@ class RunningSessionRepository(context: Context) {
                 values.put(DatabaseContract.COL_RS_CREATED_AT, now)
                 values.put(DatabaseContract.COL_RS_UPDATED_AT, now)
 
-                val rowId = db.insertOrThrow(
+                val rowId = db.insert(
                     DatabaseContract.TABLE_RUNNING_SESSIONS,
-                    null,
+                    SQLiteDatabase.CONFLICT_ABORT,
                     values,
                 )
                 if (rowId != RunningSession.SINGLETON_ID) {
@@ -105,7 +107,7 @@ class RunningSessionRepository(context: Context) {
     /** Returns the current session, or `null` when no run is in progress. */
     fun getSession(): RunningSession? {
         return try {
-            readSession(helper.readableDatabase)
+            readSession(database.openHelper.readableDatabase)
         } catch (e: SQLiteException) {
             Log.e(TAG, "getSession failed", e)
             null
@@ -131,7 +133,7 @@ class RunningSessionRepository(context: Context) {
         }
 
         return try {
-            val db = helper.writableDatabase
+            val db = database.openHelper.writableDatabase
             db.beginTransaction()
             try {
                 val session = readSession(db)
@@ -154,6 +156,7 @@ class RunningSessionRepository(context: Context) {
 
                 val rows = db.update(
                     DatabaseContract.TABLE_RUNNING_SESSIONS,
+                    SQLiteDatabase.CONFLICT_NONE,
                     values,
                     DatabaseContract.COL_RS_ID + " = ?",
                     arrayOf(RunningSession.SINGLETON_ID.toString()),
@@ -179,7 +182,7 @@ class RunningSessionRepository(context: Context) {
      */
     fun markInterrupted(nowElapsedMs: Long): OperationResult {
         return try {
-            val db = helper.writableDatabase
+            val db = database.openHelper.writableDatabase
             db.beginTransaction()
             try {
                 val session = readSession(db)
@@ -194,6 +197,7 @@ class RunningSessionRepository(context: Context) {
 
                 val rows = db.update(
                     DatabaseContract.TABLE_RUNNING_SESSIONS,
+                    SQLiteDatabase.CONFLICT_NONE,
                     values,
                     DatabaseContract.COL_RS_ID + " = ?",
                     arrayOf(RunningSession.SINGLETON_ID.toString()),
@@ -220,7 +224,7 @@ class RunningSessionRepository(context: Context) {
      */
     fun markInterruptedAfterReboot(): OperationResult {
         return try {
-            val db = helper.writableDatabase
+            val db = database.openHelper.writableDatabase
             db.beginTransaction()
             try {
                 val session = readSession(db)
@@ -235,6 +239,7 @@ class RunningSessionRepository(context: Context) {
 
                 val rows = db.update(
                     DatabaseContract.TABLE_RUNNING_SESSIONS,
+                    SQLiteDatabase.CONFLICT_NONE,
                     values,
                     DatabaseContract.COL_RS_ID + " = ?",
                     arrayOf(RunningSession.SINGLETON_ID.toString()),
@@ -263,7 +268,7 @@ class RunningSessionRepository(context: Context) {
             return OperationResult.error("Step count cannot be negative.")
         }
         return try {
-            val db = helper.writableDatabase
+            val db = database.openHelper.writableDatabase
             db.beginTransaction()
             try {
                 val session = readSession(db)
@@ -283,6 +288,7 @@ class RunningSessionRepository(context: Context) {
 
                 val rows = db.update(
                     DatabaseContract.TABLE_RUNNING_SESSIONS,
+                    SQLiteDatabase.CONFLICT_NONE,
                     values,
                     DatabaseContract.COL_RS_ID + " = ?",
                     arrayOf(RunningSession.SINGLETON_ID.toString()),
@@ -321,7 +327,7 @@ class RunningSessionRepository(context: Context) {
 
     private fun finishInternal(nowElapsedMs: Long, liveStepCount: Int?): OperationResult {
         return try {
-            val db = helper.writableDatabase
+            val db = database.openHelper.writableDatabase
             db.beginTransaction()
             try {
                 val session = readSession(db)
@@ -357,9 +363,9 @@ class RunningSessionRepository(context: Context) {
                 workout.put(DatabaseContract.COL_W_CREATED_AT, now)
                 workout.put(DatabaseContract.COL_W_UPDATED_AT, now)
 
-                val workoutId = db.insertOrThrow(
+                val workoutId = db.insert(
                     DatabaseContract.TABLE_WORKOUTS,
-                    null,
+                    SQLiteDatabase.CONFLICT_ABORT,
                     workout,
                 )
                 if (workoutId <= 0L) {
@@ -389,7 +395,7 @@ class RunningSessionRepository(context: Context) {
     /** Deletes the session without creating a workout. */
     fun discard(): OperationResult {
         return try {
-            helper.writableDatabase.delete(
+            database.openHelper.writableDatabase.delete(
                 DatabaseContract.TABLE_RUNNING_SESSIONS,
                 DatabaseContract.COL_RS_ID + " = ?",
                 arrayOf(RunningSession.SINGLETON_ID.toString()),
@@ -403,7 +409,7 @@ class RunningSessionRepository(context: Context) {
 
     private fun transitionClock(nowElapsedMs: Long, pause: Boolean): OperationResult {
         return try {
-            val db = helper.writableDatabase
+            val db = database.openHelper.writableDatabase
             db.beginTransaction()
             try {
                 val session = readSession(db)
@@ -426,6 +432,7 @@ class RunningSessionRepository(context: Context) {
 
                 val rows = db.update(
                     DatabaseContract.TABLE_RUNNING_SESSIONS,
+                    SQLiteDatabase.CONFLICT_NONE,
                     values,
                     DatabaseContract.COL_RS_ID + " = ?",
                     arrayOf(RunningSession.SINGLETON_ID.toString()),
@@ -445,15 +452,11 @@ class RunningSessionRepository(context: Context) {
         }
     }
 
-    private fun readSession(db: SQLiteDatabase): RunningSession? {
+    private fun readSession(db: SupportSQLiteDatabase): RunningSession? {
         db.query(
-            DatabaseContract.TABLE_RUNNING_SESSIONS,
-            null,
-            DatabaseContract.COL_RS_ID + " = ?",
+            "SELECT * FROM " + DatabaseContract.TABLE_RUNNING_SESSIONS +
+                " WHERE " + DatabaseContract.COL_RS_ID + " = ?",
             arrayOf(RunningSession.SINGLETON_ID.toString()),
-            null,
-            null,
-            null,
         ).use { cursor ->
             if (cursor.moveToFirst()) {
                 return mapCursor(cursor)

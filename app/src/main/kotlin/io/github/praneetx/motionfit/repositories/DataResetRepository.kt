@@ -7,7 +7,9 @@ import android.database.sqlite.SQLiteException
 import android.util.Log
 
 import io.github.praneetx.motionfit.database.DatabaseContract
-import io.github.praneetx.motionfit.database.FitnessDatabaseHelper
+import androidx.sqlite.db.SupportSQLiteDatabase
+
+import io.github.praneetx.motionfit.database.MotionfitDatabase
 import io.github.praneetx.motionfit.utils.DateUtils
 import io.github.praneetx.motionfit.utils.OperationResult
 
@@ -23,11 +25,11 @@ import io.github.praneetx.motionfit.utils.OperationResult
  */
 class DataResetRepository(context: Context) {
 
-    private val helper: FitnessDatabaseHelper = FitnessDatabaseHelper.getInstance(context)
+    private val database: MotionfitDatabase = MotionfitDatabase.getInstance(context)
 
     fun clearAllData(): OperationResult {
         return try {
-            val db = helper.getWritableDatabase()
+            val db = database.openHelper.writableDatabase
             db.beginTransaction()
             try {
                 db.delete(DatabaseContract.TABLE_RUNNING_SESSIONS, null, null)
@@ -48,7 +50,7 @@ class DataResetRepository(context: Context) {
         }
     }
 
-    private fun resetGoal(db: SQLiteDatabase) {
+    private fun resetGoal(db: SupportSQLiteDatabase) {
         val goal = ContentValues()
         goal.put(DatabaseContract.COL_G_STEP_GOAL, DatabaseContract.DEFAULT_STEP_GOAL)
         goal.put(DatabaseContract.COL_G_MINUTES_GOAL, DatabaseContract.DEFAULT_WORKOUT_MINUTES_GOAL)
@@ -56,22 +58,22 @@ class DataResetRepository(context: Context) {
 
         val rows = db.update(
             DatabaseContract.TABLE_FITNESS_GOALS,
+            SQLiteDatabase.CONFLICT_NONE,
             goal,
             DatabaseContract.COL_G_ID + " = ?",
             arrayOf("1"),
         )
         if (rows == 0) {
             goal.put(DatabaseContract.COL_G_ID, 1)
-            db.insertWithOnConflict(
+            db.insert(
                 DatabaseContract.TABLE_FITNESS_GOALS,
-                null,
-                goal,
                 SQLiteDatabase.CONFLICT_REPLACE,
+                goal,
             )
         }
     }
 
-    private fun resetSettings(db: SQLiteDatabase) {
+    private fun resetSettings(db: SupportSQLiteDatabase) {
         putSetting(
             db,
             DatabaseContract.SETTING_REMINDER_ENABLED,
@@ -99,15 +101,14 @@ class DataResetRepository(context: Context) {
         )
     }
 
-    private fun putSetting(db: SQLiteDatabase, key: String, value: String) {
+    private fun putSetting(db: SupportSQLiteDatabase, key: String, value: String) {
         val values = ContentValues()
         values.put(DatabaseContract.COL_S_KEY, key)
         values.put(DatabaseContract.COL_S_VALUE, value)
-        db.insertWithOnConflict(
+        db.insert(
             DatabaseContract.TABLE_APP_SETTINGS,
-            null,
-            values,
             SQLiteDatabase.CONFLICT_REPLACE,
+            values,
         )
     }
 

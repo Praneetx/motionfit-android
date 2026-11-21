@@ -6,8 +6,10 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteException
 import android.util.Log
 
+import androidx.sqlite.db.SupportSQLiteDatabase
+
 import io.github.praneetx.motionfit.database.DatabaseContract
-import io.github.praneetx.motionfit.database.FitnessDatabaseHelper
+import io.github.praneetx.motionfit.database.MotionfitDatabase
 import io.github.praneetx.motionfit.models.AppSettings
 import io.github.praneetx.motionfit.utils.OperationResult
 
@@ -17,7 +19,7 @@ import io.github.praneetx.motionfit.utils.OperationResult
  */
 class SettingsRepository(context: Context) {
 
-    private val helper: FitnessDatabaseHelper = FitnessDatabaseHelper.getInstance(context)
+    private val database: MotionfitDatabase = MotionfitDatabase.getInstance(context)
 
     fun getSettings(): AppSettings {
         val settings = AppSettings(
@@ -26,15 +28,10 @@ class SettingsRepository(context: Context) {
             DatabaseContract.DEFAULT_REMINDER_MINUTE,
         )
         try {
-            val db = helper.getReadableDatabase()
+            val db = database.openHelper.readableDatabase
             val cursor = db.query(
-                DatabaseContract.TABLE_APP_SETTINGS,
-                arrayOf(DatabaseContract.COL_S_KEY, DatabaseContract.COL_S_VALUE),
-                null,
-                null,
-                null,
-                null,
-                null,
+                "SELECT " + DatabaseContract.COL_S_KEY + ", " + DatabaseContract.COL_S_VALUE +
+                    " FROM " + DatabaseContract.TABLE_APP_SETTINGS,
             )
             cursor.use {
                 while (it.moveToNext()) {
@@ -56,7 +53,7 @@ class SettingsRepository(context: Context) {
             return OperationResult.error("Reminder minute must be between 0 and 59.")
         }
         return try {
-            val db = helper.getWritableDatabase()
+            val db = database.openHelper.writableDatabase
             db.beginTransaction()
             try {
                 putSetting(db, DatabaseContract.SETTING_REMINDER_ENABLED, enabled.toString())
@@ -87,7 +84,7 @@ class SettingsRepository(context: Context) {
 
     private fun saveBooleanSetting(key: String, value: Boolean): OperationResult {
         return try {
-            val db = helper.getWritableDatabase()
+            val db = database.openHelper.writableDatabase
             db.beginTransaction()
             try {
                 putSetting(db, key, value.toString())
@@ -105,15 +102,14 @@ class SettingsRepository(context: Context) {
     private companion object {
         private const val TAG = "SettingsRepository"
 
-        private fun putSetting(db: SQLiteDatabase, key: String, value: String) {
+        private fun putSetting(db: SupportSQLiteDatabase, key: String, value: String) {
             val values = ContentValues()
             values.put(DatabaseContract.COL_S_KEY, key)
             values.put(DatabaseContract.COL_S_VALUE, value)
-            db.insertWithOnConflict(
+            db.insert(
                 DatabaseContract.TABLE_APP_SETTINGS,
-                null,
-                values,
                 SQLiteDatabase.CONFLICT_REPLACE,
+                values,
             )
         }
 

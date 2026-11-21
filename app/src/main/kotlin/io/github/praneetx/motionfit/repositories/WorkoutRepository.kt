@@ -3,11 +3,14 @@ package io.github.praneetx.motionfit.repositories
 import android.content.ContentValues
 import android.content.Context
 import android.database.Cursor
+import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteException
 import android.util.Log
 
+import androidx.sqlite.db.SupportSQLiteDatabase
+
 import io.github.praneetx.motionfit.database.DatabaseContract
-import io.github.praneetx.motionfit.database.FitnessDatabaseHelper
+import io.github.praneetx.motionfit.database.MotionfitDatabase
 import io.github.praneetx.motionfit.models.Workout
 import io.github.praneetx.motionfit.utils.DateUtils
 import io.github.praneetx.motionfit.utils.LoadResult
@@ -21,19 +24,19 @@ import io.github.praneetx.motionfit.utils.OperationResult
  */
 open class WorkoutRepository(context: Context) {
 
-    private val helper: FitnessDatabaseHelper = FitnessDatabaseHelper.getInstance(context)
+    private val database: MotionfitDatabase = MotionfitDatabase.getInstance(context)
 
     /** Inserts a new workout after validating its fields. */
     fun insert(workout: Workout?): OperationResult {
         validate(workout)?.let { return OperationResult.error(it) }
         val validWorkout = workout!!
         return try {
-            val db = helper.writableDatabase
+            val db = database.openHelper.writableDatabase
             val now = DateUtils.nowTimestamp()
             val values = toContentValues(validWorkout)
             values.put(DatabaseContract.COL_W_CREATED_AT, now)
             values.put(DatabaseContract.COL_W_UPDATED_AT, now)
-            val id = db.insertOrThrow(DatabaseContract.TABLE_WORKOUTS, null, values)
+            val id = db.insert(DatabaseContract.TABLE_WORKOUTS, SQLiteDatabase.CONFLICT_ABORT, values)
             if (id == -1L) {
                 return OperationResult.error("Could not save the workout. Please try again.")
             }
@@ -52,11 +55,12 @@ open class WorkoutRepository(context: Context) {
         }
         validate(workout)?.let { return OperationResult.error(it) }
         return try {
-            val db = helper.writableDatabase
+            val db = database.openHelper.writableDatabase
             val values = toContentValues(workout)
             values.put(DatabaseContract.COL_W_UPDATED_AT, DateUtils.nowTimestamp())
             val rows = db.update(
                 DatabaseContract.TABLE_WORKOUTS,
+                SQLiteDatabase.CONFLICT_NONE,
                 values,
                 DatabaseContract.COL_W_ID + " = ?",
                 arrayOf(workout.id.toString()),
@@ -73,7 +77,7 @@ open class WorkoutRepository(context: Context) {
 
     fun delete(workoutId: Long): OperationResult {
         return try {
-            val rows = helper.writableDatabase.delete(
+            val rows = database.openHelper.writableDatabase.delete(
                 DatabaseContract.TABLE_WORKOUTS,
                 DatabaseContract.COL_W_ID + " = ?",
                 arrayOf(workoutId.toString()),
@@ -90,7 +94,7 @@ open class WorkoutRepository(context: Context) {
 
     fun deleteAll(): OperationResult {
         return try {
-            helper.writableDatabase.delete(DatabaseContract.TABLE_WORKOUTS, null, null)
+            database.openHelper.writableDatabase.delete(DatabaseContract.TABLE_WORKOUTS, null, null)
             OperationResult.ok()
         } catch (e: SQLiteException) {
             Log.e(TAG, "deleteAll failed", e)
@@ -100,15 +104,11 @@ open class WorkoutRepository(context: Context) {
 
     fun getById(workoutId: Long): Workout? {
         try {
-            val db = helper.readableDatabase
+            val db = database.openHelper.readableDatabase
             val cursor = db.query(
-                DatabaseContract.TABLE_WORKOUTS,
-                null,
-                DatabaseContract.COL_W_ID + " = ?",
+                "SELECT * FROM " + DatabaseContract.TABLE_WORKOUTS +
+                    " WHERE " + DatabaseContract.COL_W_ID + " = ?",
                 arrayOf(workoutId.toString()),
-                null,
-                null,
-                null,
             )
             cursor.use {
                 if (it.moveToFirst()) {
@@ -177,19 +177,21 @@ open class WorkoutRepository(context: Context) {
         }
 
         val orderBy = DatabaseContract.COL_W_DATE + " DESC, " + DatabaseContract.COL_W_ID + " DESC"
-        val limitClause = if (limit > 0) limit.toString() else null
+        val sql = StringBuilder("SELECT * FROM ")
+            .append(DatabaseContract.TABLE_WORKOUTS)
+        if (selection.isNotEmpty()) {
+            sql.append(" WHERE ").append(selection)
+        }
+        sql.append(" ORDER BY ").append(orderBy)
+        if (limit > 0) {
+            sql.append(" LIMIT ").append(limit)
+        }
 
         val results = ArrayList<Workout>()
-        val db = helper.readableDatabase
+        val db = database.openHelper.readableDatabase
         val cursor = db.query(
-            DatabaseContract.TABLE_WORKOUTS,
-            null,
-            if (selection.isNotEmpty()) selection.toString() else null,
-            if (args.isEmpty()) null else args.toTypedArray(),
-            null,
-            null,
-            orderBy,
-            limitClause,
+            sql.toString(),
+            args.toTypedArray(),
         )
         cursor.use {
             while (it.moveToNext()) {
