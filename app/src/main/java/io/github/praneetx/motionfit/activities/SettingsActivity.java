@@ -17,7 +17,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
@@ -48,7 +47,7 @@ import java.util.List;
  * Settings: goals, automatic step-tracking controls, local reminders, the
  * destructive "clear all data" action, and application information.
  */
-public class SettingsActivity extends AppCompatActivity {
+public class SettingsActivity extends BaseActivity {
 
     private static final int REQUEST_NOTIFICATIONS = 201;
     private static final int REQUEST_TRACKING_PERMISSIONS = 202;

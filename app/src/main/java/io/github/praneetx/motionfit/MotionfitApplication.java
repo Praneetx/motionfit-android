@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.Application;
 import android.os.Bundle;
 
+import dagger.hilt.android.HiltAndroidApp;
 import io.github.praneetx.motionfit.services.ActivityTrackingService;
 import io.github.praneetx.motionfit.services.NotificationHelper;
 
@@ -14,6 +15,7 @@ import io.github.praneetx.motionfit.services.NotificationHelper;
  * fallback only while a Motionfit screen is present. An active foreground
  * service is left running when the app leaves the screen.</p>
  */
+@HiltAndroidApp
 public class MotionfitApplication extends Application {
 
     private int startedActivities;

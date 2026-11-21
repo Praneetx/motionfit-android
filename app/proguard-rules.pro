@@ -1,3 +1,3 @@
-# Release builds of this educational project do not enable code shrinking
-# (minifyEnabled false), so no custom keep rules are required.
-# Standard ProGuard defaults are used when/if shrinking is enabled later.
+# Release builds use R8 full mode with resource shrinking. AndroidX, Hilt,
+# Room, and Compose ship their own consumer rules, and the app performs no
+# reflection-based lookups, so no additional keep rules are currently needed.

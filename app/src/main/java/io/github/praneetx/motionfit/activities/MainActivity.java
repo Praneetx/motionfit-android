@@ -6,7 +6,6 @@ import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -37,7 +36,7 @@ import java.util.List;
  * count, and the Recent card. Behaviour and data access are unchanged; only the
  * presentation, the ring animation and the floating nav are new.</p>
  */
-public class MainActivity extends AppCompatActivity implements WorkoutAdapter.Listener {
+public class MainActivity extends BaseActivity implements WorkoutAdapter.Listener {
 
     private DashboardRepository dashboardRepository;
     private WorkoutRepository workoutRepository;

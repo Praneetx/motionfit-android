@@ -9,7 +9,6 @@ import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -30,7 +29,7 @@ import java.util.List;
  * Workout history: a RecyclerView of every workout with an optional type filter,
  * plus entry points to add, edit and delete records.
  */
-public class WorkoutListActivity extends AppCompatActivity implements WorkoutAdapter.Listener {
+public class WorkoutListActivity extends BaseActivity implements WorkoutAdapter.Listener {
 
     private WorkoutRepository workoutRepository;
     private WorkoutAdapter adapter;

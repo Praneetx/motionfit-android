@@ -19,7 +19,6 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
@@ -46,7 +45,7 @@ import io.github.praneetx.motionfit.utils.OperationResult;
  * foreground notification or the service's app-visible fallback owns the run
  * while the user is away.</p>
  */
-public class RunningActivity extends AppCompatActivity
+public class RunningActivity extends BaseActivity
         implements ActivityTrackingService.RunningListener {
 
     /** Used by the notification Stop action so it opens the confirmation. */

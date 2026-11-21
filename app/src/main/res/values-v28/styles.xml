@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- accessibilityHeading exists from API 28; keep the base styles valid on API 26/27. -->
+    <style name="Text.Wise.ScreenTitle" parent="Text.Wise.ScreenTitle.Base">
+        <item name="android:accessibilityHeading">true</item>
+    </style>
+
+    <style name="Text.Wise.SectionTitle" parent="Text.Wise.SectionTitle.Base">
+        <item name="android:accessibilityHeading">true</item>
+    </style>
+</resources>

@@ -11,7 +11,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -39,7 +38,7 @@ import com.google.android.material.textfield.TextInputEditText;
  * effective status and routes manual corrections through it so the in-memory
  * checkpoint cannot race the user's total.</p>
  */
-public class StepsActivity extends AppCompatActivity implements StepHistoryAdapter.Listener {
+public class StepsActivity extends BaseActivity implements StepHistoryAdapter.Listener {
 
     public static final String EXTRA_DATE = "extra_date";
 

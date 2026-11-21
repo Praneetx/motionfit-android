@@ -7,7 +7,6 @@ import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
 
 import io.github.praneetx.motionfit.R;
 import io.github.praneetx.motionfit.logic.GoalProgressCalculator;
@@ -31,7 +30,7 @@ import com.google.android.material.textfield.TextInputEditText;
  * {@link GoalRepository} save path are untouched. Today's totals are read with
  * the read-only {@link SummaryRepository}.</p>
  */
-public class GoalsActivity extends AppCompatActivity {
+public class GoalsActivity extends BaseActivity {
 
     private static final int STEP_INCREMENT = 500;
     private static final int MINUTE_INCREMENT = 5;

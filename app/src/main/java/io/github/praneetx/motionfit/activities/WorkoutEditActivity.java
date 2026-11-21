@@ -8,7 +8,6 @@ import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
 
 import io.github.praneetx.motionfit.R;
 import io.github.praneetx.motionfit.models.Workout;
@@ -27,7 +26,7 @@ import java.time.LocalDate;
  * Add or edit a single workout. The same screen handles "details" by showing an
  * existing record in full, so there is no separate screen to maintain.
  */
-public class WorkoutEditActivity extends AppCompatActivity {
+public class WorkoutEditActivity extends BaseActivity {
 
     public static final String EXTRA_WORKOUT_ID = "extra_workout_id";
     public static final String EXTRA_DATE = "extra_date";

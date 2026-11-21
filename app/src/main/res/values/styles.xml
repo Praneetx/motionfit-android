@@ -30,23 +30,26 @@
         <item name="android:textColor">@color/primary</item>
     </style>
 
-    <style name="Text.Wise.ScreenTitle">
+    <!-- Base styles stay API 26-safe; values-v28 adds accessibilityHeading. -->
+    <style name="Text.Wise.ScreenTitle.Base" parent="Text.Wise">
         <item name="android:fontFamily">@font/inter_black</item>
         <item name="android:textSize">@dimen/text_screen_title</item>
         <item name="android:textColor">@color/ink</item>
         <item name="android:includeFontPadding">false</item>
         <item name="android:letterSpacing">-0.02</item>
-        <item name="android:accessibilityHeading">true</item>
     </style>
 
-    <style name="Text.Wise.SectionTitle">
+    <style name="Text.Wise.ScreenTitle" parent="Text.Wise.ScreenTitle.Base" />
+
+    <style name="Text.Wise.SectionTitle.Base" parent="Text.Wise">
         <item name="android:fontFamily">@font/inter_semibold</item>
         <item name="android:textSize">@dimen/text_section</item>
         <item name="android:textColor">@color/ink</item>
         <item name="android:includeFontPadding">false</item>
         <item name="android:letterSpacing">-0.01</item>
-        <item name="android:accessibilityHeading">true</item>
     </style>
+
+    <style name="Text.Wise.SectionTitle" parent="Text.Wise.SectionTitle.Base" />
 
     <style name="Text.Wise.AppBarTitle">
         <item name="android:fontFamily">@font/inter_semibold</item>

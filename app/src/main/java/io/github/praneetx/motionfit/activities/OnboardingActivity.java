@@ -7,7 +7,6 @@ import android.os.Build;
 import android.os.Bundle;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
 import com.google.android.material.materialswitch.MaterialSwitch;
@@ -32,7 +31,7 @@ import io.github.praneetx.motionfit.utils.ValidationUtils;
  * the shown goals, then asks for the two optional runtime permissions only when
  * automatic counting was chosen.</p>
  */
-public class OnboardingActivity extends AppCompatActivity {
+public class OnboardingActivity extends BaseActivity {
 
     private static final int REQUEST_TRACKING_PERMISSIONS = 4102;
 

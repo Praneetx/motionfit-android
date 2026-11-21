@@ -5,7 +5,6 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -39,7 +38,7 @@ import java.util.List;
  * <p>All numbers still come from SQLite via {@link SummaryRepository} and the
  * Kotlin {@link ActivitySummaryCalculator}; only presentation changed.</p>
  */
-public class SummaryActivity extends AppCompatActivity {
+public class SummaryActivity extends BaseActivity {
 
     private enum Mode {DAILY, WEEKLY, MONTHLY}
 
