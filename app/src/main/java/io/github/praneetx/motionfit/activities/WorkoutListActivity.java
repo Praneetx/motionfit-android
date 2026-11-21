@@ -9,16 +9,17 @@ import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
+import dagger.hilt.android.AndroidEntryPoint;
 
 import io.github.praneetx.motionfit.R;
 import io.github.praneetx.motionfit.adapters.WorkoutAdapter;
 import io.github.praneetx.motionfit.models.Workout;
-import io.github.praneetx.motionfit.repositories.WorkoutRepository;
 import io.github.praneetx.motionfit.utils.DateUtils;
-import io.github.praneetx.motionfit.utils.LoadResult;
-import io.github.praneetx.motionfit.utils.OperationResult;
+import io.github.praneetx.motionfit.viewmodels.WorkoutsViewModel;
 import io.github.praneetx.motionfit.views.FloatingNavView;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
@@ -29,9 +30,11 @@ import java.util.List;
  * Workout history: a RecyclerView of every workout with an optional type filter,
  * plus entry points to add, edit and delete records.
  */
+@AndroidEntryPoint
 public class WorkoutListActivity extends BaseActivity implements WorkoutAdapter.Listener {
 
-    private WorkoutRepository workoutRepository;
+    private WorkoutsViewModel viewModel;
+
     private WorkoutAdapter adapter;
     private Spinner typeFilter;
     private TextView emptyView;
@@ -48,7 +51,14 @@ public class WorkoutListActivity extends BaseActivity implements WorkoutAdapter.
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_workout_list);
 
-        workoutRepository = new WorkoutRepository(this);
+        viewModel = new ViewModelProvider(this).get(WorkoutsViewModel.class);
+        viewModel.getStateLiveData().observe(this, this::renderState);
+        viewModel.getEvent().observe(this, result -> {
+            viewModel.consumeEvent();
+            if (result != null && !result.isSuccess()) {
+                Toast.makeText(this, result.getMessage(), Toast.LENGTH_LONG).show();
+            }
+        });
 
         typeFilter = findViewById(R.id.typeFilter);
         emptyView = findViewById(R.id.workoutsEmpty);
@@ -103,9 +113,14 @@ public class WorkoutListActivity extends BaseActivity implements WorkoutAdapter.
     }
 
     private void loadWorkouts() {
-        LoadResult<List<Workout>> result =
-                workoutRepository.loadWorkoutsResult(activeTypeFilter, null, 0);
-        if (!result.isSuccess()) {
+        viewModel.load(activeTypeFilter);
+    }
+
+    private void renderState(WorkoutsViewModel.UiState state) {
+        if (state.getLoading()) {
+            return;
+        }
+        if (state.getErrorMessage() != null) {
             adapter.setItems(new ArrayList<>());
             errorState.setVisibility(View.VISIBLE);
             listCard.setVisibility(View.GONE);
@@ -115,7 +130,7 @@ public class WorkoutListActivity extends BaseActivity implements WorkoutAdapter.
         errorState.setVisibility(View.GONE);
         listCard.setVisibility(View.VISIBLE);
 
-        List<Workout> workouts = result.getData();
+        List<Workout> workouts = state.getWorkouts();
         adapter.setItems(workouts);
         boolean isEmpty = workouts == null || workouts.isEmpty();
         emptyView.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
@@ -151,14 +166,8 @@ public class WorkoutListActivity extends BaseActivity implements WorkoutAdapter.
                 .setTitle(R.string.workout_delete_title)
                 .setMessage(R.string.workout_delete_message)
                 .setNegativeButton(R.string.action_cancel, null)
-                .setPositiveButton(R.string.action_delete, (dialog, which) -> {
-                    OperationResult result = workoutRepository.delete(workout.getId());
-                    if (result.isSuccess()) {
-                        loadWorkouts();
-                    } else {
-                        Toast.makeText(this, result.getMessage(), Toast.LENGTH_LONG).show();
-                    }
-                })
+                .setPositiveButton(R.string.action_delete,
+                        (dialog, which) -> viewModel.delete(workout.getId()))
                 .show();
     }
 }

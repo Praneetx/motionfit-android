@@ -4,8 +4,9 @@ import android.content.Context
 import android.database.sqlite.SQLiteException
 import android.util.Log
 
-import io.github.praneetx.motionfit.database.DatabaseContract
+import io.github.praneetx.motionfit.database.DailyStepsDao
 import io.github.praneetx.motionfit.database.MotionfitDatabase
+import io.github.praneetx.motionfit.database.WorkoutDao
 import io.github.praneetx.motionfit.logic.ActivitySummaryCalculator
 import io.github.praneetx.motionfit.logic.DayActivity
 import io.github.praneetx.motionfit.models.DaySummary
@@ -14,18 +15,28 @@ import io.github.praneetx.motionfit.utils.LoadResult
 
 import java.time.LocalDate
 import java.util.HashMap
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
- * Builds aggregated day/week/month activity data from SQLite.
+ * Builds aggregated day/week/month activity data from Room.
  *
  * SQL does the grouping per calendar day; the Kotlin
  * [ActivitySummaryCalculator] then fills in zero-activity days and calculates
  * totals/averages. This keeps the "one row per day" grouping in SQL (fast) and
  * the presentation maths in testable Kotlin.
  */
-open class SummaryRepository(context: Context) {
+@Singleton
+open class SummaryRepository @Inject constructor(
+    private val dailyStepsDao: DailyStepsDao,
+    private val workoutDao: WorkoutDao,
+) {
 
-    private val database: MotionfitDatabase = MotionfitDatabase.getInstance(context)
+    /** Source-compatible constructor for tests and legacy call sites. */
+    constructor(context: Context) : this(
+        MotionfitDatabase.getInstance(context).dailyStepsDao(),
+        MotionfitDatabase.getInstance(context).workoutDao(),
+    )
 
     /** Steps + workout totals for a single calendar day. */
     fun getDaySummary(dateIso: String?): DaySummary {
@@ -43,43 +54,19 @@ open class SummaryRepository(context: Context) {
      * a corrupt database.
      */
     open fun loadDaySummary(dateIso: String?): DaySummary {
-        var steps = 0
-        var workoutCount = 0
-        var workoutMinutes = 0
-
         if (!DateUtils.isValidIsoDate(dateIso)) {
             return DaySummary(dateIso, 0, 0, 0)
         }
         val date = dateIso!!
 
-        val db = database.openHelper.readableDatabase
-
-        val stepCursor = db.query(
-            "SELECT " + DatabaseContract.COL_DS_STEPS +
-                " FROM " + DatabaseContract.TABLE_DAILY_STEPS +
-                " WHERE " + DatabaseContract.COL_DS_DATE + " = ?",
-            arrayOf(date),
+        val steps = dailyStepsDao.getSteps(date) ?: 0
+        val totals = workoutDao.totalsForDate(date)
+        return DaySummary(
+            dateIso,
+            steps,
+            totals?.workoutCount ?: 0,
+            totals?.workoutMinutes ?: 0,
         )
-        stepCursor.use {
-            if (it.moveToFirst()) {
-                steps = it.getInt(0)
-            }
-        }
-
-        val workoutCursor = db.query(
-            "SELECT COUNT(*), IFNULL(SUM(" + DatabaseContract.COL_W_DURATION + "), 0)" +
-                " FROM " + DatabaseContract.TABLE_WORKOUTS +
-                " WHERE " + DatabaseContract.COL_W_DATE + " = ?",
-            arrayOf(date),
-        )
-        workoutCursor.use {
-            if (it.moveToFirst()) {
-                workoutCount = it.getInt(0)
-                workoutMinutes = it.getInt(1)
-            }
-        }
-
-        return DaySummary(dateIso, steps, workoutCount, workoutMinutes)
     }
 
     /**
@@ -139,38 +126,14 @@ open class SummaryRepository(context: Context) {
         // index 0 = steps, index 1 = workoutMinutes, index 2 = workoutCount
         val perDay = HashMap<String, IntArray>()
 
-        val db = database.openHelper.readableDatabase
-
-        val stepCursor = db.query(
-            "SELECT " + DatabaseContract.COL_DS_DATE + ", " + DatabaseContract.COL_DS_STEPS +
-                " FROM " + DatabaseContract.TABLE_DAILY_STEPS +
-                " WHERE " + DatabaseContract.COL_DS_DATE + " BETWEEN ? AND ?",
-            arrayOf(startIso, endIso),
-        )
-        stepCursor.use {
-            while (it.moveToNext()) {
-                val date = it.getString(0)
-                val slot = perDay.getOrPut(date) { IntArray(3) }
-                slot[0] = it.getInt(1)
-            }
+        for (row in dailyStepsDao.getStepsInRange(startIso, endIso)) {
+            val slot = perDay.getOrPut(row.date) { IntArray(3) }
+            slot[0] = row.steps
         }
-
-        val workoutCursor = db.query(
-            "SELECT " + DatabaseContract.COL_W_DATE +
-                ", COUNT(*)" +
-                ", IFNULL(SUM(" + DatabaseContract.COL_W_DURATION + "), 0)" +
-                " FROM " + DatabaseContract.TABLE_WORKOUTS +
-                " WHERE " + DatabaseContract.COL_W_DATE + " BETWEEN ? AND ?" +
-                " GROUP BY " + DatabaseContract.COL_W_DATE,
-            arrayOf(startIso, endIso),
-        )
-        workoutCursor.use {
-            while (it.moveToNext()) {
-                val date = it.getString(0)
-                val slot = perDay.getOrPut(date) { IntArray(3) }
-                slot[2] = it.getInt(1)
-                slot[1] = it.getInt(2)
-            }
+        for (row in workoutDao.totalsInRange(startIso, endIso)) {
+            val slot = perDay.getOrPut(row.date) { IntArray(3) }
+            slot[2] = row.workoutCount
+            slot[1] = row.workoutMinutes
         }
 
         val recorded = ArrayList<DayActivity>(perDay.size)

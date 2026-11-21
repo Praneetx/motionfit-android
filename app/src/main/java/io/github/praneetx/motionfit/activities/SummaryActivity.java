@@ -5,8 +5,11 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
 
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
+import dagger.hilt.android.AndroidEntryPoint;
 
 import io.github.praneetx.motionfit.R;
 import io.github.praneetx.motionfit.adapters.StepHistoryAdapter;
@@ -14,13 +17,10 @@ import io.github.praneetx.motionfit.logic.ActivitySummaryCalculator;
 import io.github.praneetx.motionfit.logic.DayActivity;
 import io.github.praneetx.motionfit.models.DailySteps;
 import io.github.praneetx.motionfit.models.FitnessGoal;
-import io.github.praneetx.motionfit.repositories.GoalRepository;
-import io.github.praneetx.motionfit.repositories.StepsRepository;
-import io.github.praneetx.motionfit.repositories.SummaryRepository;
 import io.github.praneetx.motionfit.utils.DateUtils;
 import io.github.praneetx.motionfit.utils.FormatUtils;
-import io.github.praneetx.motionfit.utils.LoadResult;
 import io.github.praneetx.motionfit.utils.UiAnimations;
+import io.github.praneetx.motionfit.viewmodels.SummaryViewModel;
 import io.github.praneetx.motionfit.views.BarChartView;
 import io.github.praneetx.motionfit.views.FloatingNavView;
 import com.google.android.material.button.MaterialButtonToggleGroup;
@@ -35,16 +35,15 @@ import java.util.List;
  * bar chart with a dashed goal line and today's bar at full strength. Two white
  * cards below show workout time (cyan) and workout count (orange).</p>
  *
- * <p>All numbers still come from SQLite via {@link SummaryRepository} and the
+ * <p>All numbers still come from SQLite via {@link SummaryViewModel} and the
  * Kotlin {@link ActivitySummaryCalculator}; only presentation changed.</p>
  */
+@AndroidEntryPoint
 public class SummaryActivity extends BaseActivity {
 
     private enum Mode {DAILY, WEEKLY, MONTHLY}
 
-    private SummaryRepository summaryRepository;
-    private GoalRepository goalRepository;
-    private StepsRepository stepsRepository;
+    private SummaryViewModel viewModel;
 
     private Mode mode = Mode.DAILY;
     private LocalDate anchor = LocalDate.now();
@@ -69,14 +68,16 @@ public class SummaryActivity extends BaseActivity {
     private RecyclerView stepHistoryList;
     private StepHistoryAdapter stepHistoryAdapter;
 
+    /** Latest period label, reused for chart accessibility summaries. */
+    private String periodText = "";
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_summary);
 
-        summaryRepository = new SummaryRepository(this);
-        goalRepository = new GoalRepository(this);
-        stepsRepository = new StepsRepository(this);
+        viewModel = new ViewModelProvider(this).get(SummaryViewModel.class);
+        viewModel.getStateLiveData().observe(this, this::renderState);
 
         chart = findViewById(R.id.chart);
         minutesChart = findViewById(R.id.minutesChart);
@@ -202,20 +203,25 @@ public class SummaryActivity extends BaseActivity {
                 break;
         }
 
-        String periodText = periodLabelText(start, end);
+        periodText = periodLabelText(start, end);
         periodLabel.setText(periodText);
         periodLabel.setContentDescription(
                 getString(R.string.progress_period_description, periodText));
 
-        LoadResult<List<DayActivity>> result =
-                summaryRepository.loadDailySeriesResult(start, end);
-        if (!result.isSuccess() || result.getData() == null) {
+        viewModel.load(start, end);
+    }
+
+    private void renderState(SummaryViewModel.UiState state) {
+        if (state.getLoading()) {
+            return;
+        }
+        if (state.getErrorMessage() != null || state.getSeries() == null || state.getGoal() == null) {
             showErrorState();
             return;
         }
 
-        List<DayActivity> series = result.getData();
-        FitnessGoal goal = goalRepository.getGoal();
+        List<DayActivity> series = state.getSeries();
+        FitnessGoal goal = state.getGoal();
 
         // Chart series + labels in one pass
         float[] stepValues = new float[series.size()];
@@ -278,15 +284,13 @@ public class SummaryActivity extends BaseActivity {
                 periodText));
 
         showContentState(steps == 0 && workouts == 0);
-        loadStepHistory();
+        renderStepHistory(state.getStepHistory());
     }
 
     /** Last seven recorded step days, independent of the selected chart period. */
-    private void loadStepHistory() {
-        List<DailySteps> all = stepsRepository.getAll();
-        int limit = Math.min(7, all.size());
-        stepHistoryAdapter.setItems(all.subList(0, limit));
-        boolean isEmpty = limit == 0;
+    private void renderStepHistory(List<DailySteps> history) {
+        stepHistoryAdapter.setItems(history);
+        boolean isEmpty = history == null || history.isEmpty();
         stepHistoryList.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
         stepHistoryEmpty.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
     }

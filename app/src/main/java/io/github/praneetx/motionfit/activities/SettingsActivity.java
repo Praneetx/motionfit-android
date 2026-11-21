@@ -20,20 +20,21 @@ import androidx.annotation.NonNull;
 import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
+import androidx.lifecycle.ViewModelProvider;
+
+import dagger.hilt.android.AndroidEntryPoint;
 
 import io.github.praneetx.motionfit.BuildConfig;
 import io.github.praneetx.motionfit.R;
 import io.github.praneetx.motionfit.logic.TrackingMode;
 import io.github.praneetx.motionfit.logic.TrackingStartResult;
 import io.github.praneetx.motionfit.models.AppSettings;
-import io.github.praneetx.motionfit.repositories.DataResetRepository;
-import io.github.praneetx.motionfit.repositories.RunningSessionRepository;
-import io.github.praneetx.motionfit.repositories.SettingsRepository;
 import io.github.praneetx.motionfit.services.ActivityTrackingService;
 import io.github.praneetx.motionfit.services.NotificationHelper;
 import io.github.praneetx.motionfit.services.ReminderScheduler;
 import io.github.praneetx.motionfit.utils.FormatUtils;
 import io.github.praneetx.motionfit.utils.OperationResult;
+import io.github.praneetx.motionfit.viewmodels.SettingsViewModel;
 import io.github.praneetx.motionfit.views.FloatingNavView;
 
 import com.google.android.material.button.MaterialButton;
@@ -47,14 +48,15 @@ import java.util.List;
  * Settings: goals, automatic step-tracking controls, local reminders, the
  * destructive "clear all data" action, and application information.
  */
+@AndroidEntryPoint
 public class SettingsActivity extends BaseActivity {
 
     private static final int REQUEST_NOTIFICATIONS = 201;
     private static final int REQUEST_TRACKING_PERMISSIONS = 202;
 
-    private SettingsRepository settingsRepository;
-    private DataResetRepository dataResetRepository;
-    private RunningSessionRepository runningSessionRepository;
+    private SettingsViewModel viewModel;
+
+    /** Snapshot of the last loaded settings, used for the actions below. */
     private AppSettings settings;
 
     private MaterialSwitch reminderSwitch;
@@ -71,6 +73,17 @@ public class SettingsActivity extends BaseActivity {
     private boolean bindingSwitch;
     private boolean trackingReceiverRegistered;
 
+    private int pendingAction;
+    private boolean pendingReminderEnabled;
+    private int pendingReminderHour;
+    private int pendingReminderMinute;
+    private boolean pendingAutoEnabled;
+
+    private static final int ACTION_NONE = 0;
+    private static final int ACTION_REMINDER = 1;
+    private static final int ACTION_AUTO_STEPS = 2;
+    private static final int ACTION_CLEAR_DATA = 3;
+
     private final BroadcastReceiver trackingReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
@@ -83,9 +96,9 @@ public class SettingsActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_settings);
 
-        settingsRepository = new SettingsRepository(this);
-        dataResetRepository = new DataResetRepository(this);
-        runningSessionRepository = new RunningSessionRepository(this);
+        viewModel = new ViewModelProvider(this).get(SettingsViewModel.class);
+        viewModel.getStateLiveData().observe(this, this::renderState);
+        viewModel.getEvent().observe(this, this::handleEvent);
 
         reminderSwitch = findViewById(R.id.switchReminder);
         reminderTimeView = findViewById(R.id.reminderTimeValue);
@@ -108,7 +121,7 @@ public class SettingsActivity extends BaseActivity {
         findViewById(R.id.btnBatterySettings).setOnClickListener(v -> openBatterySettings());
 
         reminderSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            if (bindingSwitch) {
+            if (bindingSwitch || settings == null) {
                 return;
             }
             saveReminder(isChecked, settings.getReminderHour(), settings.getReminderMinute());
@@ -123,7 +136,7 @@ public class SettingsActivity extends BaseActivity {
         allowActivityButton.setOnClickListener(v -> requestOrOpenActivityPermission());
         allowNotificationsButton.setOnClickListener(v -> openNotificationSettings());
 
-        loadSettings();
+        viewModel.load();
 
         FloatingNavView.bind(this, FloatingNavView.DEST_SETTINGS);
     }
@@ -141,7 +154,7 @@ public class SettingsActivity extends BaseActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        loadSettings();
+        viewModel.load();
         ActivityTrackingService.refresh(this);
     }
 
@@ -154,8 +167,11 @@ public class SettingsActivity extends BaseActivity {
         super.onStop();
     }
 
-    private void loadSettings() {
-        settings = settingsRepository.getSettings();
+    private void renderState(SettingsViewModel.UiState state) {
+        if (state.getLoading() || state.getSettings() == null) {
+            return;
+        }
+        settings = state.getSettings();
         bindingSwitch = true;
         reminderSwitch.setChecked(settings.isReminderEnabled());
         autoStepsSwitch.setChecked(settings.isAutoStepsEnabled());
@@ -167,22 +183,60 @@ public class SettingsActivity extends BaseActivity {
     }
 
     private void showTimePicker() {
+        if (settings == null) {
+            return;
+        }
         new TimePickerDialog(this, (view, hourOfDay, minute) ->
                 saveReminder(reminderSwitch.isChecked(), hourOfDay, minute),
                 settings.getReminderHour(), settings.getReminderMinute(), true).show();
     }
 
     private void saveReminder(boolean enabled, int hour, int minute) {
-        OperationResult result = settingsRepository.saveReminder(enabled, hour, minute);
-        if (!result.isSuccess()) {
-            Toast.makeText(this, R.string.settings_reminder_save_failed, Toast.LENGTH_LONG).show();
-            loadSettings();
+        pendingAction = ACTION_REMINDER;
+        pendingReminderEnabled = enabled;
+        pendingReminderHour = hour;
+        pendingReminderMinute = minute;
+        viewModel.saveReminder(enabled, hour, minute);
+    }
+
+    private void saveAutomaticTracking(boolean enabled) {
+        pendingAction = ACTION_AUTO_STEPS;
+        pendingAutoEnabled = enabled;
+        viewModel.setAutoStepsEnabled(enabled);
+    }
+
+    private void handleEvent(OperationResult result) {
+        viewModel.consumeEvent();
+        int action = pendingAction;
+        pendingAction = ACTION_NONE;
+        if (result == null) {
             return;
         }
 
-        settings.setReminderEnabled(enabled);
-        settings.setReminderHour(hour);
-        settings.setReminderMinute(minute);
+        if (action == ACTION_REMINDER) {
+            handleReminderResult(result);
+        } else if (action == ACTION_AUTO_STEPS) {
+            handleAutoStepsResult(result);
+        } else if (action == ACTION_CLEAR_DATA) {
+            handleClearDataResult(result);
+        }
+    }
+
+    private void handleReminderResult(OperationResult result) {
+        if (!result.isSuccess()) {
+            Toast.makeText(this, R.string.settings_reminder_save_failed, Toast.LENGTH_LONG).show();
+            viewModel.load();
+            return;
+        }
+
+        boolean enabled = pendingReminderEnabled;
+        int hour = pendingReminderHour;
+        int minute = pendingReminderMinute;
+        if (settings != null) {
+            settings.setReminderEnabled(enabled);
+            settings.setReminderHour(hour);
+            settings.setReminderMinute(minute);
+        }
         reminderTimeView.setText(FormatUtils.timeText(hour, minute));
 
         if (enabled) {
@@ -195,6 +249,40 @@ public class SettingsActivity extends BaseActivity {
 
         updateNotificationsBlocked();
         Toast.makeText(this, R.string.settings_reminder_saved, Toast.LENGTH_SHORT).show();
+    }
+
+    private void handleAutoStepsResult(OperationResult result) {
+        if (!result.isSuccess()) {
+            Toast.makeText(this, R.string.settings_auto_save_failed, Toast.LENGTH_LONG).show();
+            viewModel.load();
+            return;
+        }
+
+        boolean enabled = pendingAutoEnabled;
+        if (settings != null) {
+            settings.setAutoStepsEnabled(enabled);
+        }
+        if (enabled) {
+            if (ActivityTrackingService.hasStepCounter(this)) {
+                requestTrackingPermissionsIfNeeded();
+            }
+            ActivityTrackingService.refresh(this);
+            Toast.makeText(this, R.string.settings_auto_enabled, Toast.LENGTH_SHORT).show();
+        } else {
+            ActivityTrackingService.stop(this);
+            Toast.makeText(this, R.string.settings_auto_disabled, Toast.LENGTH_SHORT).show();
+        }
+        updateTrackingCard();
+    }
+
+    private void handleClearDataResult(OperationResult result) {
+        if (result.isSuccess()) {
+            // Any scheduled reminder must also be removed.
+            ReminderScheduler.cancel(this);
+            Toast.makeText(this, R.string.settings_cleared, Toast.LENGTH_LONG).show();
+        } else {
+            Toast.makeText(this, R.string.settings_clear_failed, Toast.LENGTH_LONG).show();
+        }
     }
 
     private void requestNotificationPermissionIfNeeded() {
@@ -216,28 +304,6 @@ public class SettingsActivity extends BaseActivity {
     }
 
     // ----- Automatic tracking -----
-
-    private void saveAutomaticTracking(boolean enabled) {
-        OperationResult result = settingsRepository.setAutoStepsEnabled(enabled);
-        if (!result.isSuccess()) {
-            Toast.makeText(this, R.string.settings_auto_save_failed, Toast.LENGTH_LONG).show();
-            loadSettings();
-            return;
-        }
-        settings.setAutoStepsEnabled(enabled);
-
-        if (enabled) {
-            if (ActivityTrackingService.hasStepCounter(this)) {
-                requestTrackingPermissionsIfNeeded();
-            }
-            ActivityTrackingService.refresh(this);
-            Toast.makeText(this, R.string.settings_auto_enabled, Toast.LENGTH_SHORT).show();
-        } else {
-            ActivityTrackingService.stop(this);
-            Toast.makeText(this, R.string.settings_auto_disabled, Toast.LENGTH_SHORT).show();
-        }
-        updateTrackingCard();
-    }
 
     private void requestTrackingPermissionsIfNeeded() {
         List<String> missing = new ArrayList<>();
@@ -381,17 +447,8 @@ public class SettingsActivity extends BaseActivity {
         // Stop the single automatic tracker and discard any unfinished run before
         // the database transaction wipes their rows.
         ActivityTrackingService.stopForDataReset(this);
-        runningSessionRepository.discard();
-
-        OperationResult result = dataResetRepository.clearAllData();
-        if (result.isSuccess()) {
-            // Any scheduled reminder must also be removed.
-            ReminderScheduler.cancel(this);
-            loadSettings();
-            Toast.makeText(this, R.string.settings_cleared, Toast.LENGTH_LONG).show();
-        } else {
-            Toast.makeText(this, R.string.settings_clear_failed, Toast.LENGTH_LONG).show();
-        }
+        pendingAction = ACTION_CLEAR_DATA;
+        viewModel.clearAllData();
     }
 
     private void updateNotificationsBlocked() {
@@ -406,8 +463,10 @@ public class SettingsActivity extends BaseActivity {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == REQUEST_NOTIFICATIONS) {
             if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                ReminderScheduler.schedule(
-                        this, settings.getReminderHour(), settings.getReminderMinute());
+                if (settings != null) {
+                    ReminderScheduler.schedule(
+                            this, settings.getReminderHour(), settings.getReminderMinute());
+                }
             } else {
                 Toast.makeText(this, R.string.settings_notifications_blocked, Toast.LENGTH_LONG).show();
             }

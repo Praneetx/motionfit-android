@@ -1,25 +1,36 @@
 package io.github.praneetx.motionfit.repositories
 
-import android.content.ContentValues
 import android.content.Context
-import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteException
 import android.util.Log
 
-import androidx.sqlite.db.SupportSQLiteDatabase
+import dagger.hilt.android.qualifiers.ApplicationContext
 
+import io.github.praneetx.motionfit.database.AppSettingEntity
+import io.github.praneetx.motionfit.database.AppSettingsDao
 import io.github.praneetx.motionfit.database.DatabaseContract
 import io.github.praneetx.motionfit.database.MotionfitDatabase
 import io.github.praneetx.motionfit.models.AppSettings
 import io.github.praneetx.motionfit.utils.OperationResult
 
+import javax.inject.Inject
+import javax.inject.Singleton
+
 /**
  * Read/write access to the key/value `app_settings` table. Missing keys simply
  * fall back to the documented default values.
  */
-class SettingsRepository(context: Context) {
+@Singleton
+class SettingsRepository @Inject constructor(
+    @ApplicationContext context: Context,
+    private val settingsDao: AppSettingsDao,
+) {
 
-    private val database: MotionfitDatabase = MotionfitDatabase.getInstance(context)
+    /** Source-compatible constructor for tests and legacy call sites. */
+    constructor(context: Context) : this(
+        context.applicationContext,
+        MotionfitDatabase.getInstance(context).appSettingsDao(),
+    )
 
     fun getSettings(): AppSettings {
         val settings = AppSettings(
@@ -28,15 +39,8 @@ class SettingsRepository(context: Context) {
             DatabaseContract.DEFAULT_REMINDER_MINUTE,
         )
         try {
-            val db = database.openHelper.readableDatabase
-            val cursor = db.query(
-                "SELECT " + DatabaseContract.COL_S_KEY + ", " + DatabaseContract.COL_S_VALUE +
-                    " FROM " + DatabaseContract.TABLE_APP_SETTINGS,
-            )
-            cursor.use {
-                while (it.moveToNext()) {
-                    applySetting(settings, it.getString(0), it.getString(1))
-                }
+            for (entity in settingsDao.getAll()) {
+                applySetting(settings, entity.key, entity.value)
             }
         } catch (e: SQLiteException) {
             Log.e(TAG, "getSettings failed", e)
@@ -53,16 +57,13 @@ class SettingsRepository(context: Context) {
             return OperationResult.error("Reminder minute must be between 0 and 59.")
         }
         return try {
-            val db = database.openHelper.writableDatabase
-            db.beginTransaction()
-            try {
-                putSetting(db, DatabaseContract.SETTING_REMINDER_ENABLED, enabled.toString())
-                putSetting(db, DatabaseContract.SETTING_REMINDER_HOUR, hour.toString())
-                putSetting(db, DatabaseContract.SETTING_REMINDER_MINUTE, minute.toString())
-                db.setTransactionSuccessful()
-            } finally {
-                db.endTransaction()
-            }
+            settingsDao.upsertAll(
+                listOf(
+                    setting(DatabaseContract.SETTING_REMINDER_ENABLED, enabled.toString()),
+                    setting(DatabaseContract.SETTING_REMINDER_HOUR, hour.toString()),
+                    setting(DatabaseContract.SETTING_REMINDER_MINUTE, minute.toString()),
+                )
+            )
             OperationResult.ok()
         } catch (e: SQLiteException) {
             Log.e(TAG, "saveReminder failed", e)
@@ -84,14 +85,7 @@ class SettingsRepository(context: Context) {
 
     private fun saveBooleanSetting(key: String, value: Boolean): OperationResult {
         return try {
-            val db = database.openHelper.writableDatabase
-            db.beginTransaction()
-            try {
-                putSetting(db, key, value.toString())
-                db.setTransactionSuccessful()
-            } finally {
-                db.endTransaction()
-            }
+            settingsDao.upsertAll(listOf(setting(key, value.toString())))
             OperationResult.ok()
         } catch (e: SQLiteException) {
             Log.e(TAG, "Saving setting $key failed", e)
@@ -102,16 +96,8 @@ class SettingsRepository(context: Context) {
     private companion object {
         private const val TAG = "SettingsRepository"
 
-        private fun putSetting(db: SupportSQLiteDatabase, key: String, value: String) {
-            val values = ContentValues()
-            values.put(DatabaseContract.COL_S_KEY, key)
-            values.put(DatabaseContract.COL_S_VALUE, value)
-            db.insert(
-                DatabaseContract.TABLE_APP_SETTINGS,
-                SQLiteDatabase.CONFLICT_REPLACE,
-                values,
-            )
-        }
+        private fun setting(key: String, value: String): AppSettingEntity =
+            AppSettingEntity(key, value)
 
         private fun applySetting(settings: AppSettings, key: String?, value: String?) {
             if (key == null) {

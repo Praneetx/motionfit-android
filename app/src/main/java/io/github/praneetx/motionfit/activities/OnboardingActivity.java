@@ -8,19 +8,20 @@ import android.os.Bundle;
 import android.widget.Toast;
 
 import androidx.core.content.ContextCompat;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.textfield.TextInputEditText;
 
 import java.util.ArrayList;
 
+import dagger.hilt.android.AndroidEntryPoint;
+
 import io.github.praneetx.motionfit.R;
 import io.github.praneetx.motionfit.models.FitnessGoal;
-import io.github.praneetx.motionfit.repositories.GoalRepository;
-import io.github.praneetx.motionfit.repositories.SettingsRepository;
 import io.github.praneetx.motionfit.services.ActivityTrackingService;
-import io.github.praneetx.motionfit.utils.OperationResult;
 import io.github.praneetx.motionfit.utils.ValidationUtils;
+import io.github.praneetx.motionfit.viewmodels.OnboardingViewModel;
 
 /**
  * Short, skippable first-run setup.
@@ -31,26 +32,29 @@ import io.github.praneetx.motionfit.utils.ValidationUtils;
  * the shown goals, then asks for the two optional runtime permissions only when
  * automatic counting was chosen.</p>
  */
+@AndroidEntryPoint
 public class OnboardingActivity extends BaseActivity {
 
     private static final int REQUEST_TRACKING_PERMISSIONS = 4102;
 
-    private GoalRepository goalRepository;
-    private SettingsRepository settingsRepository;
+    private OnboardingViewModel viewModel;
 
     private TextInputEditText stepGoalInput;
     private TextInputEditText minutesGoalInput;
     private MaterialSwitch autoSwitch;
 
+    private boolean populated;
     private boolean waitingForPermissions;
+    private boolean pendingAutoEnabled;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_onboarding);
 
-        goalRepository = new GoalRepository(this);
-        settingsRepository = new SettingsRepository(this);
+        viewModel = new ViewModelProvider(this).get(OnboardingViewModel.class);
+        viewModel.getStateLiveData().observe(this, this::renderState);
+        viewModel.getEvent().observe(this, this::handleEvent);
 
         stepGoalInput = findViewById(R.id.onboardingStepGoalInput);
         minutesGoalInput = findViewById(R.id.onboardingMinutesGoalInput);
@@ -59,14 +63,45 @@ public class OnboardingActivity extends BaseActivity {
         findViewById(R.id.btnFinishOnboarding).setOnClickListener(v -> finishOnboarding());
         findViewById(R.id.btnSkipOnboarding).setOnClickListener(v -> skipOnboarding());
 
-        loadExistingValues();
+        viewModel.load();
     }
 
-    private void loadExistingValues() {
-        FitnessGoal goal = goalRepository.getGoal();
+    private void renderState(OnboardingViewModel.UiState state) {
+        if (populated || state.getLoading()) {
+            return;
+        }
+        FitnessGoal goal = state.getGoal();
+        if (goal == null) {
+            return;
+        }
+        populated = true;
         stepGoalInput.setText(String.valueOf(goal.getDailyStepGoal()));
         minutesGoalInput.setText(String.valueOf(goal.getDailyWorkoutMinutesGoal()));
-        autoSwitch.setChecked(settingsRepository.isAutoStepsEnabled());
+        autoSwitch.setChecked(state.getAutoStepsEnabled());
+    }
+
+    private void handleEvent(OnboardingViewModel.Event event) {
+        viewModel.consumeEvent();
+        if (event == null) {
+            return;
+        }
+        if (event.getStage() == OnboardingViewModel.Stage.GOAL
+                && !event.getResult().isSuccess()) {
+            Toast.makeText(this, R.string.goals_save_failed, Toast.LENGTH_LONG).show();
+            return;
+        }
+        if (event.getStage() == OnboardingViewModel.Stage.AUTO
+                && !event.getResult().isSuccess()) {
+            Toast.makeText(this, R.string.settings_auto_save_failed, Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        if (pendingAutoEnabled) {
+            ActivityTrackingService.refresh(this);
+            requestMissingTrackingPermissions();
+        } else {
+            openMain();
+        }
     }
 
     private void finishOnboarding() {
@@ -88,31 +123,13 @@ public class OnboardingActivity extends BaseActivity {
             return;
         }
 
-        OperationResult goalResult = goalRepository.saveGoal(steps.value, minutes.value);
-        if (!goalResult.isSuccess()) {
-            Toast.makeText(this, R.string.goals_save_failed, Toast.LENGTH_LONG).show();
-            return;
-        }
-
-        boolean autoEnabled = autoSwitch.isChecked();
-        OperationResult autoResult = settingsRepository.setAutoStepsEnabled(autoEnabled);
-        if (!autoResult.isSuccess()) {
-            Toast.makeText(this, R.string.settings_auto_save_failed, Toast.LENGTH_LONG).show();
-            return;
-        }
-
-        settingsRepository.setOnboardingCompleted(true);
-        if (autoEnabled) {
-            ActivityTrackingService.refresh(this);
-            requestMissingTrackingPermissions();
-        } else {
-            openMain();
-        }
+        pendingAutoEnabled = autoSwitch.isChecked();
+        viewModel.finish(steps.value, minutes.value, pendingAutoEnabled);
     }
 
     private void skipOnboarding() {
-        settingsRepository.setOnboardingCompleted(true);
-        openMain();
+        pendingAutoEnabled = false;
+        viewModel.skip();
     }
 
     private void requestMissingTrackingPermissions() {

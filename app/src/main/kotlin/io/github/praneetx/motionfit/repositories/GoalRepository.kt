@@ -1,47 +1,42 @@
 package io.github.praneetx.motionfit.repositories
 
-import android.content.ContentValues
 import android.content.Context
-import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteException
 import android.util.Log
 
-import androidx.sqlite.db.SupportSQLiteDatabase
+import dagger.hilt.android.qualifiers.ApplicationContext
 
 import io.github.praneetx.motionfit.database.DatabaseContract
+import io.github.praneetx.motionfit.database.FitnessGoalDao
+import io.github.praneetx.motionfit.database.FitnessGoalEntity
 import io.github.praneetx.motionfit.database.MotionfitDatabase
+import io.github.praneetx.motionfit.database.toModel
 import io.github.praneetx.motionfit.models.FitnessGoal
 import io.github.praneetx.motionfit.utils.DateUtils
 import io.github.praneetx.motionfit.utils.OperationResult
 
+import javax.inject.Inject
+import javax.inject.Singleton
+
 /**
  * Read/write access to the single-row `fitness_goals` table (id = 1).
  */
-class GoalRepository(context: Context) {
+@Singleton
+class GoalRepository @Inject constructor(
+    @ApplicationContext context: Context,
+    private val goalDao: FitnessGoalDao,
+) {
 
-    private val database: MotionfitDatabase = MotionfitDatabase.getInstance(context)
+    /** Source-compatible constructor for tests and legacy call sites. */
+    constructor(context: Context) : this(
+        context.applicationContext,
+        MotionfitDatabase.getInstance(context).fitnessGoalDao(),
+    )
 
     /** Returns the current goal, falling back to the defaults if it is missing. */
     fun getGoal(): FitnessGoal {
         try {
-            val db = database.openHelper.readableDatabase
-            val cursor = db.query(
-                "SELECT " + DatabaseContract.COL_G_ID + ", " + DatabaseContract.COL_G_STEP_GOAL +
-                    ", " + DatabaseContract.COL_G_MINUTES_GOAL + ", " + DatabaseContract.COL_G_UPDATED_AT +
-                    " FROM " + DatabaseContract.TABLE_FITNESS_GOALS +
-                    " WHERE " + DatabaseContract.COL_G_ID + " = ?",
-                arrayOf("1"),
-            )
-            cursor.use {
-                if (it.moveToFirst()) {
-                    val goal = FitnessGoal()
-                    goal.id = it.getLong(0)
-                    goal.dailyStepGoal = it.getInt(1)
-                    goal.dailyWorkoutMinutesGoal = it.getInt(2)
-                    goal.updatedAt = it.getString(3)
-                    return goal
-                }
-            }
+            goalDao.get()?.let { return it.toModel() }
         } catch (e: SQLiteException) {
             Log.e(TAG, "getGoal failed", e)
         }
@@ -63,27 +58,14 @@ class GoalRepository(context: Context) {
             return OperationResult.error("Daily workout goal must be greater than zero.")
         }
         return try {
-            val db = database.openHelper.writableDatabase
-            val values = ContentValues()
-            values.put(DatabaseContract.COL_G_STEP_GOAL, dailyStepGoal)
-            values.put(DatabaseContract.COL_G_MINUTES_GOAL, dailyWorkoutMinutesGoal)
-            values.put(DatabaseContract.COL_G_UPDATED_AT, DateUtils.nowTimestamp())
-
-            val rowsUpdated = db.update(
-                DatabaseContract.TABLE_FITNESS_GOALS,
-                SQLiteDatabase.CONFLICT_NONE,
-                values,
-                DatabaseContract.COL_G_ID + " = ?",
-                arrayOf("1"),
-            )
-            if (rowsUpdated == 0) {
-                values.put(DatabaseContract.COL_G_ID, 1)
-                db.insert(
-                    DatabaseContract.TABLE_FITNESS_GOALS,
-                    SQLiteDatabase.CONFLICT_REPLACE,
-                    values,
+            goalDao.upsert(
+                FitnessGoalEntity(
+                    id = 1,
+                    dailyStepGoal = dailyStepGoal,
+                    dailyWorkoutMinutesGoal = dailyWorkoutMinutesGoal,
+                    updatedAt = DateUtils.nowTimestamp(),
                 )
-            }
+            )
             OperationResult.ok()
         } catch (e: SQLiteException) {
             Log.e(TAG, "saveGoal failed", e)

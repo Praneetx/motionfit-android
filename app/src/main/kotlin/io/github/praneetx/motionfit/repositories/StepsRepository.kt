@@ -2,7 +2,6 @@ package io.github.praneetx.motionfit.repositories
 
 import android.content.ContentValues
 import android.content.Context
-import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteException
 import android.util.Log
@@ -10,8 +9,10 @@ import android.util.Log
 import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.sqlite.db.SupportSQLiteStatement
 
+import io.github.praneetx.motionfit.database.DailyStepsDao
 import io.github.praneetx.motionfit.database.DatabaseContract
 import io.github.praneetx.motionfit.database.MotionfitDatabase
+import io.github.praneetx.motionfit.database.toModel
 import io.github.praneetx.motionfit.logic.StepCountEngine
 import io.github.praneetx.motionfit.logic.StepDayState
 import io.github.praneetx.motionfit.logic.StepSource
@@ -20,6 +21,9 @@ import io.github.praneetx.motionfit.logic.StepWriteMode
 import io.github.praneetx.motionfit.models.DailySteps
 import io.github.praneetx.motionfit.utils.DateUtils
 import io.github.praneetx.motionfit.utils.OperationResult
+
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * Read/write access to the `daily_steps` table.
@@ -33,9 +37,17 @@ import io.github.praneetx.motionfit.utils.OperationResult
  * updated" pattern inside a transaction. Combined with the UNIQUE constraint on
  * `activity_date`, this guarantees exactly one row per calendar day.
  */
-class StepsRepository(context: Context) {
+@Singleton
+class StepsRepository @Inject constructor(
+    private val database: MotionfitDatabase,
+    private val dailyStepsDao: DailyStepsDao,
+) {
 
-    private val database: MotionfitDatabase = MotionfitDatabase.getInstance(context)
+    /** Source-compatible constructor for tests and legacy call sites. */
+    constructor(context: Context) : this(
+        MotionfitDatabase.getInstance(context),
+        MotionfitDatabase.getInstance(context).dailyStepsDao(),
+    )
 
     /**
      * Creates or updates the consolidated step total for one date.
@@ -266,22 +278,12 @@ class StepsRepository(context: Context) {
 
     /** All step records, newest calendar date first. */
     fun getAll(): List<DailySteps> {
-        val results = ArrayList<DailySteps>()
-        try {
-            val db = database.openHelper.readableDatabase
-            val cursor = db.query(
-                "SELECT * FROM " + DatabaseContract.TABLE_DAILY_STEPS +
-                    " ORDER BY " + DatabaseContract.COL_DS_DATE + " DESC",
-            )
-            cursor.use {
-                while (it.moveToNext()) {
-                    results.add(mapCursor(it))
-                }
-            }
+        return try {
+            dailyStepsDao.getAll().map { it.toModel() }
         } catch (e: SQLiteException) {
             Log.e(TAG, "getAll failed", e)
+            ArrayList()
         }
-        return results
     }
 
     /** Deletes every step record (used by "clear all data"). */
@@ -329,19 +331,8 @@ class StepsRepository(context: Context) {
         }
     }
 
-    private fun readForDate(dateIso: String): DailySteps? {
-        val db = database.openHelper.readableDatabase
-        db.query(
-            "SELECT * FROM " + DatabaseContract.TABLE_DAILY_STEPS +
-                " WHERE " + DatabaseContract.COL_DS_DATE + " = ?",
-            arrayOf(dateIso),
-        ).use { cursor ->
-            if (cursor.moveToFirst()) {
-                return mapCursor(cursor)
-            }
-        }
-        return null
-    }
+    private fun readForDate(dateIso: String): DailySteps? =
+        dailyStepsDao.getByDate(dateIso)?.toModel()
 
     private companion object {
         private const val TAG = "StepsRepository"
@@ -445,19 +436,6 @@ class StepsRepository(context: Context) {
                 row.lastRawSensor,
                 StepSource.fromWireValue(row.source),
             )
-        }
-
-        private fun mapCursor(cursor: Cursor): DailySteps {
-            val item = DailySteps()
-            item.id = cursor.getLong(cursor.getColumnIndexOrThrow(DatabaseContract.COL_DS_ID))
-            item.activityDate = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseContract.COL_DS_DATE))
-            item.steps = cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseContract.COL_DS_STEPS))
-            item.source = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseContract.COL_DS_SOURCE))
-            val checkpointIndex = cursor.getColumnIndexOrThrow(DatabaseContract.COL_DS_LAST_RAW_SENSOR)
-            item.lastRawSensor = if (cursor.isNull(checkpointIndex)) null else cursor.getLong(checkpointIndex)
-            item.createdAt = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseContract.COL_DS_CREATED_AT))
-            item.updatedAt = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseContract.COL_DS_UPDATED_AT))
-            return item
         }
     }
 }

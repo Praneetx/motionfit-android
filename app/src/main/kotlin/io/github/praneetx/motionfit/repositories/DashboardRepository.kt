@@ -7,32 +7,26 @@ import io.github.praneetx.motionfit.models.DashboardData
 import io.github.praneetx.motionfit.utils.DateUtils
 import io.github.praneetx.motionfit.utils.LoadResult
 
+import javax.inject.Inject
+import javax.inject.Singleton
+
 /**
  * Collects everything the dashboard needs from the other repositories.
  * The result wrapper lets the Activity tell a failed read apart from a real
  * day with zero steps and no workouts.
  */
-class DashboardRepository {
-
-    private val summaryRepository: SummaryRepository
-    private val goalRepository: GoalRepository
-    private val workoutRepository: WorkoutRepository
+@Singleton
+class DashboardRepository @Inject constructor(
+    private val summaryRepository: SummaryRepository,
+    private val goalRepository: GoalRepository,
+    private val workoutRepository: WorkoutRepository,
+) {
 
     constructor(context: Context) : this(
         SummaryRepository(context),
         GoalRepository(context),
         WorkoutRepository(context),
     )
-
-    constructor(
-        summaryRepository: SummaryRepository,
-        goalRepository: GoalRepository,
-        workoutRepository: WorkoutRepository,
-    ) {
-        this.summaryRepository = summaryRepository
-        this.goalRepository = goalRepository
-        this.workoutRepository = workoutRepository
-    }
 
     /**
      * Loads the dashboard for one date.

@@ -3,20 +3,19 @@ package io.github.praneetx.motionfit.activities;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
-import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.lifecycle.ViewModelProvider;
+
+import dagger.hilt.android.AndroidEntryPoint;
 
 import io.github.praneetx.motionfit.R;
 import io.github.praneetx.motionfit.logic.GoalProgressCalculator;
 import io.github.praneetx.motionfit.models.DaySummary;
 import io.github.praneetx.motionfit.models.FitnessGoal;
-import io.github.praneetx.motionfit.repositories.GoalRepository;
-import io.github.praneetx.motionfit.repositories.SummaryRepository;
-import io.github.praneetx.motionfit.utils.DateUtils;
-import io.github.praneetx.motionfit.utils.OperationResult;
 import io.github.praneetx.motionfit.utils.ValidationUtils;
+import io.github.praneetx.motionfit.viewmodels.GoalsViewModel;
 import com.google.android.material.textfield.TextInputEditText;
 
 /**
@@ -27,16 +26,16 @@ import com.google.android.material.textfield.TextInputEditText;
  * days keep their records.</p>
  *
  * <p>The steppers only change the text fields, so the existing validation and
- * {@link GoalRepository} save path are untouched. Today's totals are read with
- * the read-only {@link SummaryRepository}.</p>
+ * save path are untouched. Today's totals are read with the read-only
+ * {@link io.github.praneetx.motionfit.repositories.SummaryRepository}.</p>
  */
+@AndroidEntryPoint
 public class GoalsActivity extends BaseActivity {
 
     private static final int STEP_INCREMENT = 500;
     private static final int MINUTE_INCREMENT = 5;
 
-    private GoalRepository goalRepository;
-    private SummaryRepository summaryRepository;
+    private GoalsViewModel viewModel;
 
     private TextInputEditText stepGoalInput;
     private TextInputEditText minutesGoalInput;
@@ -47,15 +46,26 @@ public class GoalsActivity extends BaseActivity {
 
     private DaySummary today;
     private boolean bindingInputs;
+    private boolean populated;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_goals);
 
-        goalRepository = new GoalRepository(this);
-        summaryRepository = new SummaryRepository(this);
-        today = summaryRepository.getDaySummary(DateUtils.todayIso());
+        viewModel = new ViewModelProvider(this).get(GoalsViewModel.class);
+        viewModel.getStateLiveData().observe(this, this::renderState);
+        viewModel.getEvent().observe(this, result -> {
+            viewModel.consumeEvent();
+            if (result == null) {
+                return;
+            }
+            if (result.isSuccess()) {
+                finish();
+            } else {
+                Toast.makeText(this, result.getMessage(), Toast.LENGTH_LONG).show();
+            }
+        });
 
         stepGoalInput = findViewById(R.id.stepGoalInput);
         minutesGoalInput = findViewById(R.id.minutesGoalInput);
@@ -97,11 +107,19 @@ public class GoalsActivity extends BaseActivity {
         stepGoalInput.addTextChangedListener(watcher);
         minutesGoalInput.addTextChangedListener(watcher);
 
-        loadGoal();
+        viewModel.load();
     }
 
-    private void loadGoal() {
-        FitnessGoal goal = goalRepository.getGoal();
+    private void renderState(GoalsViewModel.UiState state) {
+        if (state.getLoading()) {
+            return;
+        }
+        today = state.getToday();
+        FitnessGoal goal = state.getGoal();
+        if (goal == null || populated) {
+            return;
+        }
+        populated = true;
         bindingInputs = true;
         stepGoalInput.setText(String.valueOf(goal.getDailyStepGoal()));
         minutesGoalInput.setText(String.valueOf(goal.getDailyWorkoutMinutesGoal()));
@@ -132,6 +150,9 @@ public class GoalsActivity extends BaseActivity {
      * but the printed percentage may exceed it (goal exceeded).
      */
     private void refreshProgress() {
+        if (today == null) {
+            return;
+        }
         int stepGoal = readValue(stepGoalInput);
         int minuteGoal = readValue(minutesGoalInput);
 
@@ -164,11 +185,6 @@ public class GoalsActivity extends BaseActivity {
             return;
         }
 
-        OperationResult result = goalRepository.saveGoal(steps.value, minutes.value);
-        if (result.isSuccess()) {
-            finish();
-        } else {
-            Toast.makeText(this, result.getMessage(), Toast.LENGTH_LONG).show();
-        }
+        viewModel.save(steps.value, minutes.value);
     }
 }

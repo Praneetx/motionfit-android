@@ -6,22 +6,22 @@ import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
+import dagger.hilt.android.AndroidEntryPoint;
 
 import io.github.praneetx.motionfit.R;
 import io.github.praneetx.motionfit.adapters.WorkoutAdapter;
 import io.github.praneetx.motionfit.logic.GoalProgressCalculator;
 import io.github.praneetx.motionfit.models.DashboardData;
 import io.github.praneetx.motionfit.models.Workout;
-import io.github.praneetx.motionfit.repositories.DashboardRepository;
-import io.github.praneetx.motionfit.repositories.SettingsRepository;
-import io.github.praneetx.motionfit.repositories.WorkoutRepository;
 import io.github.praneetx.motionfit.utils.DateUtils;
 import io.github.praneetx.motionfit.utils.FormatUtils;
-import io.github.praneetx.motionfit.utils.LoadResult;
 import io.github.praneetx.motionfit.utils.OperationResult;
 import io.github.praneetx.motionfit.utils.UiAnimations;
+import io.github.praneetx.motionfit.viewmodels.DashboardViewModel;
 import io.github.praneetx.motionfit.views.FloatingNavView;
 import io.github.praneetx.motionfit.views.StepsRingView;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -33,13 +33,13 @@ import java.util.List;
  * Today screen (Wise restyle).
  *
  * <p>Hero dark card with the lime steps ring, a white card for workout time +
- * count, and the Recent card. Behaviour and data access are unchanged; only the
- * presentation, the ring animation and the floating nav are new.</p>
+ * count, and the Recent card. Data is loaded off the main thread by
+ * {@link DashboardViewModel}; presentation and navigation are unchanged.</p>
  */
+@AndroidEntryPoint
 public class MainActivity extends BaseActivity implements WorkoutAdapter.Listener {
 
-    private DashboardRepository dashboardRepository;
-    private WorkoutRepository workoutRepository;
+    private DashboardViewModel viewModel;
     private WorkoutAdapter workoutAdapter;
 
     /** Selected calendar day in YYYY-MM-DD form. */
@@ -66,27 +66,26 @@ public class MainActivity extends BaseActivity implements WorkoutAdapter.Listene
     private View recentCard;
     private View editStepsButton;
 
+    private boolean contentInstalled;
+    private boolean redirectingToOnboarding;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // Existing V1 users and fresh installs see the short, skippable setup
-        // once. It never runs over the dashboard after completion.
-        if (!new SettingsRepository(this).isOnboardingCompleted()) {
-            startActivity(new Intent(this, OnboardingActivity.class));
-            finish();
-            return;
-        }
-
-        setContentView(R.layout.activity_main);
-
-        dashboardRepository = new DashboardRepository(this);
-        workoutRepository = new WorkoutRepository(this);
         selectedDate = DateUtils.todayIso();
+        viewModel = new ViewModelProvider(this).get(DashboardViewModel.class);
+        viewModel.getStateLiveData().observe(this, this::renderState);
+        viewModel.getEvent().observe(this, result -> {
+            viewModel.consumeEvent();
+            if (result != null && !result.isSuccess()) {
+                Toast.makeText(this, result.getMessage(), Toast.LENGTH_LONG).show();
+            }
+        });
 
-        bindViews();
-        setUpRecycler();
-        setUpActions();
+        // The one-time, skippable onboarding gate is read with the dashboard so
+        // the database is never queried on the main thread.
+        viewModel.start(selectedDate);
     }
 
     @Override
@@ -94,7 +93,49 @@ public class MainActivity extends BaseActivity implements WorkoutAdapter.Listene
         super.onResume();
         // Re-read from SQLite every time the screen becomes visible, so returning
         // from another screen always shows fresh numbers.
-        loadDashboard();
+        if (contentInstalled) {
+            viewModel.load(selectedDate);
+        }
+    }
+
+    private void renderState(DashboardViewModel.UiState state) {
+        Boolean onboarded = state.getOnboardingCompleted();
+        if (onboarded == null) {
+            return;
+        }
+        if (!onboarded) {
+            if (!redirectingToOnboarding) {
+                redirectingToOnboarding = true;
+                startActivity(new Intent(this, OnboardingActivity.class));
+                finish();
+            }
+            return;
+        }
+
+        if (!contentInstalled) {
+            setContentView(R.layout.activity_main);
+            contentInstalled = true;
+            bindViews();
+            setUpRecycler();
+            setUpActions();
+        }
+
+        if (state.getDateIso() != null) {
+            selectedDate = state.getDateIso();
+        }
+        String displayDate = DateUtils.formatForDisplay(selectedDate);
+        dateView.setText(displayDate);
+        dateView.setContentDescription(getString(R.string.dashboard_date_description, displayDate));
+
+        if (state.getLoading()) {
+            return;
+        }
+        DashboardData data = state.getData();
+        if (state.getErrorMessage() != null || data == null) {
+            showLoadError();
+            return;
+        }
+        renderDashboard(data);
     }
 
     private void bindViews() {
@@ -134,7 +175,7 @@ public class MainActivity extends BaseActivity implements WorkoutAdapter.Listene
 
         editStepsButton.setOnClickListener(v -> openSteps());
         findViewById(R.id.btnEmptyLogSteps).setOnClickListener(v -> openSteps());
-        findViewById(R.id.btnRetryDashboard).setOnClickListener(v -> loadDashboard());
+        findViewById(R.id.btnRetryDashboard).setOnClickListener(v -> viewModel.load(selectedDate));
 
         FloatingNavView nav = findViewById(R.id.floatingNav);
         if (nav != null) {
@@ -145,20 +186,10 @@ public class MainActivity extends BaseActivity implements WorkoutAdapter.Listene
     private void shiftSelectedDate(int days) {
         LocalDate date = DateUtils.parseIsoDate(selectedDate).plusDays(days);
         selectedDate = date.format(DateUtils.ISO_DATE);
-        loadDashboard();
+        viewModel.load(selectedDate);
     }
 
-    private void loadDashboard() {
-        String displayDate = DateUtils.formatForDisplay(selectedDate);
-        dateView.setText(displayDate);
-        dateView.setContentDescription(getString(R.string.dashboard_date_description, displayDate));
-
-        LoadResult<DashboardData> result = dashboardRepository.loadResult(selectedDate);
-        if (!result.isSuccess() || result.getData() == null) {
-            showLoadError();
-            return;
-        }
-        DashboardData data = result.getData();
+    private void renderDashboard(DashboardData data) {
         showLoadedDay();
 
         // Hero ring: fills once per load; the figure counts up to the total.
@@ -172,7 +203,8 @@ public class MainActivity extends BaseActivity implements WorkoutAdapter.Listene
         stepsValue.setContentDescription(getString(R.string.dashboard_steps_value_description,
                 FormatUtils.intText(data.steps), stepPercent, FormatUtils.intText(data.stepGoal)));
         editStepsButton.setContentDescription(
-                getString(R.string.dashboard_edit_steps_on_date, displayDate));
+                getString(R.string.dashboard_edit_steps_on_date,
+                        DateUtils.formatForDisplay(selectedDate)));
 
         // badge-positive: only when the daily step goal is actually reached.
         View goalBadge = findViewById(R.id.stepsGoalBadge);
@@ -258,14 +290,8 @@ public class MainActivity extends BaseActivity implements WorkoutAdapter.Listene
                 .setTitle(R.string.workout_delete_title)
                 .setMessage(R.string.workout_delete_message)
                 .setNegativeButton(R.string.action_cancel, null)
-                .setPositiveButton(R.string.action_delete, (dialog, which) -> {
-                    OperationResult result = workoutRepository.delete(workout.getId());
-                    if (result.isSuccess()) {
-                        loadDashboard();
-                    } else {
-                        Toast.makeText(this, result.getMessage(), Toast.LENGTH_LONG).show();
-                    }
-                })
+                .setPositiveButton(R.string.action_delete,
+                        (dialog, which) -> viewModel.deleteWorkout(workout.getId()))
                 .show();
     }
 }

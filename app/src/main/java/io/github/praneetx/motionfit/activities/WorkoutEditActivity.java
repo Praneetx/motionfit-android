@@ -8,14 +8,16 @@ import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.lifecycle.ViewModelProvider;
+
+import dagger.hilt.android.AndroidEntryPoint;
 
 import io.github.praneetx.motionfit.R;
 import io.github.praneetx.motionfit.models.Workout;
-import io.github.praneetx.motionfit.repositories.WorkoutRepository;
 import io.github.praneetx.motionfit.utils.DateUtils;
 import io.github.praneetx.motionfit.utils.FormatUtils;
-import io.github.praneetx.motionfit.utils.OperationResult;
 import io.github.praneetx.motionfit.utils.ValidationUtils;
+import io.github.praneetx.motionfit.viewmodels.WorkoutEditViewModel;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
@@ -26,6 +28,7 @@ import java.time.LocalDate;
  * Add or edit a single workout. The same screen handles "details" by showing an
  * existing record in full, so there is no separate screen to maintain.
  */
+@AndroidEntryPoint
 public class WorkoutEditActivity extends BaseActivity {
 
     public static final String EXTRA_WORKOUT_ID = "extra_workout_id";
@@ -33,7 +36,7 @@ public class WorkoutEditActivity extends BaseActivity {
 
     private static final int MAX_NOTES_LENGTH = 500;
 
-    private WorkoutRepository workoutRepository;
+    private WorkoutEditViewModel viewModel;
 
     private long workoutId;
     private String selectedDate;
@@ -50,12 +53,38 @@ public class WorkoutEditActivity extends BaseActivity {
     private TextView recordedDurationValue;
     private TextView recordedStepsValue;
 
+    /** The stored workout is written into the form exactly once per instance. */
+    private boolean populated;
+    private boolean missingHandled;
+    private boolean deleteInFlight;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_workout_edit);
 
-        workoutRepository = new WorkoutRepository(this);
+        viewModel = new ViewModelProvider(this).get(WorkoutEditViewModel.class);
+        viewModel.getStateLiveData().observe(this, this::renderState);
+        viewModel.getEvent().observe(this, result -> {
+            viewModel.consumeEvent();
+            if (result == null) {
+                return;
+            }
+            boolean deleting = deleteInFlight;
+            deleteInFlight = false;
+            if (!result.isSuccess()) {
+                Toast.makeText(this, result.getMessage(), Toast.LENGTH_LONG).show();
+                return;
+            }
+            if (deleting) {
+                finish();
+            } else {
+                Toast.makeText(this,
+                        existingWorkout != null ? R.string.workout_updated : R.string.workout_saved,
+                        Toast.LENGTH_SHORT).show();
+                finish();
+            }
+        });
 
         workoutId = getIntent().getLongExtra(EXTRA_WORKOUT_ID, 0L);
         String requestedDate = getIntent().getStringExtra(EXTRA_DATE);
@@ -80,7 +109,7 @@ public class WorkoutEditActivity extends BaseActivity {
         deleteButton.setOnClickListener(v -> confirmDelete());
 
         if (workoutId > 0L) {
-            loadExistingWorkout();
+            viewModel.load(workoutId);
         } else {
             titleView.setText(R.string.title_add_workout);
             deleteButton.setVisibility(View.GONE);
@@ -95,21 +124,32 @@ public class WorkoutEditActivity extends BaseActivity {
         typeSpinner.setAdapter(adapter);
     }
 
-    private void loadExistingWorkout() {
-        existingWorkout = workoutRepository.getById(workoutId);
-        if (existingWorkout == null) {
-            Toast.makeText(this, R.string.workout_missing, Toast.LENGTH_LONG).show();
-            finish();
+    private void renderState(WorkoutEditViewModel.UiState state) {
+        if (populated || state.getLoading()) {
             return;
         }
+        if (state.getMissing()) {
+            if (!missingHandled) {
+                missingHandled = true;
+                Toast.makeText(this, R.string.workout_missing, Toast.LENGTH_LONG).show();
+                finish();
+            }
+            return;
+        }
+        Workout workout = state.getWorkout();
+        if (workout == null) {
+            return;
+        }
+        populated = true;
+        existingWorkout = workout;
         titleView.setText(R.string.title_edit_workout);
         deleteButton.setVisibility(View.VISIBLE);
 
-        selectedDate = existingWorkout.getWorkoutDate();
-        selectType(existingWorkout.getWorkoutType());
-        durationInput.setText(String.valueOf(existingWorkout.getDurationMinutes()));
-        if (existingWorkout.getNotes() != null) {
-            notesInput.setText(existingWorkout.getNotes());
+        selectedDate = workout.getWorkoutDate();
+        selectType(workout.getWorkoutType());
+        durationInput.setText(String.valueOf(workout.getDurationMinutes()));
+        if (workout.getNotes() != null) {
+            notesInput.setText(workout.getNotes());
         }
         updateDateButton();
         showMetaCaption();
@@ -191,6 +231,10 @@ public class WorkoutEditActivity extends BaseActivity {
     }
 
     private void save() {
+        // An edit must never turn into an insert while the record is still loading.
+        if (workoutId > 0L && existingWorkout == null) {
+            return;
+        }
         Object selectedType = typeSpinner.getSelectedItem();
         if (selectedType == null) {
             Toast.makeText(this, R.string.workout_type_required, Toast.LENGTH_SHORT).show();
@@ -221,8 +265,7 @@ public class WorkoutEditActivity extends BaseActivity {
         Workout workout = new Workout(
                 selectedType.toString(), selectedDate, parsedDuration.value, notes);
 
-        boolean isUpdate = existingWorkout != null;
-        if (isUpdate && existingWorkout.getDurationSeconds() != null) {
+        if (existingWorkout != null && existingWorkout.getDurationSeconds() != null) {
             // Keep the exact recorded values while the whole-minute field is
             // unchanged. A real minute edit becomes the new exact duration.
             workout.setDurationSeconds(parsedDuration.value == existingWorkout.getDurationMinutes()
@@ -230,23 +273,11 @@ public class WorkoutEditActivity extends BaseActivity {
                     : parsedDuration.value * 60);
             workout.setStepCount(existingWorkout.getStepCount());
         }
-
-        OperationResult result;
-        if (isUpdate) {
+        if (existingWorkout != null) {
             workout.setId(existingWorkout.getId());
-            result = workoutRepository.update(workout);
-        } else {
-            result = workoutRepository.insert(workout);
         }
 
-        if (result.isSuccess()) {
-            Toast.makeText(this,
-                    isUpdate ? R.string.workout_updated : R.string.workout_saved,
-                    Toast.LENGTH_SHORT).show();
-            finish();
-        } else {
-            Toast.makeText(this, result.getMessage(), Toast.LENGTH_LONG).show();
-        }
+        viewModel.save(workout);
     }
 
     private void confirmDelete() {
@@ -258,12 +289,8 @@ public class WorkoutEditActivity extends BaseActivity {
                 .setMessage(R.string.workout_delete_message)
                 .setNegativeButton(R.string.action_cancel, null)
                 .setPositiveButton(R.string.action_delete, (dialog, which) -> {
-                    OperationResult result = workoutRepository.delete(existingWorkout.getId());
-                    if (result.isSuccess()) {
-                        finish();
-                    } else {
-                        Toast.makeText(this, result.getMessage(), Toast.LENGTH_LONG).show();
-                    }
+                    deleteInFlight = true;
+                    viewModel.delete(existingWorkout.getId());
                 })
                 .show();
     }

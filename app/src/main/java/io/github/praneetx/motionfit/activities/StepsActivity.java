@@ -12,20 +12,22 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
+import dagger.hilt.android.AndroidEntryPoint;
 
 import io.github.praneetx.motionfit.R;
 import io.github.praneetx.motionfit.adapters.StepHistoryAdapter;
 import io.github.praneetx.motionfit.logic.TrackingMode;
 import io.github.praneetx.motionfit.models.DailySteps;
-import io.github.praneetx.motionfit.repositories.SettingsRepository;
-import io.github.praneetx.motionfit.repositories.StepsRepository;
 import io.github.praneetx.motionfit.services.ActivityTrackingService;
 import io.github.praneetx.motionfit.utils.DateUtils;
 import io.github.praneetx.motionfit.utils.FormatUtils;
 import io.github.praneetx.motionfit.utils.OperationResult;
 import io.github.praneetx.motionfit.utils.ValidationUtils;
+import io.github.praneetx.motionfit.viewmodels.StepsViewModel;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
@@ -36,17 +38,19 @@ import com.google.android.material.textfield.TextInputEditText;
  * <p>The experimental one-shot sensor card is gone. Automatic readings have one
  * owner, {@link ActivityTrackingService}; this screen shows that service's
  * effective status and routes manual corrections through it so the in-memory
- * checkpoint cannot race the user's total.</p>
+ * checkpoint cannot race the user's total. Reads run off the main thread.</p>
  */
+@AndroidEntryPoint
 public class StepsActivity extends BaseActivity implements StepHistoryAdapter.Listener {
 
     public static final String EXTRA_DATE = "extra_date";
 
-    private StepsRepository stepsRepository;
-    private SettingsRepository settingsRepository;
+    private StepsViewModel viewModel;
     private StepHistoryAdapter historyAdapter;
 
     private String selectedDate;
+    private int currentSteps;
+    private boolean autoStepsEnabled;
 
     private TextView selectedDateView;
     private TextView selectedValueView;
@@ -61,7 +65,7 @@ public class StepsActivity extends BaseActivity implements StepHistoryAdapter.Li
     private final BroadcastReceiver trackingReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
-            refresh();
+            viewModel.load(selectedDate);
             updateTrackingStatus();
         }
     };
@@ -71,13 +75,14 @@ public class StepsActivity extends BaseActivity implements StepHistoryAdapter.Li
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_steps);
 
-        stepsRepository = new StepsRepository(this);
-        settingsRepository = new SettingsRepository(this);
-
         String requestedDate = getIntent().getStringExtra(EXTRA_DATE);
         selectedDate = DateUtils.isValidIsoDate(requestedDate)
                 ? requestedDate
                 : DateUtils.todayIso();
+
+        viewModel = new ViewModelProvider(this).get(StepsViewModel.class);
+        viewModel.getStateLiveData().observe(this, this::renderState);
+        viewModel.load(selectedDate);
 
         bindViews();
         setUpRecycler();
@@ -99,7 +104,7 @@ public class StepsActivity extends BaseActivity implements StepHistoryAdapter.Li
     protected void onResume() {
         super.onResume();
         ActivityTrackingService.refresh(this);
-        refresh();
+        viewModel.load(selectedDate);
         updateTrackingStatus();
     }
 
@@ -135,21 +140,25 @@ public class StepsActivity extends BaseActivity implements StepHistoryAdapter.Li
                 startActivity(new Intent(this, SettingsActivity.class)));
     }
 
-    private void refresh() {
-        DailySteps record = stepsRepository.getForDate(selectedDate);
-        int steps = record == null ? 0 : record.getSteps();
+    private void renderState(StepsViewModel.UiState state) {
+        if (state.getSelectedDate() != null) {
+            selectedDate = state.getSelectedDate();
+        }
+        currentSteps = state.getSelectedSteps();
+        autoStepsEnabled = state.getAutoStepsEnabled();
+
         String displayDate = DateUtils.formatForDisplay(selectedDate);
         selectedDateView.setText(displayDate);
         selectedDateView.setContentDescription(
                 getString(R.string.dashboard_date_description, displayDate));
-        selectedValueView.setText(FormatUtils.intText(steps));
+        selectedValueView.setText(FormatUtils.intText(currentSteps));
         selectedValueView.setContentDescription(getString(
                 R.string.steps_selected_value_description,
-                FormatUtils.intText(steps), displayDate));
+                FormatUtils.intText(currentSteps), displayDate));
         editStepsButton.setContentDescription(
                 getString(R.string.dashboard_edit_steps_on_date, displayDate));
 
-        historyAdapter.setItems(stepsRepository.getAll());
+        historyAdapter.setItems(state.getHistory());
         boolean isEmpty = historyAdapter.getItemCount() == 0;
         stepsEmptyView.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
         historyView.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
@@ -200,14 +209,11 @@ public class StepsActivity extends BaseActivity implements StepHistoryAdapter.Li
         final TextInputEditText input = dialogView.findViewById(R.id.stepsInput);
 
         dateLabel.setText(DateUtils.formatForDisplay(selectedDate));
-        helper.setText(settingsRepository.isAutoStepsEnabled()
+        helper.setText(autoStepsEnabled
                 ? R.string.steps_dialog_helper_auto
                 : R.string.steps_dialog_helper_manual);
-        DailySteps existing = stepsRepository.getForDate(selectedDate);
-        if (existing != null) {
-            input.setText(String.valueOf(existing.getSteps()));
-            input.setSelection(input.getText() == null ? 0 : input.getText().length());
-        }
+        input.setText(String.valueOf(currentSteps));
+        input.setSelection(input.getText() == null ? 0 : input.getText().length());
 
         final AlertDialog dialog = new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.steps_dialog_title)
@@ -231,7 +237,7 @@ public class StepsActivity extends BaseActivity implements StepHistoryAdapter.Li
             if (result.isSuccess()) {
                 dialog.dismiss();
                 Toast.makeText(this, R.string.steps_saved, Toast.LENGTH_SHORT).show();
-                refresh();
+                viewModel.load(selectedDate);
                 updateTrackingStatus();
             } else {
                 Toast.makeText(this, R.string.steps_save_failed, Toast.LENGTH_LONG).show();
@@ -258,6 +264,6 @@ public class StepsActivity extends BaseActivity implements StepHistoryAdapter.Li
     @Override
     public void onStepRecordSelected(DailySteps record) {
         selectedDate = record.getActivityDate();
-        refresh();
+        viewModel.load(selectedDate);
     }
 }

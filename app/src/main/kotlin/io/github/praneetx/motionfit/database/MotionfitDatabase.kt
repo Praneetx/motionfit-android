@@ -34,6 +34,16 @@ import io.github.praneetx.motionfit.utils.DateUtils
 )
 abstract class MotionfitDatabase : RoomDatabase() {
 
+    abstract fun dailyStepsDao(): DailyStepsDao
+
+    abstract fun workoutDao(): WorkoutDao
+
+    abstract fun fitnessGoalDao(): FitnessGoalDao
+
+    abstract fun appSettingsDao(): AppSettingsDao
+
+    abstract fun runningSessionDao(): RunningSessionDao
+
     companion object {
         const val DATABASE_VERSION = 3
         const val DATABASE_NAME = DatabaseContract.DATABASE_NAME

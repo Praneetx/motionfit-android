@@ -21,6 +21,8 @@ import io.github.praneetx.motionfit.utils.OperationResult
 
 import java.time.LocalDateTime
 import java.time.format.DateTimeParseException
+import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * Read/write access to the singleton `running_sessions` row.
@@ -30,9 +32,13 @@ import java.time.format.DateTimeParseException
  * then commits. If anything fails, the transaction rolls back and the session is
  * left in place for a retry.
  */
-class RunningSessionRepository(context: Context) {
+@Singleton
+class RunningSessionRepository @Inject constructor(
+    private val database: MotionfitDatabase,
+) {
 
-    private val database: MotionfitDatabase = MotionfitDatabase.getInstance(context)
+    /** Source-compatible constructor for tests and legacy call sites. */
+    constructor(context: Context) : this(MotionfitDatabase.getInstance(context))
 
     /**
      * Starts the only allowed session. A second start is rejected and leaves the

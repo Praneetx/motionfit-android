@@ -13,6 +13,9 @@ import io.github.praneetx.motionfit.database.MotionfitDatabase
 import io.github.praneetx.motionfit.utils.DateUtils
 import io.github.praneetx.motionfit.utils.OperationResult
 
+import javax.inject.Inject
+import javax.inject.Singleton
+
 /**
  * Implements the destructive "clear all data" action.
  *
@@ -23,9 +26,13 @@ import io.github.praneetx.motionfit.utils.OperationResult
  * Everything happens inside a single transaction so a failure cannot leave a
  * half-cleared database.
  */
-class DataResetRepository(context: Context) {
+@Singleton
+class DataResetRepository @Inject constructor(
+    private val database: MotionfitDatabase,
+) {
 
-    private val database: MotionfitDatabase = MotionfitDatabase.getInstance(context)
+    /** Source-compatible constructor for tests and legacy call sites. */
+    constructor(context: Context) : this(MotionfitDatabase.getInstance(context))
 
     fun clearAllData(): OperationResult {
         return try {
