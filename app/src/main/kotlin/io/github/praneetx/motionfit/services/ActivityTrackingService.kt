@@ -21,6 +21,9 @@ import androidx.core.content.ContextCompat
 
 import java.util.concurrent.CopyOnWriteArrayList
 
+import dagger.hilt.android.AndroidEntryPoint
+
+import io.github.praneetx.motionfit.di.AppRepositoriesEntryPoint
 import io.github.praneetx.motionfit.logic.CadenceTracker
 import io.github.praneetx.motionfit.logic.RunningClockState
 import io.github.praneetx.motionfit.logic.RunningCommand
@@ -41,6 +44,8 @@ import io.github.praneetx.motionfit.repositories.StepsRepository
 import io.github.praneetx.motionfit.utils.DateUtils
 import io.github.praneetx.motionfit.utils.OperationResult
 
+import javax.inject.Inject
+
 /**
  * The single owner of automatic daily step tracking and Running timing.
  *
@@ -57,6 +62,7 @@ import io.github.praneetx.motionfit.utils.OperationResult
  * the singleton `running_sessions` row so rotation, process death and
  * app-visible falls back do not duplicate a workout.
  */
+@AndroidEntryPoint
 class ActivityTrackingService : Service() {
 
     /** Binder used by instrumentation tests and in-process callers. */
@@ -75,9 +81,12 @@ class ActivityTrackingService : Service() {
     private val runningListeners = CopyOnWriteArrayList<RunningListener>()
     private val runningCadence = CadenceTracker()
 
-    private lateinit var settingsRepository: SettingsRepository
-    private lateinit var stepsRepository: StepsRepository
-    private lateinit var runningSessionRepository: RunningSessionRepository
+    @Inject
+    lateinit var settingsRepository: SettingsRepository
+    @Inject
+    lateinit var stepsRepository: StepsRepository
+    @Inject
+    lateinit var runningSessionRepository: RunningSessionRepository
     private lateinit var stepCounterSource: StepCounterSource
 
     private var startResult = TrackingStartResult.NOT_ATTEMPTED
@@ -110,9 +119,6 @@ class ActivityTrackingService : Service() {
     override fun onCreate() {
         super.onCreate()
         activeInstance = this
-        settingsRepository = SettingsRepository(this)
-        stepsRepository = StepsRepository(this)
-        runningSessionRepository = RunningSessionRepository(this)
         stepCounterSource = StepCounterSource(this)
         loadRunningSession()
     }
@@ -1154,7 +1160,8 @@ class ActivityTrackingService : Service() {
 
         @JvmStatic
         fun getEffectiveStatus(context: Context): TrackingMode {
-            val settings = SettingsRepository(context).getSettings()
+            val settings = AppRepositoriesEntryPoint.from(context)
+                .settingsRepository().getSettings()
             var startResult = readStoredStartResult(context)
             val instance = activeInstance
             if (instance != null) {
@@ -1232,8 +1239,9 @@ class ActivityTrackingService : Service() {
                 appIsVisible = true
             }
 
-            val settings = SettingsRepository(app).getSettings()
-            val running = RunningSessionRepository(app).getSession()
+            val repositories = AppRepositoriesEntryPoint.from(app)
+            val settings = repositories.settingsRepository().getSettings()
+            val running = repositories.runningSessionRepository().getSession()
             val liveRun = running != null && !running.isInterrupted
             if (!settings.isAutoStepsEnabled && !liveRun) {
                 stop(app)
@@ -1274,7 +1282,8 @@ class ActivityTrackingService : Service() {
         fun startFromBoot(context: Context) {
             val app = context.applicationContext
             appIsVisible = false
-            val settings = SettingsRepository(app).getSettings()
+            val settings = AppRepositoriesEntryPoint.from(app)
+                .settingsRepository().getSettings()
             if (!settings.isAutoStepsEnabled ||
                 !hasStepCounter(app) ||
                 !hasActivityPermission(app) ||
@@ -1318,7 +1327,8 @@ class ActivityTrackingService : Service() {
             if (instance != null) {
                 return instance.calibrate(dateIso, total)
             }
-            return StepsRepository(context).calibrate(dateIso, total, null)
+            return AppRepositoriesEntryPoint.from(context)
+                .stepsRepository().calibrate(dateIso, total, null)
         }
 
         @JvmStatic

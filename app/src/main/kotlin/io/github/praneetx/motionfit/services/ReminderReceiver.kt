@@ -4,7 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 
-import io.github.praneetx.motionfit.repositories.SettingsRepository
+import io.github.praneetx.motionfit.di.AppRepositoriesEntryPoint
 
 /**
  * Fires at the scheduled reminder time: shows the notification and immediately
@@ -14,7 +14,8 @@ import io.github.praneetx.motionfit.repositories.SettingsRepository
 class ReminderReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent?) {
-        val settings = SettingsRepository(context).getSettings()
+        val settings = AppRepositoriesEntryPoint.from(context)
+            .settingsRepository().getSettings()
         if (!settings.isReminderEnabled) {
             // The user turned reminders off between scheduling and delivery.
             return
