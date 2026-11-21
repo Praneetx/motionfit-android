@@ -100,7 +100,7 @@ public class DashboardRepositoryTest {
         }
 
         @Override
-        DaySummary loadDaySummary(String dateIso) {
+        public DaySummary loadDaySummary(String dateIso) {
             throw new SQLiteException("forced summary failure");
         }
     }
@@ -112,7 +112,7 @@ public class DashboardRepositoryTest {
         }
 
         @Override
-        List<Workout> loadWorkouts(String typeFilter, String dateFilter, int limit) {
+        public List<Workout> loadWorkouts(String typeFilter, String dateFilter, int limit) {
             throw new SQLiteException("forced workout failure");
         }
     }

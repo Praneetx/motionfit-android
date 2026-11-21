@@ -50,7 +50,7 @@ public class WorkoutRepositoryResultTest {
     public void readFailureIsAnErrorAndLegacyReadStillReturnsEmpty() {
         WorkoutRepository failing = new WorkoutRepository(context) {
             @Override
-            List<Workout> loadWorkouts(String typeFilter, String dateFilter, int limit) {
+            public List<Workout> loadWorkouts(String typeFilter, String dateFilter, int limit) {
                 throw new SQLiteException("simulated read failure");
             }
         };

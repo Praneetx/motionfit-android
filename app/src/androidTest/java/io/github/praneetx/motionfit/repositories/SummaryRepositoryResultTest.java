@@ -55,7 +55,7 @@ public class SummaryRepositoryResultTest {
         LocalDate today = LocalDate.now();
         SummaryRepository failing = new SummaryRepository(context) {
             @Override
-            List<DayActivity> loadRecorded(LocalDate start, LocalDate end) {
+            public List<DayActivity> loadRecorded(LocalDate start, LocalDate end) {
                 throw new SQLiteException("simulated read failure");
             }
         };
