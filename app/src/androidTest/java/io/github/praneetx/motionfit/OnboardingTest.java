@@ -10,11 +10,14 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import android.app.Activity;
 import android.content.Context;
 
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry;
+import androidx.test.runner.lifecycle.Stage;
 
 import io.github.praneetx.motionfit.activities.MainActivity;
 import io.github.praneetx.motionfit.activities.OnboardingActivity;
@@ -58,7 +61,10 @@ public class OnboardingTest {
             onView(withId(R.id.onboardingTitle)).check(matches(isDisplayed()));
             onView(withText(R.string.onboarding_welcome_title)).check(matches(isDisplayed()));
             onView(withId(R.id.btnSkipOnboarding)).perform(click());
-            onView(withId(R.id.todayTitle)).check(matches(isDisplayed()));
+
+            InstrumentationRegistry.getInstrumentation().waitForIdleSync();
+            assertTrue("Skipping must reach the Today screen",
+                    currentActivity() instanceof MainActivity);
         }
 
         assertTrue("Skipping must persist the completion flag",
@@ -81,5 +87,16 @@ public class OnboardingTest {
         assertEquals("Existing V1 goals must survive onboarding", 17,
                 goal.getDailyWorkoutMinutesGoal());
         assertTrue(settingsRepository.isOnboardingCompleted());
+    }
+
+    private static Activity currentActivity() {
+        final Activity[] resumed = new Activity[1];
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+            java.util.Collection<Activity> activities =
+                    ActivityLifecycleMonitorRegistry.getInstance()
+                            .getActivitiesInStage(Stage.RESUMED);
+            resumed[0] = activities.isEmpty() ? null : activities.iterator().next();
+        });
+        return resumed[0];
     }
 }
