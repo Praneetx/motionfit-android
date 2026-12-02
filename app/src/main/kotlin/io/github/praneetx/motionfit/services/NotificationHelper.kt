@@ -17,7 +17,6 @@ import androidx.core.content.ContextCompat
 
 import io.github.praneetx.motionfit.R
 import io.github.praneetx.motionfit.activities.MainActivity
-import io.github.praneetx.motionfit.activities.RunningActivity
 import io.github.praneetx.motionfit.utils.FormatUtils
 
 /**
@@ -197,10 +196,11 @@ object NotificationHelper {
     ): Notification {
         ensureTrackingChannel(context)
 
-        val openApp = Intent(context, RunningActivity::class.java)
+        val openApp = Intent(context, MainActivity::class.java)
         openApp.flags = Intent.FLAG_ACTIVITY_NEW_TASK or
             Intent.FLAG_ACTIVITY_CLEAR_TOP or
             Intent.FLAG_ACTIVITY_SINGLE_TOP
+        openApp.putExtra(MainActivity.EXTRA_OPEN_RUN, true)
         val contentIntent = PendingIntent.getActivity(
             context,
             10,
@@ -221,11 +221,12 @@ object NotificationHelper {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
-        val stopIntent = Intent(context, RunningActivity::class.java)
+        val stopIntent = Intent(context, MainActivity::class.java)
         stopIntent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or
             Intent.FLAG_ACTIVITY_CLEAR_TOP or
             Intent.FLAG_ACTIVITY_SINGLE_TOP
-        stopIntent.putExtra(RunningActivity.EXTRA_CONFIRM_STOP, true)
+        stopIntent.putExtra(MainActivity.EXTRA_OPEN_RUN, true)
+        stopIntent.putExtra(MainActivity.EXTRA_CONFIRM_STOP, true)
         val stopPendingIntent = PendingIntent.getActivity(
             context,
             203,

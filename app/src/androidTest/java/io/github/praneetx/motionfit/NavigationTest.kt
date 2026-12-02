@@ -73,7 +73,10 @@ class NavigationTest {
     fun runTabOpensRunningScreen() {
         ActivityScenario.launch(MainActivity::class.java).use {
             composeRule.onNodeWithTag("nav_run").performClick()
-            onView(withId(R.id.runningTimerValue)).check(matches(isDisplayed()))
+            composeRule.waitUntil(timeoutMillis = 5_000) {
+                composeRule.onAllNodesWithTag("running_timer").fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.onNodeWithTag("running_timer").assertIsDisplayed()
             pressBack()
         }
     }

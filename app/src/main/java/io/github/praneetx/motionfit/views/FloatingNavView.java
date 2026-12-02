@@ -20,7 +20,6 @@ import androidx.core.view.WindowInsetsCompat;
 
 import io.github.praneetx.motionfit.R;
 import io.github.praneetx.motionfit.activities.MainActivity;
-import io.github.praneetx.motionfit.activities.RunningActivity;
 import io.github.praneetx.motionfit.activities.SettingsActivity;
 import io.github.praneetx.motionfit.activities.SummaryActivity;
 import io.github.praneetx.motionfit.activities.WorkoutListActivity;
@@ -204,10 +203,20 @@ public class FloatingNavView extends FrameLayout {
             return;
         }
         Context context = getContext();
-        Class<?> target;
         if (destination == DEST_RUN) {
-            target = RunningActivity.class;
-        } else if (destination == DEST_WORKOUTS) {
+            // Run is a Compose destination now; bring the single host forward
+            // and ask it to open Run.
+            Intent run = new Intent(context, MainActivity.class);
+            run.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            run.putExtra(MainActivity.EXTRA_OPEN_RUN, true);
+            context.startActivity(run);
+            if (context instanceof android.app.Activity) {
+                UiAnimations.fadeTransition((android.app.Activity) context);
+            }
+            return;
+        }
+        Class<?> target;
+        if (destination == DEST_WORKOUTS) {
             target = WorkoutListActivity.class;
         } else if (destination == DEST_PROGRESS) {
             target = SummaryActivity.class;
