@@ -7,9 +7,8 @@ run with a timer and live step count, set daily goals, and see how you are doing
 the day, week and month. Everything is stored on your phone — there is no account, no
 server and no internet permission.
 
-> **Status:** `2.0.0` (versionCode 2), on the `compose-migration` branch. The UI is
-> being moved from Java views to Kotlin + Jetpack Compose with Room and Hilt; not
-> pushed or published on Google Play yet.
+> **Status:** `2.0.0` (versionCode 2) on `main`. The UI runs on Kotlin + Jetpack
+> Compose with Room and Hilt; not published on Google Play yet.
 
 ---
 
@@ -161,7 +160,7 @@ location, routes, distance, pace or calorie data**.
 .\gradlew.bat :app:lintDebug
 ```
 
-Current state on `compose-migration` (2026-12-05, Windows build machine):
+Current state on `main` (2026-12-05, Windows build machine):
 
 * **102 JVM unit tests**, 0 failures — pure logic plus Robolectric + Turbine flow
   tests for the Onboarding and Settings ViewModels against in-memory Room.
