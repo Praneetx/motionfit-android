@@ -16,3 +16,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "Motionfit"
 include(":app")
+include(":benchmark")

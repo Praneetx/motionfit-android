@@ -28,6 +28,13 @@ android {
                 "proguard-rules.pro"
             )
         }
+        // Installed next to the benchmark module; the debug key is used so a
+        // benchmark APK can be installed without release signing setup.
+        create("benchmark") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("release")
+        }
     }
 
     buildFeatures {
