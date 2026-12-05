@@ -21,6 +21,10 @@ data object WorkoutsRoute
 @Serializable
 data object ProgressRoute
 
+/** Step detail for one day; an empty [dateIso] means today. */
+@Serializable
+data class StepsRoute(val dateIso: String = "")
+
 /**
  * Add, edit or view one workout. [workoutId] is zero for a new record and
  * [dateIso] is the day a new workout starts on.

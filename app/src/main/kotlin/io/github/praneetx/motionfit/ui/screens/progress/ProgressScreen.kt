@@ -66,6 +66,7 @@ import io.github.praneetx.motionfit.logic.ActivitySummaryCalculator
 import io.github.praneetx.motionfit.logic.DayActivity
 import io.github.praneetx.motionfit.models.DailySteps
 import io.github.praneetx.motionfit.models.FitnessGoal
+import io.github.praneetx.motionfit.ui.components.StepHistoryRow
 import io.github.praneetx.motionfit.ui.components.WiseBarChart
 import io.github.praneetx.motionfit.ui.components.WiseCard
 import io.github.praneetx.motionfit.ui.components.WisePrimaryButton
@@ -604,7 +605,11 @@ private fun HistoryCard(
         } else {
             Column(modifier = Modifier.testTag("progress_history_list")) {
                 history.forEachIndexed { index, record ->
-                    HistoryRow(record = record, onClick = { onOpenStep(record.activityDate.orEmpty()) })
+                    StepHistoryRow(
+                        record = record,
+                        onClick = { onOpenStep(record.activityDate.orEmpty()) },
+                        testTag = "progress_history_row",
+                    )
                     if (index != history.lastIndex) {
                         Box(
                             Modifier
@@ -617,46 +622,6 @@ private fun HistoryCard(
             }
         }
     }
-}
-
-@Composable
-private fun HistoryRow(record: DailySteps, onClick: () -> Unit) {
-    val date = DateUtils.formatForDisplay(record.activityDate)
-    val source = stringResource(sourceLabel(record.source))
-    val steps = FormatUtils.intText(record.steps)
-    val description = stringResource(
-        R.string.steps_history_row_description,
-        date,
-        source,
-        steps,
-    )
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = WiseDimens.RowHeight)
-            .clickable(role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = description }
-            .testTag("progress_history_row")
-            .padding(vertical = WiseDimens.SpaceMd),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(text = date, style = WiseType.BodyStrong)
-            Text(
-                text = source,
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.padding(top = WiseDimens.SpaceXxs),
-            )
-        }
-        Text(text = steps, style = WiseType.MetricLarge)
-    }
-}
-
-private fun sourceLabel(source: String?): Int = when (source) {
-    DailySteps.SOURCE_SENSOR -> R.string.steps_source_sensor
-    DailySteps.SOURCE_SENSOR_ADJUSTED -> R.string.steps_source_adjusted
-    else -> R.string.steps_source_manual
 }
 
 private fun chartLabels(series: List<DayActivity>, mode: ProgressMode): List<String> =

@@ -7,13 +7,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ActivityScenario
-import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.Espresso.pressBack
-import androidx.test.espresso.action.ViewActions.click
-import androidx.test.espresso.assertion.ViewAssertions.doesNotExist
-import androidx.test.espresso.assertion.ViewAssertions.matches
-import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
-import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.praneetx.motionfit.activities.MainActivity
@@ -86,11 +80,12 @@ class NavigationTest {
             }
             composeRule.onNodeWithTag("today_log_steps").performClick()
 
-            onView(withId(R.id.btnBack)).check(matches(isDisplayed()))
-            onView(withId(R.id.floatingNav)).check(doesNotExist())
-            onView(withId(R.id.stepsSelectedValue)).check(matches(isDisplayed()))
+            waitForTag("steps_value")
+            composeRule.onNodeWithTag("steps_back").assertIsDisplayed()
+            composeRule.onNodeWithTag("steps_value").assertIsDisplayed()
+            composeRule.onNodeWithTag("nav_today").assertDoesNotExist()
 
-            onView(withId(R.id.btnBack)).perform(click())
+            composeRule.onNodeWithTag("steps_back").performClick()
             composeRule.waitForIdle()
             composeRule.onNodeWithTag("nav_today").assertIsDisplayed()
         }
@@ -107,10 +102,16 @@ class NavigationTest {
             }
             composeRule.onNodeWithTag("progress_history_view_all").performClick()
 
-            onView(withId(R.id.stepsSelectedValue)).check(matches(isDisplayed()))
-            onView(withId(R.id.btnBack)).check(matches(isDisplayed()))
-            onView(withId(R.id.floatingNav)).check(doesNotExist())
+            waitForTag("steps_value")
+            composeRule.onNodeWithTag("steps_back").assertIsDisplayed()
+            composeRule.onNodeWithTag("nav_today").assertDoesNotExist()
             pressBack()
+        }
+    }
+
+    private fun waitForTag(tag: String) {
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
         }
     }
 }

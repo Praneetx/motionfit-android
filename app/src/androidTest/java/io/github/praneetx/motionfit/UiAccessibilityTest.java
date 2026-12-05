@@ -29,8 +29,6 @@ import com.google.android.material.textfield.TextInputEditText;
 import io.github.praneetx.motionfit.activities.GoalsActivity;
 import io.github.praneetx.motionfit.activities.MainActivity;
 import io.github.praneetx.motionfit.activities.SettingsActivity;
-import io.github.praneetx.motionfit.views.BarChartView;
-import io.github.praneetx.motionfit.views.StepsRingView;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -71,25 +69,6 @@ public class UiAccessibilityTest {
         assertEquals(TextView.AUTO_SIZE_TEXT_TYPE_UNIFORM, label.getAutoSizeTextType());
         assertEquals(1, label.getMaxLines());
         assertEquals(TextUtils.TruncateAt.END, label.getEllipsize());
-    }
-
-    @Test
-    public void barChartProvidesDataSpecificAccessibilitySummary() {
-        BarChartView chart = new BarChartView(themedContext());
-        chart.setData(new float[]{0f, 10f}, new String[]{"Mon", "Tue"}, 8f);
-
-        CharSequence description = chart.getContentDescription();
-        assertNotNull(description);
-        assertTrue("chart summary must mention a data value",
-                description.toString().contains("10"));
-    }
-
-    @Test
-    public void stepsRingIsDecorativeToTalkBack() {
-        StepsRingView ring = new StepsRingView(themedContext());
-
-        assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO,
-                ring.getImportantForAccessibility());
     }
 
     @Test

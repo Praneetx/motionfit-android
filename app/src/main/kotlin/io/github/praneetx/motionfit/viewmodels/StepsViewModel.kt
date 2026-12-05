@@ -1,8 +1,6 @@
 package io.github.praneetx.motionfit.viewmodels
 
-import androidx.lifecycle.LiveData
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
 
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -36,7 +34,6 @@ class StepsViewModel @Inject constructor(
 
     private val _state = MutableStateFlow(UiState())
     val state: StateFlow<UiState> = _state.asStateFlow()
-    val stateLiveData: LiveData<UiState> = state.asLiveData()
 
     fun load(dateIso: String) {
         _state.value = _state.value.copy(loading = true, selectedDate = dateIso)

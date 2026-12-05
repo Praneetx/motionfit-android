@@ -15,10 +15,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 
 import androidx.test.core.app.ActivityScenario
-import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.assertion.ViewAssertions.matches
-import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
-import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 
@@ -178,8 +174,8 @@ class ProgressScreenTest {
 
             composeRule.onNodeWithTag("progress_history_view_all").performClick()
 
-            onView(withId(R.id.stepsSelectedValue)).check(matches(isDisplayed()))
-            onView(withId(R.id.btnBack)).check(matches(isDisplayed()))
+            waitForTag("steps_value")
+            composeRule.onNodeWithTag("steps_back").assertIsDisplayed()
         }
     }
 

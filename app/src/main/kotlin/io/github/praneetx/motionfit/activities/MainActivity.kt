@@ -21,12 +21,14 @@ import androidx.navigation.toRoute
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.praneetx.motionfit.ui.navigation.ProgressRoute
 import io.github.praneetx.motionfit.ui.navigation.RunRoute
+import io.github.praneetx.motionfit.ui.navigation.StepsRoute
 import io.github.praneetx.motionfit.ui.navigation.TodayRoute
 import io.github.praneetx.motionfit.ui.navigation.TopDestination
 import io.github.praneetx.motionfit.ui.navigation.WorkoutEditRoute
 import io.github.praneetx.motionfit.ui.navigation.WorkoutsRoute
 import io.github.praneetx.motionfit.ui.screens.progress.ProgressRouteScreen
 import io.github.praneetx.motionfit.ui.screens.running.RunRouteScreen
+import io.github.praneetx.motionfit.ui.screens.steps.StepsRouteScreen
 import io.github.praneetx.motionfit.ui.screens.today.TodayRouteScreen
 import io.github.praneetx.motionfit.ui.screens.workouts.WorkoutEditRouteScreen
 import io.github.praneetx.motionfit.ui.screens.workouts.WorkoutsRouteScreen
@@ -131,7 +133,7 @@ class MainActivity : ComponentActivity() {
                     onOpenWorkout = { workoutId ->
                         navController.navigate(WorkoutEditRoute(workoutId = workoutId))
                     },
-                    onOpenSteps = ::openSteps,
+                    onOpenSteps = { dateIso -> navController.navigate(StepsRoute(dateIso)) },
                     onSelectTab = { selectTab(navController, it) },
                 )
             }
@@ -173,8 +175,20 @@ class MainActivity : ComponentActivity() {
             }
             composable<ProgressRoute> {
                 ProgressRouteScreen(
-                    onOpenSteps = ::openSteps,
+                    onOpenSteps = { dateIso -> navController.navigate(StepsRoute(dateIso)) },
                     onSelectTab = { selectTab(navController, it) },
+                )
+            }
+            composable<StepsRoute> { entry ->
+                val route = entry.toRoute<StepsRoute>()
+                StepsRouteScreen(
+                    dateIso = route.dateIso,
+                    onBack = {
+                        if (!navController.popBackStack()) {
+                            finish()
+                        }
+                    },
+                    onManageTracking = { openLegacy(SettingsActivity::class.java) },
                 )
             }
         }
@@ -207,13 +221,6 @@ class MainActivity : ComponentActivity() {
     private fun openOnboarding() {
         startActivity(Intent(this, OnboardingActivity::class.java))
         finish()
-    }
-
-    private fun openSteps(dateIso: String) {
-        val intent = Intent(this, StepsActivity::class.java)
-            .putExtra(StepsActivity.EXTRA_DATE, dateIso)
-        startActivity(intent)
-        UiAnimations.fadeTransition(this)
     }
 
     /** A request that arrives through an Intent from a screen not migrated yet. */

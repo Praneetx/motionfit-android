@@ -47,11 +47,6 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
-            android:name=".activities.StepsActivity"
-            android:exported="false"
-            android:label="@string/title_steps" />
-
-        <activity
             android:name=".activities.GoalsActivity"
             android:exported="false"
             android:label="@string/title_goals"
