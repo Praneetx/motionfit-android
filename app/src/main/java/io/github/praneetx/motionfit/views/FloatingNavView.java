@@ -22,7 +22,6 @@ import io.github.praneetx.motionfit.R;
 import io.github.praneetx.motionfit.activities.MainActivity;
 import io.github.praneetx.motionfit.activities.SettingsActivity;
 import io.github.praneetx.motionfit.activities.SummaryActivity;
-import io.github.praneetx.motionfit.activities.WorkoutListActivity;
 import io.github.praneetx.motionfit.utils.UiAnimations;
 
 /**
@@ -217,7 +216,16 @@ public class FloatingNavView extends FrameLayout {
         }
         Class<?> target;
         if (destination == DEST_WORKOUTS) {
-            target = WorkoutListActivity.class;
+            // Workouts is a Compose destination now; bring the single host
+            // forward and ask it to open the history.
+            Intent workouts = new Intent(context, MainActivity.class);
+            workouts.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            workouts.putExtra(MainActivity.EXTRA_OPEN_WORKOUTS, true);
+            context.startActivity(workouts);
+            if (context instanceof android.app.Activity) {
+                UiAnimations.fadeTransition((android.app.Activity) context);
+            }
+            return;
         } else if (destination == DEST_PROGRESS) {
             target = SummaryActivity.class;
         } else if (destination == DEST_SETTINGS) {

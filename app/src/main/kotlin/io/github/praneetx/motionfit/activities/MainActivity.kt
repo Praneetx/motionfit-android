@@ -22,21 +22,26 @@ import dagger.hilt.android.AndroidEntryPoint
 import io.github.praneetx.motionfit.ui.navigation.RunRoute
 import io.github.praneetx.motionfit.ui.navigation.TodayRoute
 import io.github.praneetx.motionfit.ui.navigation.TopDestination
+import io.github.praneetx.motionfit.ui.navigation.WorkoutEditRoute
+import io.github.praneetx.motionfit.ui.navigation.WorkoutsRoute
 import io.github.praneetx.motionfit.ui.screens.running.RunRouteScreen
 import io.github.praneetx.motionfit.ui.screens.today.TodayRouteScreen
+import io.github.praneetx.motionfit.ui.screens.workouts.WorkoutEditRouteScreen
+import io.github.praneetx.motionfit.ui.screens.workouts.WorkoutsRouteScreen
 import io.github.praneetx.motionfit.ui.theme.MotionfitTheme
+import io.github.praneetx.motionfit.utils.DateUtils
 import io.github.praneetx.motionfit.utils.UiAnimations
 import kotlinx.coroutines.flow.MutableStateFlow
 
 /**
- * The single Compose host. Today and Run are Navigation Compose destinations;
- * the screens still being migrated are launched by Intent until their phase
- * lands, so every existing flow keeps working.
+ * The single Compose host. Today, Run and Workouts are Navigation Compose
+ * destinations; the screens still being migrated are launched by Intent until
+ * their phase lands, so every existing flow keeps working.
  */
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
-    private val runRequests = MutableStateFlow<RunRequest?>(null)
+    private val hostRequests = MutableStateFlow<HostRequest?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -47,7 +52,7 @@ class MainActivity : ComponentActivity() {
         // Only a fresh start follows the launch intent; a recreation must keep
         // the restored back stack so an open run is not restarted.
         if (savedInstanceState == null) {
-            readRunRequest(intent)
+            readRequest(intent)
         }
         setContent {
             MotionfitTheme {
@@ -59,13 +64,21 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        readRunRequest(intent)
+        readRequest(intent)
     }
 
-    private fun readRunRequest(intent: Intent?) {
-        if (intent?.getBooleanExtra(EXTRA_OPEN_RUN, false) == true) {
-            runRequests.value = RunRequest(
+    private fun readRequest(intent: Intent?) {
+        if (intent == null) {
+            return
+        }
+        when {
+            intent.getBooleanExtra(EXTRA_OPEN_RUN, false) -> hostRequests.value = HostRequest.Run(
                 confirmStop = intent.getBooleanExtra(EXTRA_CONFIRM_STOP, false),
+            )
+            intent.getBooleanExtra(EXTRA_OPEN_WORKOUTS, false) ->
+                hostRequests.value = HostRequest.Workouts
+            intent.hasExtra(EXTRA_OPEN_WORKOUT) -> hostRequests.value = HostRequest.Workout(
+                workoutId = intent.getLongExtra(EXTRA_OPEN_WORKOUT, 0L),
             )
         }
     }
@@ -73,16 +86,27 @@ class MainActivity : ComponentActivity() {
     @Composable
     private fun MotionfitApp() {
         val navController = rememberNavController()
-        val runRequest by runRequests.collectAsState()
+        val request by hostRequests.collectAsState()
 
-        LaunchedEffect(runRequest) {
-            runRequest?.let { request ->
-                navController.navigate(RunRoute(confirmStop = request.confirmStop)) {
+        LaunchedEffect(request) {
+            val current = request
+            when (current) {
+                is HostRequest.Run -> navController.navigate(RunRoute(confirmStop = current.confirmStop)) {
                     popUpTo<RunRoute> { inclusive = true }
                     launchSingleTop = true
                 }
-                runRequests.value = null
+                HostRequest.Workouts -> navController.navigate(WorkoutsRoute) {
+                    popUpTo<WorkoutsRoute> { inclusive = true }
+                    launchSingleTop = true
+                }
+                is HostRequest.Workout -> navController.navigate(
+                    WorkoutEditRoute(workoutId = current.workoutId),
+                ) {
+                    launchSingleTop = true
+                }
+                null -> Unit
             }
+            hostRequests.value = null
         }
 
         NavHost(
@@ -93,8 +117,12 @@ class MainActivity : ComponentActivity() {
             composable<TodayRoute> {
                 TodayRouteScreen(
                     onOnboardingRequired = ::openOnboarding,
-                    onAddWorkout = ::openNewWorkoutEditor,
-                    onOpenWorkout = ::openWorkoutEditor,
+                    onAddWorkout = { dateIso ->
+                        navController.navigate(WorkoutEditRoute(dateIso = dateIso))
+                    },
+                    onOpenWorkout = { workoutId ->
+                        navController.navigate(WorkoutEditRoute(workoutId = workoutId))
+                    },
                     onOpenSteps = ::openSteps,
                     onSelectTab = { selectTab(navController, it) },
                 )
@@ -110,6 +138,31 @@ class MainActivity : ComponentActivity() {
                     },
                 )
             }
+            composable<WorkoutsRoute> {
+                WorkoutsRouteScreen(
+                    onAddWorkout = {
+                        navController.navigate(
+                            WorkoutEditRoute(dateIso = DateUtils.todayIso()),
+                        )
+                    },
+                    onOpenWorkout = { workoutId ->
+                        navController.navigate(WorkoutEditRoute(workoutId = workoutId))
+                    },
+                    onSelectTab = { selectTab(navController, it) },
+                )
+            }
+            composable<WorkoutEditRoute> { entry ->
+                val route = entry.toRoute<WorkoutEditRoute>()
+                WorkoutEditRouteScreen(
+                    workoutId = route.workoutId,
+                    dateIso = route.dateIso,
+                    onDone = {
+                        if (!navController.popBackStack()) {
+                            finish()
+                        }
+                    },
+                )
+            }
         }
     }
 
@@ -119,7 +172,9 @@ class MainActivity : ComponentActivity() {
             TopDestination.RUN -> navController.navigate(RunRoute()) {
                 launchSingleTop = true
             }
-            TopDestination.WORKOUTS -> openLegacy(WorkoutListActivity::class.java)
+            TopDestination.WORKOUTS -> navController.navigate(WorkoutsRoute) {
+                launchSingleTop = true
+            }
             TopDestination.PROGRESS -> openLegacy(SummaryActivity::class.java)
             TopDestination.SETTINGS -> openLegacy(SettingsActivity::class.java)
         }
@@ -142,21 +197,12 @@ class MainActivity : ComponentActivity() {
         UiAnimations.fadeTransition(this)
     }
 
-    private fun openNewWorkoutEditor(dateIso: String) {
-        val intent = Intent(this, WorkoutEditActivity::class.java)
-            .putExtra(WorkoutEditActivity.EXTRA_DATE, dateIso)
-        startActivity(intent)
-        UiAnimations.fadeTransition(this)
+    /** A request that arrives through an Intent from a screen not migrated yet. */
+    private sealed interface HostRequest {
+        data class Run(val confirmStop: Boolean) : HostRequest
+        data object Workouts : HostRequest
+        data class Workout(val workoutId: Long) : HostRequest
     }
-
-    private fun openWorkoutEditor(workoutId: Long) {
-        val intent = Intent(this, WorkoutEditActivity::class.java)
-            .putExtra(WorkoutEditActivity.EXTRA_WORKOUT_ID, workoutId)
-        startActivity(intent)
-        UiAnimations.fadeTransition(this)
-    }
-
-    private data class RunRequest(val confirmStop: Boolean)
 
     companion object {
         /** Opens the Run destination, used by notifications and legacy screens. */
@@ -164,5 +210,11 @@ class MainActivity : ComponentActivity() {
 
         /** Opens Run with the Stop confirmation, used by the notification action. */
         const val EXTRA_CONFIRM_STOP = "io.github.praneetx.motionfit.extra.CONFIRM_STOP"
+
+        /** Opens the Workouts destination, used by legacy screens. */
+        const val EXTRA_OPEN_WORKOUTS = "io.github.praneetx.motionfit.extra.OPEN_WORKOUTS"
+
+        /** Opens one workout in the editor, used by legacy screens. */
+        const val EXTRA_OPEN_WORKOUT = "io.github.praneetx.motionfit.extra.OPEN_WORKOUT"
     }
 }

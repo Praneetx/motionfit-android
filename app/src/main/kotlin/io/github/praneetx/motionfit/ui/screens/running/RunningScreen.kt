@@ -9,7 +9,6 @@ import android.widget.Toast
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,7 +21,6 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -32,8 +30,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -77,6 +73,9 @@ import io.github.praneetx.motionfit.logic.RunningSnapshotStatus
 import io.github.praneetx.motionfit.services.ActivityTrackingService
 import io.github.praneetx.motionfit.services.NotificationHelper
 import io.github.praneetx.motionfit.ui.components.WiseCard
+import io.github.praneetx.motionfit.ui.components.WiseDestructiveButton
+import io.github.praneetx.motionfit.ui.components.WisePrimaryButton
+import io.github.praneetx.motionfit.ui.components.WiseSecondaryButton
 import io.github.praneetx.motionfit.ui.theme.MotionfitTheme
 import io.github.praneetx.motionfit.ui.theme.WiseColors
 import io.github.praneetx.motionfit.ui.theme.WiseDimens
@@ -894,103 +893,6 @@ private fun ErrorCard(
 }
 
 @Composable
-private fun WisePrimaryButton(
-    text: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-) {
-    Button(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = modifier.heightIn(min = WiseDimens.TouchMin),
-        shape = RoundedCornerShape(WiseDimens.RadiusXl),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = WiseColors.Primary,
-            contentColor = WiseColors.Ink,
-            disabledContainerColor = WiseColors.Primary.copy(alpha = 0.4f),
-            disabledContentColor = WiseColors.Ink.copy(alpha = 0.5f),
-        ),
-        contentPadding = PaddingValues(
-            horizontal = WiseDimens.SpaceXl,
-            vertical = WiseDimens.SpaceMd,
-        ),
-    ) {
-        Text(
-            text = text,
-            style = WiseType.Button,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center,
-        )
-    }
-}
-
-@Composable
-private fun WiseSecondaryButton(
-    text: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-) {
-    Button(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = modifier.heightIn(min = WiseDimens.TouchMin),
-        shape = RoundedCornerShape(WiseDimens.RadiusXl),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = WiseColors.CanvasSoft,
-            contentColor = WiseColors.Ink,
-        ),
-        contentPadding = PaddingValues(
-            horizontal = WiseDimens.SpaceXl,
-            vertical = WiseDimens.SpaceMd,
-        ),
-    ) {
-        Text(
-            text = text,
-            style = WiseType.Button,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center,
-        )
-    }
-}
-
-@Composable
-private fun WiseDestructiveButton(
-    text: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-) {
-    Button(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = modifier.heightIn(min = WiseDimens.TouchMin),
-        shape = RoundedCornerShape(WiseDimens.RadiusXl),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = WiseColors.Canvas,
-            contentColor = WiseColors.Negative,
-            disabledContainerColor = WiseColors.Canvas,
-            disabledContentColor = WiseColors.Negative.copy(alpha = 0.5f),
-        ),
-        border = BorderStroke(WiseDimens.Hairline, WiseColors.Negative),
-        contentPadding = PaddingValues(
-            horizontal = WiseDimens.SpaceXl,
-            vertical = WiseDimens.SpaceMd,
-        ),
-    ) {
-        Text(
-            text = text,
-            style = WiseType.Button.copy(color = WiseColors.Negative),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center,
-        )
-    }
-}
-
 private fun previewState(status: RunningSnapshotStatus): RunningUiState = RunningUiState(
     snapshot = RunningSnapshot(
         status = status,

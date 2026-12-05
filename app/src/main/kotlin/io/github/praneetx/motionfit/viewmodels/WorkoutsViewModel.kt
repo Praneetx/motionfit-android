@@ -1,9 +1,6 @@
 package io.github.praneetx.motionfit.viewmodels
 
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
 
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -14,8 +11,11 @@ import io.github.praneetx.motionfit.utils.OperationResult
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
@@ -35,10 +35,9 @@ class WorkoutsViewModel @Inject constructor(
 
     private val _state = MutableStateFlow(UiState())
     val state: StateFlow<UiState> = _state.asStateFlow()
-    val stateLiveData: LiveData<UiState> = state.asLiveData()
 
-    private val _event = MutableLiveData<OperationResult?>()
-    val event: LiveData<OperationResult?> = _event
+    private val _events = MutableSharedFlow<OperationResult>(extraBufferCapacity = 1)
+    val events: Flow<OperationResult> = _events.asSharedFlow()
 
     private var activeFilter: String? = null
     private var loadJob: Job? = null
@@ -68,7 +67,7 @@ class WorkoutsViewModel @Inject constructor(
     fun delete(workoutId: Long) {
         viewModelScope.launch(Dispatchers.IO) {
             val result = workoutRepository.delete(workoutId)
-            _event.postValue(result)
+            _events.emit(result)
             if (result.isSuccess()) {
                 val reload = workoutRepository.loadWorkoutsResult(activeFilter, null, 0)
                 val workouts = reload.data
@@ -84,9 +83,5 @@ class WorkoutsViewModel @Inject constructor(
                     }
             }
         }
-    }
-
-    fun consumeEvent() {
-        _event.value = null
     }
 }

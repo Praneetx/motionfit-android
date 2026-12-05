@@ -15,7 +15,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
-import android.widget.ImageButton;
 import android.widget.TextView;
 
 import androidx.core.graphics.ColorUtils;
@@ -28,8 +27,8 @@ import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.textfield.TextInputEditText;
 
 import io.github.praneetx.motionfit.activities.GoalsActivity;
+import io.github.praneetx.motionfit.activities.MainActivity;
 import io.github.praneetx.motionfit.activities.SettingsActivity;
-import io.github.praneetx.motionfit.activities.WorkoutEditActivity;
 import io.github.praneetx.motionfit.views.BarChartView;
 import io.github.praneetx.motionfit.views.StepsRingView;
 
@@ -57,23 +56,6 @@ public class UiAccessibilityTest {
                 ColorUtils.calculateContrast(mute, white) >= 4.5);
         assertTrue("mute on sage must reach 4.5:1",
                 ColorUtils.calculateContrast(mute, sage) >= 4.5);
-    }
-
-    @Test
-    public void smallIconActionsMeetMinimumTouchTarget() {
-        Context context = themedContext();
-        View row = LayoutInflater.from(context)
-                .inflate(R.layout.item_workout, null, false);
-        ImageButton edit = row.findViewById(R.id.itemEdit);
-        ImageButton delete = row.findViewById(R.id.itemDelete);
-
-        assertNotNull(edit);
-        assertNotNull(delete);
-        int target = dp(context, 48);
-        assertTrue("edit action width", edit.getLayoutParams().width >= target);
-        assertTrue("edit action height", edit.getLayoutParams().height >= target);
-        assertTrue("delete action width", delete.getLayoutParams().width >= target);
-        assertTrue("delete action height", delete.getLayoutParams().height >= target);
     }
 
     @Test
@@ -179,30 +161,10 @@ public class UiAccessibilityTest {
     }
 
     @Test
-    public void workoutInputsAreLabelledAndEditorKeeps48dpBackAction() {
-        try (ActivityScenario<WorkoutEditActivity> scenario =
-                     ActivityScenario.launch(WorkoutEditActivity.class)) {
-            scenario.onActivity(activity -> {
-                TextView typeLabel = activity.findViewById(R.id.typeLabel);
-                TextView dateLabel = activity.findViewById(R.id.dateLabel);
-                TextInputEditText duration = activity.findViewById(R.id.durationInput);
-                TextInputEditText notes = activity.findViewById(R.id.notesInput);
-                assertNotNull(typeLabel);
-                assertNotNull(dateLabel);
-                assertNotNull(duration);
-                assertNotNull(notes);
-
-                assertEquals("Workout type label must be associated with the spinner",
-                        R.id.workoutTypeSpinner, typeLabel.getLabelFor());
-                assertEquals("Date label must be associated with the date action",
-                        R.id.btnPickDate, dateLabel.getLabelFor());
-                assertEquals(activity.getString(R.string.workout_duration_label),
-                        duration.getContentDescription());
-                assertEquals(activity.getString(R.string.workout_notes_field),
-                        notes.getContentDescription());
-                assertTouchTarget(activity, R.id.btnBack);
-            });
-        }
+    public void goalsAndWorkoutEditorUseAdjustResize() {
+        assertAdjustResize(GoalsActivity.class);
+        // The workout editor lives in the single Compose host now.
+        assertAdjustResize(MainActivity.class);
     }
 
     @Test
@@ -240,12 +202,6 @@ public class UiAccessibilityTest {
         assertTouchTarget(root, R.id.stepGoalMinus);
         assertTouchTarget(root, R.id.stepGoalPlus);
         assertTextFits("Step goal value", stepGoal);
-    }
-
-    @Test
-    public void goalsAndWorkoutEditorUseAdjustResize() {
-        assertAdjustResize(GoalsActivity.class);
-        assertAdjustResize(WorkoutEditActivity.class);
     }
 
     private static <T extends Activity> void assertAdjustResize(Class<T> activityClass) {

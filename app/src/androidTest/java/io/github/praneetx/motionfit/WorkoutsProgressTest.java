@@ -1,12 +1,9 @@
 package io.github.praneetx.motionfit;
 
 import static androidx.test.espresso.Espresso.onView;
-import static androidx.test.espresso.Espresso.pressBack;
-import static androidx.test.espresso.action.ViewActions.click;
 import static androidx.test.espresso.assertion.ViewAssertions.doesNotExist;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
-import static androidx.test.espresso.matcher.ViewMatchers.withContentDescription;
 import static androidx.test.espresso.matcher.ViewMatchers.withEffectiveVisibility;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
@@ -30,12 +27,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
 import io.github.praneetx.motionfit.activities.SummaryActivity;
-import io.github.praneetx.motionfit.activities.WorkoutListActivity;
 import io.github.praneetx.motionfit.models.DailySteps;
-import io.github.praneetx.motionfit.models.Workout;
 import io.github.praneetx.motionfit.repositories.DataResetRepository;
 import io.github.praneetx.motionfit.repositories.StepsRepository;
-import io.github.praneetx.motionfit.repositories.WorkoutRepository;
 import io.github.praneetx.motionfit.utils.DateUtils;
 import io.github.praneetx.motionfit.views.BarChartView;
 
@@ -46,9 +40,9 @@ import org.junit.runner.RunWith;
 import java.util.Locale;
 
 /**
- * Task 8 checks for Workouts and Progress: actions stay reachable, row text is
- * built from resources, Progress has a real empty state, and chart TalkBack
- * text describes the actual metric instead of a generic bar count.
+ * Task 8 checks for Progress: it has a real empty state and chart TalkBack
+ * text describes the actual metric instead of a generic bar count. The
+ * Workouts checks moved to the Compose route in WorkoutsScreenTest.
  */
 @RunWith(AndroidJUnit4.class)
 public class WorkoutsProgressTest {
@@ -100,38 +94,9 @@ public class WorkoutsProgressTest {
     }
 
     @Test
-    public void workoutsEmptyStateIsDistinctFromLoadError() {
-        try (ActivityScenario<WorkoutListActivity> scenario =
-                     ActivityScenario.launch(WorkoutListActivity.class)) {
-            onView(withId(R.id.workoutsErrorState)).check(matches(withEffectiveVisibility(GONE)));
-            onView(withId(R.id.workoutListCard)).check(matches(isDisplayed()));
-            onView(withText(R.string.workouts_empty)).check(matches(isDisplayed()));
-        }
-    }
-
-    @Test
-    public void workoutsEmptyStateOffersOneAddAction() {
-        try (ActivityScenario<WorkoutListActivity> scenario =
-                     ActivityScenario.launch(WorkoutListActivity.class)) {
-            onView(withId(R.id.btnEmptyAddWorkout))
-                    .check(matches(isDisplayed()))
-                    .check(matches(withText(R.string.action_add_workout)))
-                    .perform(click());
-
-            onView(withId(R.id.editTitle))
-                    .check(matches(withText(R.string.title_add_workout)));
-            pressBack();
-        }
-    }
-
-    @Test
     public void rootDestinationsNoLongerExposeDeadBackControls() {
         try (ActivityScenario<SummaryActivity> scenario =
                      ActivityScenario.launch(SummaryActivity.class)) {
-            onView(withId(R.id.btnBack)).check(doesNotExist());
-        }
-        try (ActivityScenario<WorkoutListActivity> scenario =
-                     ActivityScenario.launch(WorkoutListActivity.class)) {
             onView(withId(R.id.btnBack)).check(doesNotExist());
         }
     }
@@ -153,43 +118,6 @@ public class WorkoutsProgressTest {
                         TextUtils.TruncateAt.END, period.getEllipsize());
                 assertEquals("Period label must autosize",
                         TextView.AUTO_SIZE_TEXT_TYPE_UNIFORM, period.getAutoSizeTextType());
-            });
-        }
-    }
-
-    @Test
-    public void workoutRowsExpose48dpActionsAndContext() {
-        String date = DateUtils.todayIso();
-        Workout workout = new Workout("Running", date, 30, null);
-        assertTrue(new WorkoutRepository(context).insert(workout).isSuccess());
-
-        String displayDate = DateUtils.formatForDisplay(date);
-        String expectedMeta = context.getString(
-                R.string.workout_row_meta,
-                displayDate,
-                context.getString(R.string.workout_duration_value, 30));
-        String expectedEdit = context.getString(
-                R.string.workout_edit_action_description, "Running", displayDate);
-        String expectedDelete = context.getString(
-                R.string.workout_delete_action_description, "Running", displayDate);
-
-        try (ActivityScenario<WorkoutListActivity> scenario =
-                     ActivityScenario.launch(WorkoutListActivity.class)) {
-            onView(withId(R.id.itemWorkoutMeta)).check(matches(withText(expectedMeta)));
-            onView(withId(R.id.itemEdit))
-                    .check(matches(isDisplayed()))
-                    .check(matches(withContentDescription(expectedEdit)));
-            onView(withId(R.id.itemDelete))
-                    .check(matches(isDisplayed()))
-                    .check(matches(withContentDescription(expectedDelete)));
-
-            scenario.onActivity(activity -> {
-                assertTrue("edit action must be 48dp",
-                        activity.findViewById(R.id.itemEdit).getLayoutParams().height
-                                >= dp(context, 48));
-                assertTrue("delete action must be 48dp",
-                        activity.findViewById(R.id.itemDelete).getLayoutParams().height
-                                >= dp(context, 48));
             });
         }
     }

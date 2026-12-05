@@ -12,3 +12,14 @@ data object TodayRoute
  */
 @Serializable
 data class RunRoute(val confirmStop: Boolean = false)
+
+/** The workout history list. */
+@Serializable
+data object WorkoutsRoute
+
+/**
+ * Add, edit or view one workout. [workoutId] is zero for a new record and
+ * [dateIso] is the day a new workout starts on.
+ */
+@Serializable
+data class WorkoutEditRoute(val workoutId: Long = 0L, val dateIso: String = "")
