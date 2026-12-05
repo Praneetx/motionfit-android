@@ -88,10 +88,11 @@ limitations below are known and deliberate unless stated otherwise.
 
 ## Database migrations
 
-* Schema version is 2. The additive 1 → 2 migration preserves existing steps, workouts,
-  goals and reminder settings, and is tested from a genuine version-1 database.
-* A real installed-APK V1 → V2 upgrade has not been performed.
-* `onDowngrade` recreates the schema, which destroys data.
+* Schema version is 3. The 2 → 3 Room migration rebuilds each table without CHECK
+  constraints and preserves every row; it is tested from a genuine version-2 database.
+  Version-1 files are not opened by Room (V1 was never released).
+* A real installed-APK upgrade has not been performed on a device.
+* Downgrades are not supported and destroy data.
 
 ## UI and accessibility
 
@@ -105,13 +106,16 @@ limitations below are known and deliberate unless stated otherwise.
 
 ## Testing gaps
 
-* 95 JVM unit tests and 104 instrumented tests pass on the API 30 emulator.
+* 102 JVM unit tests pass on the build machine. The instrumented suite (including the
+  Room migration test) and Macrobenchmark are compile-checked only; they have not been
+  run since the Compose migration started.
 * The emulator has no step-counter sensor, so real sensor accuracy, cadence from real
   movement, notification permission flows, FGS background execution, reboot recovery
   and OEM battery behaviour are **NOT RUN**.
 * A real V1→V2 APK upgrade, TalkBack, reduced-motion, RTL and physical-device checks are
   **NOT RUN**.
-* No CI pipeline is configured.
+* CI compiles and unit-tests on hosted runners but cannot run instrumented or
+  benchmark tests.
 
 ## Before production
 
@@ -121,5 +125,6 @@ limitations below are known and deliberate unless stated otherwise.
 * Encrypted storage and a documented export/backup policy.
 * A release signing config and R8 build.
 * A full TalkBack, reduced-motion, RTL and localisation pass.
-* A CI pipeline plus a broader Espresso UI suite.
+* Running the instrumented suite, Macrobenchmark and Baseline Profile generation on a
+  device or emulator-backed CI.
 * Store listing, data-safety form and a reviewed privacy policy.

@@ -3,6 +3,31 @@
 This file records **what was actually executed** and what happened. Status values are
 `PASS`, `FAIL` or `NOT RUN`.
 
+## Current status — compose-migration branch (2026-12-05)
+
+Windows build machine, JDK from Android Studio JBR, Gradle 9.6.0, AGP 9.4.0,
+SDK platform 37. No emulator or device was connected, so nothing below ran on
+hardware.
+
+| Check | Command | Result | Status |
+|---|---|---|---|
+| Debug build | `./gradlew.bat :app:assembleDebug` | APK produced | **PASS** |
+| JVM tests | `./gradlew.bat :app:testDebugUnitTest` | 102 tests, 0 failures (13 classes) | **PASS** |
+| Lint | `./gradlew.bat :app:lintDebug` | 0 errors, 161 warnings, no baseline | **PASS** |
+| Instrumented test build | `./gradlew.bat :app:assembleDebugAndroidTest` | test APK compiles | **PASS** |
+| Benchmark test build | `./gradlew.bat :benchmark:assembleBenchmark` | test APK compiles | **PASS** |
+| Benchmark target build | `./gradlew.bat :app:assembleBenchmark` | R8-shrunk APK produced | **PASS** |
+| Connected instrumented tests | `./gradlew.bat :app:connectedDebugAndroidTest` | needs a device | **NOT RUN** |
+| Macrobenchmark startup | `./gradlew.bat :benchmark:connectedBenchmarkAndroidTest` | needs a device | **NOT RUN** |
+| Baseline Profile generation | device run + `profileinstaller` | not started | **NOT RUN** |
+| CI workflow | `.github/workflows/android-ci.yml` | added; not yet observed on GitHub | **NOT RUN** |
+
+The two new ViewModel test classes (`OnboardingViewModelTest`, 3 tests and
+`SettingsViewModelTest`, 4 tests) run the real repositories against in-memory Room
+under Robolectric and assert `StateFlow`/`SharedFlow` emissions with Turbine.
+
+## V2 baseline (2026-10-27, historical)
+
 Environment used for the final V2 verification (2026-10-27):
 
 * Windows 10, JDK 25 (Android Studio JBR), Gradle 9.6.0, AGP 9.4.0, Android SDK

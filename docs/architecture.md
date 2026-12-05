@@ -9,16 +9,17 @@ and data all live on the device.
 ```
 +------------------------------------------------------------------+
 |  UI layer                                                        |
-|  Java Activities + XML layouts + RecyclerView adapters           |
-|  Custom views: FloatingNavView, StepsRingView                    |
+|  MainActivity: Jetpack Compose + Navigation Compose destinations |
+|  Hilt ViewModels expose StateFlow state and SharedFlow events    |
+|  Legacy: GoalsActivity (Java + XML), launched from Settings      |
 +------------------------------+-----------------------------------+
                                v
 +------------------------------------------------------------------+
 |  Application logic                                               |
-|  Java: ValidationUtils, DateUtils, FormatUtils                   |
 |  Kotlin: StepCountEngine, RunningSessionClock/Controller,        |
 |          CadenceTracker, WorkoutDuration, GoalProgressCalculator, |
 |          ActivitySummaryCalculator                               |
+|  Java: ValidationUtils, DateUtils, FormatUtils                   |
 +------------------------------+-----------------------------------+
                                v
 +------------------------------------------------------------------+
@@ -29,8 +30,8 @@ and data all live on the device.
                                v
 +------------------------------------------------------------------+
 |  Data access                                                     |
-|  Java repositories, parameterised SQL, transactions              |
-|  SQLiteOpenHelper (FitnessDatabaseHelper)                        |
+|  Repositories over Room DAOs, parameterised SQL, transactions    |
+|  MotionfitDatabase (schema 3, migrated from the version-2 file)  |
 +------------------------------+-----------------------------------+
                                v
 +------------------------------------------------------------------+
@@ -59,15 +60,17 @@ a thin observer that renders immutable snapshots and sends commands.
 5. The service broadcasts a daily-steps-changed signal; visible screens re-read the
    database.
 
-A manual total goes through `StepsActivity` → `StepsRepository.calibrate`. When a raw
+A manual total goes through the Steps destination → `ActivityTrackingService.calibrate`
+(which falls back to `StepsRepository` when no live service exists). When a raw
 reading is available it becomes the new checkpoint, so the correction is not undone by
 the next sensor reading. The sensor remains the automatic source of truth; manual entry
 is an explicit calibration.
 
 ## Request flow: Running
 
-1. `RunningActivity` binds to `ActivityTrackingService` and receives
-   `RunningSnapshot` callbacks on the main thread.
+1. The Run destination observes `RunningViewModel`, which binds to
+   `ActivityTrackingService` and receives `RunningSnapshot` callbacks on the main
+   thread.
 2. The service owns the monotonic clock (`SystemClock.elapsedRealtime()`), the
    `CadenceTracker`, and a singleton `running_sessions` row through
    `RunningSessionRepository`.
@@ -81,7 +84,7 @@ is an explicit calibration.
    one `Running` workout, delete the session, commit. Any failure rolls back and leaves
    the session for retry. A second finish cannot insert a second workout.
 6. The Running notification (when the service is foreground) has exactly Pause/Resume
-   and Stop actions. Stop opens `RunningActivity` with a confirmation extra; it never
+   and Stop actions. Stop opens the Run destination with a confirmation flag; it never
    silently saves.
 
 ## Lifecycle and tracking fallbacks
@@ -107,8 +110,10 @@ updates may stop when the screen is left; the timer is saved when the user retur
 
 ## Data and persistence
 
-* A single `FitnessDatabaseHelper` (process-wide singleton) owns the SQLite database.
-* Schema version 2 has five tables; see [database.md](database.md).
+* A single `MotionfitDatabase` (Room, process-wide singleton) owns the SQLite file
+  `fitness_tracker.db`. The hand-written version-2 schema is upgraded in place by the
+  2 → 3 migration, preserving every row.
+* Schema version 3 has five tables; see [database.md](database.md).
 * Calendar dates are stored as fixed-width ISO text (`YYYY-MM-DD`) so SQL text
   comparisons (`BETWEEN`, `ORDER BY`) are correct.
 * The database is the source of truth; the UI is rebuilt from it after writes.
@@ -129,12 +134,13 @@ No component performs network I/O, and the manifest declares no `INTERNET` permi
 Airplane mode therefore has no effect on launching the app, entering steps, managing
 workouts, changing goals, running the timer, viewing summaries or reading the database.
 
-## Why Java and Kotlin
+## Why Kotlin and Java
 
-* **Java** — Activities, adapters, custom views, the SQLite helper, every repository,
-  the tracking service, notification/reminder helpers and the `DateUtils` /
-  `ValidationUtils` / `FormatUtils` helpers.
-* **Kotlin** — small, pure, unit-tested components:
+The codebase is mid-migration: screens are Kotlin + Compose, while the service layer
+and the Goals screen are still Java.
+
+* **Kotlin** — Compose UI, navigation, Hilt ViewModels, Room entities/DAOs and
+  repositories, plus the pure, unit-tested logic:
   * `StepCountEngine` — checkpoint/delta/calibration/day-rollover rules.
   * `RunningSessionClock` and `RunningSessionController` — monotonic clock, pause/resume,
     recovery and command validation.
@@ -142,13 +148,13 @@ workouts, changing goals, running the timer, viewing summaries or reading the da
   * `WorkoutDuration` — exact seconds and rounded-up minutes.
   * `GoalProgressCalculator` and `ActivitySummaryCalculator` — progress and aggregates.
 
-Both are Kotlin `object`s with `@JvmStatic` methods, so Java calls them like static
-functions. The Kotlin components are covered by JVM tests written in Java, which proves
-the interoperability in both directions.
+The pure logic is Kotlin `object`s with `@JvmStatic` methods, so the remaining Java
+callers use them like static functions. JVM tests cover both the logic and, through
+Robolectric + Turbine, the Onboarding/Settings flow behaviour.
 
 Gradle note: AGP 9.x provides **built-in Kotlin**, so the project does not apply the
 separate `org.jetbrains.kotlin.android` plugin; `src/main/kotlin` is added to the source
-set in `app/build.gradle`.
+set in `app/build.gradle.kts`.
 
 ## Platform limits
 

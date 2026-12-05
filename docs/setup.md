@@ -11,7 +11,7 @@ How to build and run Motionfit from a clean machine.
 | Android Gradle Plugin | 9.4.0 |
 | Android SDK platform | `android-37` (`compileSdk 37`) |
 | Android build-tools | 36.0.0 |
-| `minSdk` / `targetSdk` | 26 / 34 |
+| `minSdk` / `targetSdk` | 26 / 36 |
 | App version | `2.0.0` (versionCode 2) |
 
 ## JDK
@@ -62,10 +62,18 @@ On macOS/Linux, use `./gradlew assembleDebug`.
 ## Tests
 
 ```powershell
-.\gradlew.bat testDebugUnitTest          # JVM unit tests
-.\gradlew.bat connectedDebugAndroidTest  # instrumented tests (needs a device)
-.\gradlew.bat lintDebug                  # Android lint
+.\gradlew.bat :app:testDebugUnitTest            # JVM unit tests
+.\gradlew.bat :app:connectedDebugAndroidTest    # instrumented tests (needs a device)
+.\gradlew.bat :app:assembleDebugAndroidTest     # compile-only without a device
+.\gradlew.bat :app:lintDebug                    # Android lint
+
+# Macrobenchmark (com.android.test module; needs an API 28+ device/emulator)
+.\gradlew.bat :benchmark:assembleBenchmark
+.\gradlew.bat :benchmark:connectedBenchmarkAndroidTest
 ```
+
+The ViewModel flow tests drive in-memory Room through Robolectric, so the first unit
+test run downloads Robolectric's Android runtime from Maven Central.
 
 Reports: `app\build\reports\tests\testDebugUnitTest\index.html`,
 `app\build\reports\lint-results-debug.html`, and
@@ -73,12 +81,13 @@ Reports: `app\build\reports\tests\testDebugUnitTest\index.html`,
 
 ## Release build (not configured yet)
 
-A release build currently reuses the debug signing config; there is no production
-keystore in this repository. Before publishing:
+The `release` build type enables R8; the separate `benchmark` build type reuses the
+release settings with debug signing so Macrobenchmark can install it. There is no
+production keystore in this repository. Before publishing:
 
 1. Create a keystore and a `keystore.properties` (already git-ignored).
-2. Add a `release` signing config in `app/build.gradle`.
-3. Consider enabling R8 (`minifyEnabled true`) and testing the shrunk build.
+2. Add a `release` signing config in `app/build.gradle.kts`.
+3. Test the R8-shrunk build on a device.
 
 ## Opening in Android Studio
 

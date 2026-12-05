@@ -48,7 +48,6 @@ public abstract class BaseActivity extends AppCompatActivity {
             return;
         }
         insetsRoot = root;
-        // The floating nav lives only in the Compose host now.
-        EdgeToEdge.apply(this, root, false);
+        EdgeToEdge.apply(this, root);
     }
 }

@@ -65,7 +65,8 @@ Weight 900 is used only for hero numbers and screen titles; everything else is 6
 
 ## Floating pill navigation
 
-A custom `FloatingNavView` (not `BottomNavigationView`).
+A custom Compose `FloatingNavBar` shared by the tab destinations (not
+`BottomNavigationView`; the old View-based pill was removed).
 
 * Ink pill, 64dp tall, fully rounded, no shadow.
 * Floats 20dp from each side and 16dp above the bottom edge, plus the system

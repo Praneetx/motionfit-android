@@ -33,6 +33,10 @@ keystore.properties
 *.db-journal
 *.sqlite
 
+# ---- Local agent/tooling output ----
+.taste-skill/
+graphify-out/
+
 # ---- OS files ----
 .DS_Store
 Thumbs.db

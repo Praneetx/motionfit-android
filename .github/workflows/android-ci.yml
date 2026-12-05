@@ -1,0 +1,52 @@
+name: Android CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build, unit tests and lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # No emulator on hosted runners: instrumented and macrobenchmark tests are
+      # compile-checked only here.
+      - name: Assemble debug
+        run: chmod +x ./gradlew && ./gradlew :app:assembleDebug --stacktrace
+
+      - name: JVM unit tests
+        run: ./gradlew :app:testDebugUnitTest --stacktrace
+
+      - name: Lint
+        run: ./gradlew :app:lintDebug --stacktrace
+
+      - name: Compile instrumentation and benchmark tests
+        run: ./gradlew :app:assembleDebugAndroidTest :benchmark:assembleBenchmark --stacktrace
+
+      - name: Upload reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gradle-reports
+          path: |
+            app/build/reports/
+            app/build/test-results/
+            build/reports/
+          if-no-files-found: ignore

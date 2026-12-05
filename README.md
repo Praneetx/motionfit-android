@@ -7,8 +7,9 @@ run with a timer and live step count, set daily goals, and see how you are doing
 the day, week and month. Everything is stored on your phone — there is no account, no
 server and no internet permission.
 
-> **Status:** `2.0.0` (versionCode 2) — V2 build on `v2-dev`; not pushed or published
-> on Google Play yet.
+> **Status:** `2.0.0` (versionCode 2), on the `compose-migration` branch. The UI is
+> being moved from Java views to Kotlin + Jetpack Compose with Room and Hilt; not
+> pushed or published on Google Play yet.
 
 ---
 
@@ -34,7 +35,8 @@ server and no internet permission.
 
 ## Screenshots
 
-Captured from the 2.0.0 debug build on Android.
+Captured from the 2.0.0 debug build; the Compose migration keeps the same design
+system, but individual screenshots may predate it.
 
 | Today | Run | Workouts | Progress | Settings |
 |:---:|:---:|:---:|:---:|:---:|
@@ -42,15 +44,21 @@ Captured from the 2.0.0 debug build on Android.
 
 ## Tech stack
 
-* **Java** — Activities, adapters, custom views, repositories, SQLite helper, services,
-  validation and date utilities.
-* **Kotlin** — pure logic for step accounting, Running clock/controller, cadence,
-  duration conversion, goal progress and activity summaries (called from Java).
-* **XML layouts** — native Android views, no Compose.
-* **SQLite** via `SQLiteOpenHelper` — local-only storage, schema version 2.
-* **Material Components** + a custom design system (see [docs/ui-design.md](docs/ui-design.md)).
+* **Kotlin + Jetpack Compose** — one `MainActivity` hosts type-safe Navigation Compose
+  destinations (Today, Run, Workouts, workout editor, Progress, Steps, Settings,
+  Onboarding) rendered with a custom Wise design system (see
+  [docs/ui-design.md](docs/ui-design.md)). Screens read `StateFlow` from Hilt
+  ViewModels and receive one-shot results through `SharedFlow`.
+* **Legacy View screen** — the Goals editor is still a Java `Activity` + XML layout and
+  is launched from Settings until its own phase lands.
+* **Java** — services, repositories, database helpers, broadcast receivers, validation
+  and date utilities.
+* **Room** over the existing `fitness_tracker.db` — schema version 3 (additive
+  migration from the hand-written version 2; user data is preserved).
+* **Hilt** for dependency injection and **Coroutines/Flow** for background work.
 * Gradle 9.6.0 / Android Gradle Plugin 9.4.0, `compileSdk 37`, `minSdk 26`,
-  `targetSdk 34`, version `2.0.0` (versionCode 2).
+  `targetSdk 36`, version `2.0.0` (versionCode 2).
+* No network client, analytics, crash-reporting or advertising dependency.
 
 ## Offline-first and privacy
 
@@ -138,22 +146,32 @@ location, routes, distance, pace or calorie data**.
 
 ```powershell
 # JVM unit tests (no device required)
-.\gradlew.bat testDebugUnitTest
+.\gradlew.bat :app:testDebugUnitTest
 
 # Instrumented tests (requires a working emulator or device)
-.\gradlew.bat connectedDebugAndroidTest
+.\gradlew.bat :app:connectedDebugAndroidTest
+
+# Compile the instrumented and macrobenchmark test APKs without a device
+.\gradlew.bat :app:assembleDebugAndroidTest :benchmark:assembleBenchmark
+
+# Cold-start benchmark (requires an API 28+ device or emulator)
+.\gradlew.bat :benchmark:connectedBenchmarkAndroidTest
 
 # Lint
-.\gradlew.bat lintDebug
+.\gradlew.bat :app:lintDebug
 ```
 
-Final V2 result on 2026-10-27:
+Current state on `compose-migration` (2026-12-05, Windows build machine):
 
-* **95 JVM unit tests**, 0 failures, 0 errors.
-* **104 instrumented tests**, 0 failures, 0 errors on the API 30 emulator.
-* **Lint:** 0 errors, 105 warnings; no lint baseline was added.
-* `assembleDebug` and `assembleDebugAndroidTest` succeeded; the debug APK reports
-  `versionCode 2`, `versionName 2.0.0`.
+* **102 JVM unit tests**, 0 failures — pure logic plus Robolectric + Turbine flow
+  tests for the Onboarding and Settings ViewModels against in-memory Room.
+* **Lint:** 0 errors, 161 warnings; no lint baseline was added.
+* `assembleDebug`, `assembleDebugAndroidTest`, `lintDebug` and
+  `:benchmark:assembleBenchmark` succeed; the debug APK reports `versionCode 2`,
+  `versionName 2.0.0`.
+* Instrumented tests, macrobenchmark numbers and Basic/Baseline Profile generation
+  are **NOT RUN** here (no emulator on the build machine). CI compiles the test APKs
+  but does not run them.
 
 Physical-device sensor accuracy, real notification/FGS behaviour, process death,
 reboot, OEM battery policies, TalkBack and a real V1→V2 APK upgrade remain **NOT RUN**.
@@ -164,19 +182,20 @@ Details and the full manual matrix: [docs/testing.md](docs/testing.md).
 ```
 .
 ├── app/
-│   ├── build.gradle
+│   ├── build.gradle.kts
 │   └── src/
 │       ├── main/
 │       │   ├── AndroidManifest.xml
-│       │   ├── java/io/github/praneetx/motionfit/     # activities, adapters,
-│       │   │                                          # database, models,
-│       │   │                                          # repositories, services,
-│       │   │                                          # utils, views
-│       │   ├── kotlin/io/github/praneetx/motionfit/   # pure logic (Kotlin)
-│       │   └── res/                                   # layouts, values, drawables,
-│       │                                              # fonts, animations
-│       ├── test/                                      # JVM unit tests
+│       │   ├── java/io/github/praneetx/motionfit/     # application, legacy Goals
+│       │   │                                          # screen, services, receivers
+│       │   ├── kotlin/io/github/praneetx/motionfit/   # Compose UI, ViewModels,
+│       │   │                                          # Room, DI, repositories,
+│       │   │                                          # pure logic
+│       │   └── res/                                   # values, drawables, fonts
+│       ├── test/                                      # JVM unit tests (incl. Robolectric)
 │       └── androidTest/                               # instrumented SQLite/UI/service tests
+├── benchmark/                                         # Macrobenchmark (com.android.test)
+├── .github/workflows/                                 # Android CI
 ├── docs/
 │   ├── architecture.md
 │   ├── database.md
@@ -186,11 +205,12 @@ Details and the full manual matrix: [docs/testing.md](docs/testing.md).
 │   ├── ui-design.md
 │   ├── v2-spec.md
 │   └── v2-plan.md
+├── CONTRIBUTING.md
 ├── PRIVACY.md
 ├── README.md
-├── build.gradle
-├── settings.gradle
-└── gradle/                                            # wrapper
+├── build.gradle.kts
+├── settings.gradle.kts
+└── gradle/                                            # wrapper + version catalog
 ```
 
 ## Data model (summary)
@@ -217,7 +237,8 @@ Everything below is **PLANNED** and not implemented yet.
 * PLANNED — encrypted local storage.
 * PLANNED — full TalkBack and localisation/RTL audit.
 * PLANNED — tablet and landscape layouts.
-* PLANNED — continuous integration and a broader Espresso UI suite.
+* PLANNED — running the instrumented suite, the Macrobenchmark startup test and
+  Baseline Profile generation on a device or CI emulator.
 * PLANNED — home-screen widget.
 * PLANNED — Play Store release: signing config, store listing, data-safety form and a
   reviewed privacy policy.

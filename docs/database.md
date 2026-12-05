@@ -1,7 +1,10 @@
 # Database
 
 Motionfit stores everything in one local SQLite database, **`fitness_tracker.db`**,
-managed by `FitnessDatabaseHelper` (a `SQLiteOpenHelper`). The schema is **version 2**.
+opened by Room through `MotionfitDatabase`. The schema is **version 3**; the original
+hand-written version-2 file is upgraded in place by a tested migration. Room cannot
+express SQL `CHECK` constraints, so version 3 enforces the same rules in the
+repositories instead (validation runs before every write).
 
 Table and column names are defined once in
 `io.github.praneetx.motionfit.database.DatabaseContract`.
@@ -28,15 +31,15 @@ device's local date.
 |---|---|---|
 | `id` | INTEGER | PRIMARY KEY AUTOINCREMENT |
 | `activity_date` | TEXT | NOT NULL, **UNIQUE** |
-| `steps` | INTEGER | NOT NULL, DEFAULT 0, CHECK (`steps` >= 0) |
+| `steps` | INTEGER | NOT NULL, DEFAULT 0 |
 | `source` | TEXT | NOT NULL, DEFAULT `'manual'` |
 | `last_raw_sensor` | INTEGER | nullable |
 | `created_at` | TEXT | NOT NULL |
 | `updated_at` | TEXT | NOT NULL |
 
-One row per calendar day, enforced twice: by the repository's conditional update/insert
-logic and by the UNIQUE constraint. Negative totals are rejected by validation and by
-the CHECK constraint.
+One row per calendar day, enforced by the UNIQUE index and by the repository's
+conditional update/insert logic. Negative totals are rejected by validation before
+every write.
 
 `source` values:
 
@@ -58,14 +61,15 @@ correction.
 | `id` | INTEGER | PRIMARY KEY AUTOINCREMENT |
 | `workout_type` | TEXT | NOT NULL |
 | `workout_date` | TEXT | NOT NULL |
-| `duration_minutes` | INTEGER | NOT NULL, CHECK (`duration_minutes` > 0) |
+| `duration_minutes` | INTEGER | NOT NULL |
 | `duration_seconds` | INTEGER | nullable |
 | `step_count` | INTEGER | nullable |
 | `notes` | TEXT | nullable |
 | `created_at` | TEXT | NOT NULL |
 | `updated_at` | TEXT | NOT NULL |
 
-Indexes: `idx_workouts_date` on `workout_date`, `idx_workouts_type` on `workout_type`.
+Indexes (Room names): `index_workouts_workout_date` on `workout_date`,
+`index_workouts_workout_type` on `workout_type`.
 There is no distance or calorie column.
 
 * Manual workouts store whole `duration_minutes`; `duration_seconds` and `step_count`
@@ -81,12 +85,13 @@ There is no distance or calorie column.
 
 | Column | Type | Constraints |
 |---|---|---|
-| `id` | INTEGER | PRIMARY KEY, CHECK (`id` = 1) |
-| `daily_step_goal` | INTEGER | NOT NULL, CHECK (> 0) |
-| `daily_workout_minutes_goal` | INTEGER | NOT NULL, CHECK (> 0) |
+| `id` | INTEGER | PRIMARY KEY (always 1) |
+| `daily_step_goal` | INTEGER | NOT NULL |
+| `daily_workout_minutes_goal` | INTEGER | NOT NULL |
 | `updated_at` | TEXT | NOT NULL |
 
-`CHECK (id = 1)` keeps a single active goal row. Defaults on first launch: 8000 steps
+The repository always reads and writes the row with `id = 1`, keeping a single
+active goal row; the values must be positive (validated before writing). Defaults on first launch: 8000 steps
 and 30 minutes.
 
 ### `app_settings`
@@ -117,18 +122,18 @@ At most one in-progress or paused Running session exists. The row is a singleton
 
 | Column | Type | Constraints |
 |---|---|---|
-| `id` | INTEGER | PRIMARY KEY, CHECK (`id` = 1) |
-| `status` | TEXT | NOT NULL, CHECK (`status` IN (`'active'`, `'paused'`)) |
+| `id` | INTEGER | PRIMARY KEY (always 1) |
+| `status` | TEXT | NOT NULL |
 | `started_at` | TEXT | NOT NULL |
 | `started_elapsed_ms` | INTEGER | NOT NULL |
-| `accumulated_ms` | INTEGER | NOT NULL, DEFAULT 0, CHECK (`>= 0`) |
-| `duration_ms` | INTEGER | NOT NULL, DEFAULT 0, CHECK (`>= 0`) |
+| `accumulated_ms` | INTEGER | NOT NULL, DEFAULT 0 |
+| `duration_ms` | INTEGER | NOT NULL, DEFAULT 0 |
 | `last_resumed_elapsed_ms` | INTEGER | nullable |
-| `step_count` | INTEGER | NOT NULL, DEFAULT 0, CHECK (`>= 0`) |
+| `step_count` | INTEGER | NOT NULL, DEFAULT 0 |
 | `start_raw_steps` | INTEGER | nullable |
 | `last_raw_steps` | INTEGER | nullable |
 | `boot_count` | INTEGER | NOT NULL, DEFAULT -1 |
-| `interrupted` | INTEGER | NOT NULL, DEFAULT 0, CHECK (`IN (0, 1)`) |
+| `interrupted` | INTEGER | NOT NULL, DEFAULT 0 |
 | `created_at` | TEXT | NOT NULL |
 | `updated_at` | TEXT | NOT NULL |
 
@@ -167,31 +172,28 @@ concatenating user text.
 
 ## Versioning and migrations
 
-`DATABASE_VERSION` is `2`. `onCreate` creates all five tables, indexes and default
-goal/settings rows.
+Room declares `DATABASE_VERSION = 3`. First creation builds all five tables, their
+indexes and the default goal/settings rows.
 
-`onUpgrade` performs the additive **1 → 2** migration:
+The supported upgrade path is **2 → 3** (`MotionfitMigrations.MIGRATION_2_3`). Because
+SQLite cannot drop constraints, each table is recreated with the exact Room schema,
+copied row-for-row (ids included), swapped in and re-indexed; every step, workout, goal,
+setting and running-session row survives. The version-1 → 2 changes (`last_raw_sensor`,
+`duration_seconds`, `step_count`, `running_sessions`, new settings keys) were applied by
+the earlier hand-written upgrade; version-1 files are not opened by Room (V1 was never
+released).
 
-1. add `daily_steps.last_raw_sensor INTEGER` (NULL for existing rows);
-2. add `workouts.duration_seconds INTEGER` (NULL for existing rows);
-3. add `workouts.step_count INTEGER` (NULL for existing rows);
-4. create `running_sessions`;
-5. fill in missing goal/settings rows, including `auto_steps_enabled` and
-   `onboarding_completed`.
+Coverage lives in
+`app/src/androidTest/java/io/github/praneetx/motionfit/database/RoomMigration2To3Test.java`:
+it builds a genuine version-2 database with the production helper, opens it through
+Room, and asserts `user_version = 3` plus preserved rows, values and indexes.
+`DatabaseMigrationTest.java` keeps the historical helper-based migration checks.
 
-Existing steps, workouts, goals and reminder settings are preserved. The migration does
-not call `onCreate` as a shortcut. It is covered by
-`app/src/androidTest/java/io/github/praneetx/motionfit/database/DatabaseMigrationTest.java`,
-which builds a genuine version-1 database, upgrades it through the real helper, checks
-the resulting version and schema, verifies the old rows survive with NULL new columns,
-and reopens the upgraded database.
-
-`onDowngrade` recreates the schema, which destroys data. Downgrades are not supported;
-see [limitations.md](limitations.md).
+Downgrades are not supported and destroy data; see [limitations.md](limitations.md).
 
 ## Data deletion
 
-"Clear all data" (`SettingsActivity` → `DataResetRepository.clearAllData`) runs inside
+"Clear all data" (Settings → `DataResetRepository.clearAllData`) runs inside
 one transaction:
 
 1. delete any in-progress Running session;
