@@ -19,11 +19,13 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import dagger.hilt.android.AndroidEntryPoint
+import io.github.praneetx.motionfit.ui.navigation.ProgressRoute
 import io.github.praneetx.motionfit.ui.navigation.RunRoute
 import io.github.praneetx.motionfit.ui.navigation.TodayRoute
 import io.github.praneetx.motionfit.ui.navigation.TopDestination
 import io.github.praneetx.motionfit.ui.navigation.WorkoutEditRoute
 import io.github.praneetx.motionfit.ui.navigation.WorkoutsRoute
+import io.github.praneetx.motionfit.ui.screens.progress.ProgressRouteScreen
 import io.github.praneetx.motionfit.ui.screens.running.RunRouteScreen
 import io.github.praneetx.motionfit.ui.screens.today.TodayRouteScreen
 import io.github.praneetx.motionfit.ui.screens.workouts.WorkoutEditRouteScreen
@@ -77,6 +79,8 @@ class MainActivity : ComponentActivity() {
             )
             intent.getBooleanExtra(EXTRA_OPEN_WORKOUTS, false) ->
                 hostRequests.value = HostRequest.Workouts
+            intent.getBooleanExtra(EXTRA_OPEN_PROGRESS, false) ->
+                hostRequests.value = HostRequest.Progress
             intent.hasExtra(EXTRA_OPEN_WORKOUT) -> hostRequests.value = HostRequest.Workout(
                 workoutId = intent.getLongExtra(EXTRA_OPEN_WORKOUT, 0L),
             )
@@ -97,6 +101,10 @@ class MainActivity : ComponentActivity() {
                 }
                 HostRequest.Workouts -> navController.navigate(WorkoutsRoute) {
                     popUpTo<WorkoutsRoute> { inclusive = true }
+                    launchSingleTop = true
+                }
+                HostRequest.Progress -> navController.navigate(ProgressRoute) {
+                    popUpTo<ProgressRoute> { inclusive = true }
                     launchSingleTop = true
                 }
                 is HostRequest.Workout -> navController.navigate(
@@ -163,19 +171,30 @@ class MainActivity : ComponentActivity() {
                     },
                 )
             }
+            composable<ProgressRoute> {
+                ProgressRouteScreen(
+                    onOpenSteps = ::openSteps,
+                    onSelectTab = { selectTab(navController, it) },
+                )
+            }
         }
     }
 
     private fun selectTab(navController: NavHostController, destination: TopDestination) {
         when (destination) {
-            TopDestination.TODAY -> return
+            TopDestination.TODAY -> navController.popBackStack(TodayRoute, inclusive = false)
             TopDestination.RUN -> navController.navigate(RunRoute()) {
+                popUpTo<TodayRoute> { inclusive = false }
                 launchSingleTop = true
             }
             TopDestination.WORKOUTS -> navController.navigate(WorkoutsRoute) {
+                popUpTo<TodayRoute> { inclusive = false }
                 launchSingleTop = true
             }
-            TopDestination.PROGRESS -> openLegacy(SummaryActivity::class.java)
+            TopDestination.PROGRESS -> navController.navigate(ProgressRoute) {
+                popUpTo<TodayRoute> { inclusive = false }
+                launchSingleTop = true
+            }
             TopDestination.SETTINGS -> openLegacy(SettingsActivity::class.java)
         }
     }
@@ -201,6 +220,7 @@ class MainActivity : ComponentActivity() {
     private sealed interface HostRequest {
         data class Run(val confirmStop: Boolean) : HostRequest
         data object Workouts : HostRequest
+        data object Progress : HostRequest
         data class Workout(val workoutId: Long) : HostRequest
     }
 
@@ -213,6 +233,9 @@ class MainActivity : ComponentActivity() {
 
         /** Opens the Workouts destination, used by legacy screens. */
         const val EXTRA_OPEN_WORKOUTS = "io.github.praneetx.motionfit.extra.OPEN_WORKOUTS"
+
+        /** Opens the Progress destination, used by legacy screens. */
+        const val EXTRA_OPEN_PROGRESS = "io.github.praneetx.motionfit.extra.OPEN_PROGRESS"
 
         /** Opens one workout in the editor, used by legacy screens. */
         const val EXTRA_OPEN_WORKOUT = "io.github.praneetx.motionfit.extra.OPEN_WORKOUT"

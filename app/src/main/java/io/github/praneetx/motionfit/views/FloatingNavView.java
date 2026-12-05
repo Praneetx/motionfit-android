@@ -21,7 +21,6 @@ import androidx.core.view.WindowInsetsCompat;
 import io.github.praneetx.motionfit.R;
 import io.github.praneetx.motionfit.activities.MainActivity;
 import io.github.praneetx.motionfit.activities.SettingsActivity;
-import io.github.praneetx.motionfit.activities.SummaryActivity;
 import io.github.praneetx.motionfit.utils.UiAnimations;
 
 /**
@@ -227,7 +226,16 @@ public class FloatingNavView extends FrameLayout {
             }
             return;
         } else if (destination == DEST_PROGRESS) {
-            target = SummaryActivity.class;
+            // Progress is a Compose destination now; bring the single host
+            // forward and ask it to open Progress.
+            Intent progress = new Intent(context, MainActivity.class);
+            progress.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            progress.putExtra(MainActivity.EXTRA_OPEN_PROGRESS, true);
+            context.startActivity(progress);
+            if (context instanceof android.app.Activity) {
+                UiAnimations.fadeTransition((android.app.Activity) context);
+            }
+            return;
         } else if (destination == DEST_SETTINGS) {
             target = SettingsActivity.class;
         } else {

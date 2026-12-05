@@ -10,7 +10,6 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.Espresso.pressBack
 import androidx.test.espresso.action.ViewActions.click
-import androidx.test.espresso.action.ViewActions.scrollTo
 import androidx.test.espresso.assertion.ViewAssertions.doesNotExist
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
@@ -18,7 +17,6 @@ import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.praneetx.motionfit.activities.MainActivity
-import io.github.praneetx.motionfit.activities.SummaryActivity
 import io.github.praneetx.motionfit.repositories.DataResetRepository
 import io.github.praneetx.motionfit.repositories.SettingsRepository
 import io.github.praneetx.motionfit.services.ActivityTrackingService
@@ -32,8 +30,7 @@ import org.junit.runner.RunWith
 
 /**
  * Checks the five-destination navigation and the Steps detail screen. Steps is
- * reached from Today (Compose) and Progress (still View-based), and must never
- * become a bottom-bar tab.
+ * reached from Today and Progress, and must never become a bottom-bar tab.
  */
 @RunWith(AndroidJUnit4::class)
 class NavigationTest {
@@ -101,8 +98,14 @@ class NavigationTest {
 
     @Test
     fun progressCanReachStepsDetail() {
-        ActivityScenario.launch(SummaryActivity::class.java).use {
-            onView(withId(R.id.btnOpenStepsHistory)).perform(scrollTo(), click())
+        val intent = android.content.Intent(context, MainActivity::class.java)
+            .putExtra(MainActivity.EXTRA_OPEN_PROGRESS, true)
+        ActivityScenario.launch<MainActivity>(intent).use {
+            composeRule.waitUntil(timeoutMillis = 10_000) {
+                composeRule.onAllNodesWithTag("progress_history_view_all")
+                    .fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.onNodeWithTag("progress_history_view_all").performClick()
 
             onView(withId(R.id.stepsSelectedValue)).check(matches(isDisplayed()))
             onView(withId(R.id.btnBack)).check(matches(isDisplayed()))

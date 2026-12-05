@@ -1,8 +1,6 @@
 package io.github.praneetx.motionfit.viewmodels
 
-import androidx.lifecycle.LiveData
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
 
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -42,7 +40,6 @@ class SummaryViewModel @Inject constructor(
 
     private val _state = MutableStateFlow(UiState())
     val state: StateFlow<UiState> = _state.asStateFlow()
-    val stateLiveData: LiveData<UiState> = state.asLiveData()
 
     /** Only the most recent period request may publish results. */
     private var loadJob: Job? = null

@@ -17,6 +17,10 @@ data class RunRoute(val confirmStop: Boolean = false)
 @Serializable
 data object WorkoutsRoute
 
+/** Daily / weekly / monthly progress. */
+@Serializable
+data object ProgressRoute
+
 /**
  * Add, edit or view one workout. [workoutId] is zero for a new record and
  * [dateIso] is the day a new workout starts on.

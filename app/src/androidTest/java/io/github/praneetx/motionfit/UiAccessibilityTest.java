@@ -59,18 +59,6 @@ public class UiAccessibilityTest {
     }
 
     @Test
-    public void segmentButtonsMeetMinimumTouchTarget() {
-        Context context = themedContext();
-        View summary = LayoutInflater.from(context)
-                .inflate(R.layout.activity_summary, null, false);
-        MaterialButton tab = summary.findViewById(R.id.tabDaily);
-
-        assertNotNull(tab);
-        assertTrue("segment minimum height",
-                tab.getMinHeight() >= dp(context, 48));
-    }
-
-    @Test
     public void navLabelsAutosizeAndEllipsize() {
         Context context = themedContext();
         FrameLayout root = new FrameLayout(context);
