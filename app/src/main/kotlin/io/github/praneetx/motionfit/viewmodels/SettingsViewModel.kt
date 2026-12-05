@@ -1,9 +1,6 @@
 package io.github.praneetx.motionfit.viewmodels
 
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
 
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -17,8 +14,11 @@ import io.github.praneetx.motionfit.utils.OperationResult
 import javax.inject.Inject
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
@@ -37,10 +37,9 @@ class SettingsViewModel @Inject constructor(
 
     private val _state = MutableStateFlow(UiState())
     val state: StateFlow<UiState> = _state.asStateFlow()
-    val stateLiveData: LiveData<UiState> = state.asLiveData()
 
-    private val _event = MutableLiveData<OperationResult?>()
-    val event: LiveData<OperationResult?> = _event
+    private val _events = MutableSharedFlow<OperationResult>(extraBufferCapacity = 1)
+    val events: SharedFlow<OperationResult> = _events.asSharedFlow()
 
     fun load() {
         _state.value = _state.value.copy(loading = true)
@@ -55,7 +54,7 @@ class SettingsViewModel @Inject constructor(
             if (result.isSuccess()) {
                 reloadQuietly()
             }
-            _event.postValue(result)
+            _events.tryEmit(result)
         }
     }
 
@@ -65,7 +64,7 @@ class SettingsViewModel @Inject constructor(
             if (result.isSuccess()) {
                 reloadQuietly()
             }
-            _event.postValue(result)
+            _events.tryEmit(result)
         }
     }
 
@@ -76,12 +75,8 @@ class SettingsViewModel @Inject constructor(
             if (result.isSuccess()) {
                 reloadQuietly()
             }
-            _event.postValue(result)
+            _events.tryEmit(result)
         }
-    }
-
-    fun consumeEvent() {
-        _event.value = null
     }
 
     private fun reloadQuietly() {

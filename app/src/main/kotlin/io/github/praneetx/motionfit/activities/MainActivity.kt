@@ -21,6 +21,7 @@ import androidx.navigation.toRoute
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.praneetx.motionfit.ui.navigation.ProgressRoute
 import io.github.praneetx.motionfit.ui.navigation.RunRoute
+import io.github.praneetx.motionfit.ui.navigation.SettingsRoute
 import io.github.praneetx.motionfit.ui.navigation.StepsRoute
 import io.github.praneetx.motionfit.ui.navigation.TodayRoute
 import io.github.praneetx.motionfit.ui.navigation.TopDestination
@@ -28,6 +29,7 @@ import io.github.praneetx.motionfit.ui.navigation.WorkoutEditRoute
 import io.github.praneetx.motionfit.ui.navigation.WorkoutsRoute
 import io.github.praneetx.motionfit.ui.screens.progress.ProgressRouteScreen
 import io.github.praneetx.motionfit.ui.screens.running.RunRouteScreen
+import io.github.praneetx.motionfit.ui.screens.settings.SettingsRouteScreen
 import io.github.praneetx.motionfit.ui.screens.steps.StepsRouteScreen
 import io.github.praneetx.motionfit.ui.screens.today.TodayRouteScreen
 import io.github.praneetx.motionfit.ui.screens.workouts.WorkoutEditRouteScreen
@@ -188,7 +190,15 @@ class MainActivity : ComponentActivity() {
                             finish()
                         }
                     },
-                    onManageTracking = { openLegacy(SettingsActivity::class.java) },
+                    onManageTracking = {
+                        navController.navigate(SettingsRoute) { launchSingleTop = true }
+                    },
+                )
+            }
+            composable<SettingsRoute> {
+                SettingsRouteScreen(
+                    onEditGoals = { openLegacy(GoalsActivity::class.java) },
+                    onSelectTab = { selectTab(navController, it) },
                 )
             }
         }
@@ -209,7 +219,10 @@ class MainActivity : ComponentActivity() {
                 popUpTo<TodayRoute> { inclusive = false }
                 launchSingleTop = true
             }
-            TopDestination.SETTINGS -> openLegacy(SettingsActivity::class.java)
+            TopDestination.SETTINGS -> navController.navigate(SettingsRoute) {
+                popUpTo<TodayRoute> { inclusive = false }
+                launchSingleTop = true
+            }
         }
     }
 

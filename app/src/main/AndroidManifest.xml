@@ -52,11 +52,6 @@
             android:label="@string/title_goals"
             android:windowSoftInputMode="adjustResize" />
 
-        <activity
-            android:name=".activities.SettingsActivity"
-            android:exported="false"
-            android:label="@string/title_settings" />
-
         <!-- Re-schedules the daily reminder when it fires. -->
         <receiver
             android:name=".services.ReminderReceiver"

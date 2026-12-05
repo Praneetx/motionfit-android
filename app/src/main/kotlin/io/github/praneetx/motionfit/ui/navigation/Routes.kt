@@ -25,6 +25,10 @@ data object ProgressRoute
 @Serializable
 data class StepsRoute(val dateIso: String = "")
 
+/** Goals, tracking controls, reminders and local-data actions. */
+@Serializable
+data object SettingsRoute
+
 /**
  * Add, edit or view one workout. [workoutId] is zero for a new record and
  * [dateIso] is the day a new workout starts on.

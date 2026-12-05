@@ -2,14 +2,12 @@ package io.github.praneetx.motionfit;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
 import android.content.Context;
 import android.content.res.Configuration;
 import android.text.Layout;
-import android.text.TextUtils;
 import android.view.ContextThemeWrapper;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -22,13 +20,10 @@ import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
-import com.google.android.material.button.MaterialButton;
-import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.textfield.TextInputEditText;
 
 import io.github.praneetx.motionfit.activities.GoalsActivity;
 import io.github.praneetx.motionfit.activities.MainActivity;
-import io.github.praneetx.motionfit.activities.SettingsActivity;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -54,54 +49,6 @@ public class UiAccessibilityTest {
                 ColorUtils.calculateContrast(mute, white) >= 4.5);
         assertTrue("mute on sage must reach 4.5:1",
                 ColorUtils.calculateContrast(mute, sage) >= 4.5);
-    }
-
-    @Test
-    public void navLabelsAutosizeAndEllipsize() {
-        Context context = themedContext();
-        FrameLayout root = new FrameLayout(context);
-        LayoutInflater.from(context).inflate(R.layout.view_floating_nav, root, true);
-        View workouts = root.findViewById(R.id.navWorkouts);
-        assertNotNull(workouts);
-        TextView label = workouts.findViewById(R.id.navWorkoutsLabel);
-
-        assertNotNull(label);
-        assertEquals(TextView.AUTO_SIZE_TEXT_TYPE_UNIFORM, label.getAutoSizeTextType());
-        assertEquals(1, label.getMaxLines());
-        assertEquals(TextUtils.TruncateAt.END, label.getEllipsize());
-    }
-
-    @Test
-    public void settingsRootNoLongerExposesDeadBackControl() {
-        try (ActivityScenario<SettingsActivity> scenario =
-                     ActivityScenario.launch(SettingsActivity.class)) {
-            scenario.onActivity(activity -> assertNull(
-                    "Settings is a root destination and must not expose a hidden back control",
-                    activity.findViewById(R.id.btnBack)));
-        }
-    }
-
-    @Test
-    public void settingsReminderLabelAndVersionAreAccessible() {
-        try (ActivityScenario<SettingsActivity> scenario =
-                     ActivityScenario.launch(SettingsActivity.class)) {
-            scenario.onActivity(activity -> {
-                TextView reminderTitle = activity.findViewById(R.id.reminderSectionTitle);
-                MaterialSwitch reminderSwitch = activity.findViewById(R.id.switchReminder);
-                assertNotNull(reminderTitle);
-                assertNotNull(reminderSwitch);
-                assertEquals("The switch must use its visible label",
-                        R.id.switchReminder, reminderTitle.getLabelFor());
-                assertTrue("The switch must not duplicate its visible label for TalkBack",
-                        TextUtils.isEmpty(reminderSwitch.getContentDescription()));
-
-                TextView version = activity.findViewById(R.id.settingsVersion);
-                assertNotNull(version);
-                assertEquals(activity.getString(
-                                R.string.settings_version_format, BuildConfig.VERSION_NAME),
-                        version.getText().toString());
-            });
-        }
     }
 
     @Test
@@ -132,26 +79,6 @@ public class UiAccessibilityTest {
         assertAdjustResize(GoalsActivity.class);
         // The workout editor lives in the single Compose host now.
         assertAdjustResize(MainActivity.class);
-    }
-
-    @Test
-    public void settingsReminderControlsStackAt360dpAnd13xFontScale() {
-        Context scaled = scaledContext();
-        FrameLayout parent = new FrameLayout(scaled);
-        View root = LayoutInflater.from(scaled)
-                .inflate(R.layout.activity_settings, parent, false);
-        TextView time = root.findViewById(R.id.reminderTimeValue);
-        MaterialButton changeTime = root.findViewById(R.id.btnChangeTime);
-        assertNotNull(time);
-        assertNotNull(changeTime);
-        time.setText("08:00");
-
-        measureAt360Dp(root, scaled, 640);
-
-        assertTrue("Change time must stack below the time at 1.3x",
-                changeTime.getTop() >= time.getBottom());
-        assertTouchTarget(root, R.id.btnChangeTime);
-        assertTextFits("Reminder time", time);
     }
 
     @Test
