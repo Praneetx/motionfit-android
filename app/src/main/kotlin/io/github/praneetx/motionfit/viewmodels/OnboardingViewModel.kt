@@ -1,9 +1,6 @@
 package io.github.praneetx.motionfit.viewmodels
 
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
 
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -17,8 +14,11 @@ import io.github.praneetx.motionfit.utils.OperationResult
 import javax.inject.Inject
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
@@ -42,10 +42,9 @@ class OnboardingViewModel @Inject constructor(
 
     private val _state = MutableStateFlow(UiState())
     val state: StateFlow<UiState> = _state.asStateFlow()
-    val stateLiveData: LiveData<UiState> = state.asLiveData()
 
-    private val _event = MutableLiveData<Event?>()
-    val event: LiveData<Event?> = _event
+    private val _events = MutableSharedFlow<Event>(extraBufferCapacity = 1)
+    val events: SharedFlow<Event> = _events.asSharedFlow()
 
     fun load() {
         _state.value = _state.value.copy(loading = true)
@@ -64,15 +63,15 @@ class OnboardingViewModel @Inject constructor(
         viewModelScope.launch(Dispatchers.IO) {
             val goalResult = goalRepository.saveGoal(stepGoal, minutesGoal)
             if (!goalResult.isSuccess()) {
-                _event.postValue(Event(Stage.GOAL, goalResult))
+                _events.tryEmit(Event(Stage.GOAL, goalResult))
                 return@launch
             }
             val autoResult = settingsRepository.setAutoStepsEnabled(autoStepsEnabled)
             if (!autoResult.isSuccess()) {
-                _event.postValue(Event(Stage.AUTO, autoResult))
+                _events.tryEmit(Event(Stage.AUTO, autoResult))
                 return@launch
             }
-            _event.postValue(
+            _events.tryEmit(
                 Event(Stage.ONBOARDING, settingsRepository.setOnboardingCompleted(true))
             )
         }
@@ -80,13 +79,9 @@ class OnboardingViewModel @Inject constructor(
 
     fun skip() {
         viewModelScope.launch(Dispatchers.IO) {
-            _event.postValue(
+            _events.tryEmit(
                 Event(Stage.ONBOARDING, settingsRepository.setOnboardingCompleted(true))
             )
         }
-    }
-
-    fun consumeEvent() {
-        _event.value = null
     }
 }

@@ -31,13 +31,10 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -55,7 +52,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -81,6 +77,7 @@ import io.github.praneetx.motionfit.services.ReminderScheduler
 import io.github.praneetx.motionfit.ui.components.WiseCard
 import io.github.praneetx.motionfit.ui.components.WiseDestructiveButton
 import io.github.praneetx.motionfit.ui.components.WiseSecondaryButton
+import io.github.praneetx.motionfit.ui.components.WiseSwitchRow
 import io.github.praneetx.motionfit.ui.navigation.FloatingNavBar
 import io.github.praneetx.motionfit.ui.navigation.TopDestination
 import io.github.praneetx.motionfit.ui.theme.MotionfitTheme
@@ -600,7 +597,7 @@ private fun AutoStepsCard(
     onBatterySettings: () -> Unit,
 ) {
     WiseCard(Modifier.fillMaxWidth()) {
-        SwitchRow(
+        WiseSwitchRow(
             label = stringResource(R.string.settings_auto_section),
             checked = enabled,
             onToggle = onToggle,
@@ -682,7 +679,7 @@ private fun ReminderCard(
     onTestNotification: () -> Unit,
 ) {
     WiseCard(Modifier.fillMaxWidth()) {
-        SwitchRow(
+        WiseSwitchRow(
             label = stringResource(R.string.settings_reminders_section),
             checked = enabled,
             onToggle = onToggle,
@@ -764,46 +761,6 @@ private fun DataCard(onClearData: () -> Unit) {
                 .fillMaxWidth()
                 .padding(top = WiseDimens.SpaceLg)
                 .testTag("settings_clear_data"),
-        )
-    }
-}
-
-@Composable
-private fun SwitchRow(
-    label: String,
-    checked: Boolean,
-    onToggle: (Boolean) -> Unit,
-    toggleTag: String,
-    switchTag: String,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .toggleable(
-                value = checked,
-                role = Role.Switch,
-                onValueChange = onToggle,
-            )
-            .testTag(toggleTag),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = label,
-            style = WiseType.SectionTitle,
-            modifier = Modifier.weight(1f),
-        )
-        Switch(
-            checked = checked,
-            onCheckedChange = null,
-            colors = SwitchDefaults.colors(
-                checkedThumbColor = WiseColors.Ink,
-                checkedTrackColor = WiseColors.Primary,
-                uncheckedThumbColor = WiseColors.Canvas,
-                uncheckedTrackColor = WiseColors.Mute,
-            ),
-            modifier = Modifier
-                .padding(start = WiseDimens.SpaceMd)
-                .testTag(switchTag),
         )
     }
 }

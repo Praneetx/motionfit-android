@@ -29,6 +29,10 @@ data class StepsRoute(val dateIso: String = "")
 @Serializable
 data object SettingsRoute
 
+/** Short, skippable first-run setup. */
+@Serializable
+data object OnboardingRoute
+
 /**
  * Add, edit or view one workout. [workoutId] is zero for a new record and
  * [dateIso] is the day a new workout starts on.

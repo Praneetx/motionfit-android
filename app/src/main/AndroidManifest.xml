@@ -41,12 +41,6 @@
         </activity>
 
         <activity
-            android:name=".activities.OnboardingActivity"
-            android:exported="false"
-            android:label="@string/title_onboarding"
-            android:windowSoftInputMode="adjustResize" />
-
-        <activity
             android:name=".activities.GoalsActivity"
             android:exported="false"
             android:label="@string/title_goals"

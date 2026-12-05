@@ -19,7 +19,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -46,6 +45,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.praneetx.motionfit.R
 import io.github.praneetx.motionfit.models.Workout
 import io.github.praneetx.motionfit.ui.components.WiseCard
+import io.github.praneetx.motionfit.ui.components.wiseFieldColors
 import io.github.praneetx.motionfit.ui.components.WiseDestructiveButton
 import io.github.praneetx.motionfit.ui.components.WiseDropdownField
 import io.github.praneetx.motionfit.ui.components.WisePrimaryButton
@@ -541,19 +541,6 @@ private fun RecordedRunCard(
         }
     }
 }
-
-@Composable
-private fun wiseFieldColors() = OutlinedTextFieldDefaults.colors(
-    focusedBorderColor = WiseColors.Ink,
-    unfocusedBorderColor = WiseColors.Ink,
-    errorBorderColor = WiseColors.Negative,
-    focusedLabelColor = WiseColors.Mute,
-    unfocusedLabelColor = WiseColors.Mute,
-    focusedTextColor = WiseColors.Ink,
-    unfocusedTextColor = WiseColors.Ink,
-    cursorColor = WiseColors.Ink,
-    errorTextColor = WiseColors.Negative,
-)
 
 @Preview(widthDp = 360, heightDp = 820, showBackground = true, backgroundColor = 0xFFE8EBE6)
 @Composable

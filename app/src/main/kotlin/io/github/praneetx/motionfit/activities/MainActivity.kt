@@ -19,6 +19,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import dagger.hilt.android.AndroidEntryPoint
+import io.github.praneetx.motionfit.ui.navigation.OnboardingRoute
 import io.github.praneetx.motionfit.ui.navigation.ProgressRoute
 import io.github.praneetx.motionfit.ui.navigation.RunRoute
 import io.github.praneetx.motionfit.ui.navigation.SettingsRoute
@@ -27,6 +28,7 @@ import io.github.praneetx.motionfit.ui.navigation.TodayRoute
 import io.github.praneetx.motionfit.ui.navigation.TopDestination
 import io.github.praneetx.motionfit.ui.navigation.WorkoutEditRoute
 import io.github.praneetx.motionfit.ui.navigation.WorkoutsRoute
+import io.github.praneetx.motionfit.ui.screens.onboarding.OnboardingRouteScreen
 import io.github.praneetx.motionfit.ui.screens.progress.ProgressRouteScreen
 import io.github.praneetx.motionfit.ui.screens.running.RunRouteScreen
 import io.github.praneetx.motionfit.ui.screens.settings.SettingsRouteScreen
@@ -128,7 +130,9 @@ class MainActivity : ComponentActivity() {
         ) {
             composable<TodayRoute> {
                 TodayRouteScreen(
-                    onOnboardingRequired = ::openOnboarding,
+                    onOnboardingRequired = {
+                        navController.navigate(OnboardingRoute) { launchSingleTop = true }
+                    },
                     onAddWorkout = { dateIso ->
                         navController.navigate(WorkoutEditRoute(dateIso = dateIso))
                     },
@@ -201,6 +205,15 @@ class MainActivity : ComponentActivity() {
                     onSelectTab = { selectTab(navController, it) },
                 )
             }
+            composable<OnboardingRoute> {
+                OnboardingRouteScreen(
+                    onDone = {
+                        if (!navController.popBackStack()) {
+                            finish()
+                        }
+                    },
+                )
+            }
         }
     }
 
@@ -229,11 +242,6 @@ class MainActivity : ComponentActivity() {
     private fun openLegacy(target: Class<*>) {
         startActivity(Intent(this, target))
         UiAnimations.fadeTransition(this)
-    }
-
-    private fun openOnboarding() {
-        startActivity(Intent(this, OnboardingActivity::class.java))
-        finish()
     }
 
     /** A request that arrives through an Intent from a screen not migrated yet. */

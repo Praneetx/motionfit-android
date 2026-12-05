@@ -25,7 +25,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -64,6 +63,7 @@ import io.github.praneetx.motionfit.services.NotificationHelper
 import io.github.praneetx.motionfit.ui.components.StepHistoryRow
 import io.github.praneetx.motionfit.ui.components.WiseCard
 import io.github.praneetx.motionfit.ui.components.WiseSecondaryButton
+import io.github.praneetx.motionfit.ui.components.wiseFieldColors
 import io.github.praneetx.motionfit.ui.theme.MotionfitTheme
 import io.github.praneetx.motionfit.ui.theme.WiseColors
 import io.github.praneetx.motionfit.ui.theme.WiseDimens
@@ -481,17 +481,7 @@ private fun StepEntryDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     textStyle = WiseType.Body,
                     shape = RoundedCornerShape(WiseDimens.RadiusMd),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = WiseColors.Ink,
-                        unfocusedBorderColor = WiseColors.Ink,
-                        errorBorderColor = WiseColors.Negative,
-                        focusedLabelColor = WiseColors.Mute,
-                        unfocusedLabelColor = WiseColors.Mute,
-                        focusedTextColor = WiseColors.Ink,
-                        unfocusedTextColor = WiseColors.Ink,
-                        cursorColor = WiseColors.Ink,
-                        errorTextColor = WiseColors.Negative,
-                    ),
+                    colors = wiseFieldColors(),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = WiseDimens.SpaceLg)
