@@ -80,9 +80,14 @@ void main() {
     expect(version.read<int>('user_version'), 3);
 
     final master = await db
-        .customSelect('SELECT identity_hash FROM room_master_table WHERE id = 42')
+        .customSelect(
+          'SELECT identity_hash FROM room_master_table WHERE id = 42',
+        )
         .getSingle();
-    expect(master.read<String>('identity_hash'), '7a04fc733095f299376a3ae782a034f5');
+    expect(
+      master.read<String>('identity_hash'),
+      '7a04fc733095f299376a3ae782a034f5',
+    );
 
     final tables = await db
         .customSelect(
@@ -170,4 +175,3 @@ void main() {
     expect(await db.dailyStepsDao.getSteps('2026-07-10'), 4321);
   });
 }
-

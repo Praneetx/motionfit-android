@@ -18,9 +18,7 @@ const MethodChannel _platformChannel = MethodChannel(
 /// file in the application support directory.
 Future<String> resolveDatabasePath() async {
   try {
-    final path = await _platformChannel.invokeMethod<String>(
-      'getDatabasePath',
-    );
+    final path = await _platformChannel.invokeMethod<String>('getDatabasePath');
     if (path != null && path.isNotEmpty) {
       return path;
     }

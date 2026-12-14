@@ -53,9 +53,12 @@ class WiseButton extends StatelessWidget {
 
   Color get _background => switch (_kind) {
     _WiseButtonKind.primary =>
-      _isEnabled ? WiseColors.primary : WiseColors.primary.withValues(alpha: 0.4),
+      _isEnabled
+          ? WiseColors.primary
+          : WiseColors.primary.withValues(alpha: 0.4),
     _WiseButtonKind.secondary => WiseColors.canvasSoft,
-    _WiseButtonKind.tertiary || _WiseButtonKind.destructive => WiseColors.canvas,
+    _WiseButtonKind.tertiary ||
+    _WiseButtonKind.destructive => WiseColors.canvas,
   };
 
   Color get _foreground {
@@ -87,7 +90,10 @@ class WiseButton extends StatelessWidget {
         enabled: _isEnabled,
         child: Material(
           color: _background,
-          shape: RoundedRectangleBorder(borderRadius: radius, side: border?.top ?? BorderSide.none),
+          shape: RoundedRectangleBorder(
+            borderRadius: radius,
+            side: border?.top ?? BorderSide.none,
+          ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: _isEnabled ? onPressed : null,

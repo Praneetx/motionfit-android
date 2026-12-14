@@ -27,13 +27,11 @@ class ActivitySummaryCalculator {
   static int totalWorkouts(List<DayActivity> days) =>
       days.fold(0, (sum, day) => sum + day.workoutCount);
 
-  static int averageSteps(List<DayActivity> days) => days.isEmpty
-      ? 0
-      : (totalSteps(days) / days.length).round();
+  static int averageSteps(List<DayActivity> days) =>
+      days.isEmpty ? 0 : (totalSteps(days) / days.length).round();
 
-  static int averageMinutes(List<DayActivity> days) => days.isEmpty
-      ? 0
-      : (totalMinutes(days) / days.length).round();
+  static int averageMinutes(List<DayActivity> days) =>
+      days.isEmpty ? 0 : (totalMinutes(days) / days.length).round();
 
   /// Day with the highest step count; ties keep the earliest date.
   static DayActivity? bestStepDay(List<DayActivity> days) {

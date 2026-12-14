@@ -74,44 +74,46 @@ void main() {
     expect(settings.isReminderEnabled, isTrue);
   });
 
-  test('clear all data wipes activity and restores defaults atomically', () async {
-    final steps = StepsRepository(db, db.dailyStepsDao);
-    final workouts = WorkoutRepository(db.workoutDao);
-    final goals = GoalRepository(db.fitnessGoalDao);
-    final running = RunningSessionRepository(db);
-    final reset = DataResetRepository(db);
+  test(
+    'clear all data wipes activity and restores defaults atomically',
+    () async {
+      final steps = StepsRepository(db, db.dailyStepsDao);
+      final workouts = WorkoutRepository(db.workoutDao);
+      final goals = GoalRepository(db.fitnessGoalDao);
+      final running = RunningSessionRepository(db);
+      final reset = DataResetRepository(db);
 
-    await steps.saveManualTotal('2031-06-10', 4000);
-    await workouts.insert(
-      const Workout(
-        workoutType: 'Yoga',
-        workoutDate: '2031-06-10',
-        durationMinutes: 20,
-      ),
-    );
-    await goals.saveGoal(12000, 60);
-    await repository.saveReminder(true, 6, 15);
-    await repository.setAutoStepsEnabled(true);
-    await repository.setOnboardingCompleted(true);
-    await running.start('2031-06-10T10:00:00', 1000, 1, null);
+      await steps.saveManualTotal('2031-06-10', 4000);
+      await workouts.insert(
+        const Workout(
+          workoutType: 'Yoga',
+          workoutDate: '2031-06-10',
+          durationMinutes: 20,
+        ),
+      );
+      await goals.saveGoal(12000, 60);
+      await repository.saveReminder(true, 6, 15);
+      await repository.setAutoStepsEnabled(true);
+      await repository.setOnboardingCompleted(true);
+      await running.start('2031-06-10T10:00:00', 1000, 1, null);
 
-    final result = await reset.clearAllData();
+      final result = await reset.clearAllData();
 
-    expect(result.isSuccess, isTrue);
-    expect(await steps.getForDate('2031-06-10'), isNull);
-    expect(await workouts.getAll(), isEmpty);
-    expect(await running.getSession(), isNull);
+      expect(result.isSuccess, isTrue);
+      expect(await steps.getForDate('2031-06-10'), isNull);
+      expect(await workouts.getAll(), isEmpty);
+      expect(await running.getSession(), isNull);
 
-    final goal = await goals.getGoal();
-    expect(goal.dailyStepGoal, 8000);
-    expect(goal.dailyWorkoutMinutesGoal, 30);
+      final goal = await goals.getGoal();
+      expect(goal.dailyStepGoal, 8000);
+      expect(goal.dailyWorkoutMinutesGoal, 30);
 
-    final settings = await repository.getSettings();
-    expect(settings.isReminderEnabled, isFalse);
-    expect(settings.reminderHour, 18);
-    expect(settings.reminderMinute, 0);
-    expect(settings.isAutoStepsEnabled, isFalse);
-    expect(settings.isOnboardingCompleted, isFalse);
-  });
+      final settings = await repository.getSettings();
+      expect(settings.isReminderEnabled, isFalse);
+      expect(settings.reminderHour, 18);
+      expect(settings.reminderMinute, 0);
+      expect(settings.isAutoStepsEnabled, isFalse);
+      expect(settings.isOnboardingCompleted, isFalse);
+    },
+  );
 }
-

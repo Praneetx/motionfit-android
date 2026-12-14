@@ -54,8 +54,7 @@ void main() {
       (await repository.loadRecorded(
         DateTime(2031, 6, 10),
         DateTime(2031, 6, 11),
-      ))
-          .isEmpty,
+      )).isEmpty,
       isTrue,
     );
 

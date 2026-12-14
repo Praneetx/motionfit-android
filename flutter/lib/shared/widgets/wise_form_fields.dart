@@ -91,10 +91,7 @@ class WiseTextField extends StatelessWidget {
           WiseColors.ink.withValues(alpha: 0.4),
           WiseDimens.hairline,
         ),
-        focusedBorder: _border(
-          WiseColors.ink,
-          WiseDimens.inputFocusStroke,
-        ),
+        focusedBorder: _border(WiseColors.ink, WiseDimens.inputFocusStroke),
         errorBorder: _border(WiseColors.negative, WiseDimens.hairline),
         focusedErrorBorder: _border(
           WiseColors.negative,
@@ -145,10 +142,7 @@ class WiseDropdownField extends StatelessWidget {
         decoration: BoxDecoration(
           color: WiseColors.canvas,
           borderRadius: BorderRadius.circular(WiseDimens.radiusMd),
-          border: Border.all(
-            color: WiseColors.ink,
-            width: WiseDimens.hairline,
-          ),
+          border: Border.all(color: WiseColors.ink, width: WiseDimens.hairline),
         ),
         padding: const EdgeInsets.symmetric(
           horizontal: WiseDimens.spaceLg,

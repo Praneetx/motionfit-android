@@ -69,10 +69,19 @@ void main() {
     });
 
     test('monthBoundaries_handleLeapYears', () {
-      expect(DateUtils.endOfMonth(DateTime(2026, 2, 10)), DateTime(2026, 2, 28));
-      expect(DateUtils.endOfMonth(DateTime(2024, 2, 10)), DateTime(2024, 2, 29));
+      expect(
+        DateUtils.endOfMonth(DateTime(2026, 2, 10)),
+        DateTime(2026, 2, 28),
+      );
+      expect(
+        DateUtils.endOfMonth(DateTime(2024, 2, 10)),
+        DateTime(2024, 2, 29),
+      );
       expect(DateUtils.endOfMonth(DateTime(2026, 7, 4)), DateTime(2026, 7, 31));
-      expect(DateUtils.startOfMonth(DateTime(2026, 7, 19)), DateTime(2026, 7, 1));
+      expect(
+        DateUtils.startOfMonth(DateTime(2026, 7, 19)),
+        DateTime(2026, 7, 1),
+      );
     });
 
     test('isoDatesBetween_includesBothEnds', () {

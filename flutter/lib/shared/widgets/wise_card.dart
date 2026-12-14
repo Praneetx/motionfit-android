@@ -26,10 +26,7 @@ class WiseCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(borderRadius),
       child: ColoredBox(
         color: containerColor,
-        child: Padding(
-          padding: padding,
-          child: child,
-        ),
+        child: Padding(padding: padding, child: child),
       ),
     );
   }
@@ -70,16 +67,10 @@ class StatCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: WiseDimens.spaceSm),
-          Text(
-            value,
-            style: WiseType.screenTitle.copyWith(color: valueColor),
-          ),
+          Text(value, style: WiseType.screenTitle.copyWith(color: valueColor)),
           if (caption != null) ...<Widget>[
             const SizedBox(height: WiseDimens.spaceXs),
-            Text(
-              caption!,
-              style: WiseType.caption.copyWith(color: labelColor),
-            ),
+            Text(caption!, style: WiseType.caption.copyWith(color: labelColor)),
           ],
         ],
       ),

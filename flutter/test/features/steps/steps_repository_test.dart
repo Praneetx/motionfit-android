@@ -45,11 +45,17 @@ void main() {
     expect(updated, 1);
   }
 
-  test('first sensor reading starts at zero with checkpoint and sensor source', () async {
-    expect((await repository.applySensorReading(date, 1000)).isSuccess, isTrue);
+  test(
+    'first sensor reading starts at zero with checkpoint and sensor source',
+    () async {
+      expect(
+        (await repository.applySensorReading(date, 1000)).isSuccess,
+        isTrue,
+      );
 
-    await assertStored(0, 1000, DailySteps.sourceSensor);
-  });
+      await assertStored(0, 1000, DailySteps.sourceSensor);
+    },
+  );
 
   test('later sensor reading adds exactly the delta', () async {
     expect((await repository.applySensorReading(date, 1000)).isSuccess, isTrue);
@@ -99,44 +105,77 @@ void main() {
     await assertStored(5010, 1110, DailySteps.sourceSensorAdjusted);
   });
 
-  test('manual total with auto off clears checkpoint and uses manual source', () async {
-    expect((await repository.applySensorReading(date, 1000)).isSuccess, isTrue);
-    expect((await repository.applySensorReading(date, 1100)).isSuccess, isTrue);
-    await assertStored(100, 1100, DailySteps.sourceSensor);
+  test(
+    'manual total with auto off clears checkpoint and uses manual source',
+    () async {
+      expect(
+        (await repository.applySensorReading(date, 1000)).isSuccess,
+        isTrue,
+      );
+      expect(
+        (await repository.applySensorReading(date, 1100)).isSuccess,
+        isTrue,
+      );
+      await assertStored(100, 1100, DailySteps.sourceSensor);
 
-    expect((await repository.saveManualTotal(date, 7000)).isSuccess, isTrue);
-    await assertStored(7000, null, DailySteps.sourceManual);
+      expect((await repository.saveManualTotal(date, 7000)).isSuccess, isTrue);
+      await assertStored(7000, null, DailySteps.sourceManual);
 
-    expect((await repository.applySensorReading(date, 2000)).isSuccess, isTrue);
-    await assertStored(7000, 2000, DailySteps.sourceSensorAdjusted);
-    expect((await repository.applySensorReading(date, 2010)).isSuccess, isTrue);
-    await assertStored(7010, 2010, DailySteps.sourceSensorAdjusted);
-  });
+      expect(
+        (await repository.applySensorReading(date, 2000)).isSuccess,
+        isTrue,
+      );
+      await assertStored(7000, 2000, DailySteps.sourceSensorAdjusted);
+      expect(
+        (await repository.applySensorReading(date, 2010)).isSuccess,
+        isTrue,
+      );
+      await assertStored(7010, 2010, DailySteps.sourceSensorAdjusted);
+    },
+  );
 
   test('existing save method also clears checkpoint', () async {
     expect((await repository.applySensorReading(date, 1000)).isSuccess, isTrue);
     expect((await repository.applySensorReading(date, 1100)).isSuccess, isTrue);
 
     expect(
-      (await repository.saveDailySteps(date, 8000, DailySteps.sourceManual))
-          .isSuccess,
+      (await repository.saveDailySteps(
+        date,
+        8000,
+        DailySteps.sourceManual,
+      )).isSuccess,
       isTrue,
     );
     await assertStored(8000, null, DailySteps.sourceManual);
   });
 
-  test('manual calibration without raw preserves total until next reading', () async {
-    expect((await repository.applySensorReading(date, 1000)).isSuccess, isTrue);
-    expect((await repository.applySensorReading(date, 1100)).isSuccess, isTrue);
+  test(
+    'manual calibration without raw preserves total until next reading',
+    () async {
+      expect(
+        (await repository.applySensorReading(date, 1000)).isSuccess,
+        isTrue,
+      );
+      expect(
+        (await repository.applySensorReading(date, 1100)).isSuccess,
+        isTrue,
+      );
 
-    expect((await repository.calibrate(date, 6000, null)).isSuccess, isTrue);
-    await assertStored(6000, null, DailySteps.sourceManual);
+      expect((await repository.calibrate(date, 6000, null)).isSuccess, isTrue);
+      await assertStored(6000, null, DailySteps.sourceManual);
 
-    expect((await repository.applySensorReading(date, 5000)).isSuccess, isTrue);
-    await assertStored(6000, 5000, DailySteps.sourceSensorAdjusted);
-    expect((await repository.applySensorReading(date, 5010)).isSuccess, isTrue);
-    await assertStored(6010, 5010, DailySteps.sourceSensorAdjusted);
-  });
+      expect(
+        (await repository.applySensorReading(date, 5000)).isSuccess,
+        isTrue,
+      );
+      await assertStored(6000, 5000, DailySteps.sourceSensorAdjusted);
+      expect(
+        (await repository.applySensorReading(date, 5010)).isSuccess,
+        isTrue,
+      );
+      await assertStored(6010, 5010, DailySteps.sourceSensorAdjusted);
+    },
+  );
 
   test('stale checkpoint is detected reloaded and never overwritten', () async {
     expect((await repository.applySensorReading(date, 1000)).isSuccess, isTrue);
@@ -164,60 +203,75 @@ void main() {
       isTrue,
     );
 
-    final rows = await db.customSelect(
-      'SELECT COUNT(*) AS c FROM daily_steps WHERE activity_date = ?',
-      variables: [Variable<String>(date)],
-    ).getSingle();
+    final rows = await db
+        .customSelect(
+          'SELECT COUNT(*) AS c FROM daily_steps WHERE activity_date = ?',
+          variables: [Variable<String>(date)],
+        )
+        .getSingle();
     expect(rows.read<int>('c'), 1);
     expect((await repository.getAll()), hasLength(2));
   });
 
-  test('continuous midnight reading carries the gap into the new day', () async {
-    expect((await repository.applySensorReading(date, 1000)).isSuccess, isTrue);
-    expect((await repository.applySensorReading(date, 1010)).isSuccess, isTrue);
+  test(
+    'continuous midnight reading carries the gap into the new day',
+    () async {
+      expect(
+        (await repository.applySensorReading(date, 1000)).isSuccess,
+        isTrue,
+      );
+      expect(
+        (await repository.applySensorReading(date, 1010)).isSuccess,
+        isTrue,
+      );
 
-    expect(
-      (await repository.applyContinuousSensorReading(
-        otherDate,
-        1100,
-        date,
-        1010,
-      ))
-          .isSuccess,
-      isTrue,
-    );
+      expect(
+        (await repository.applyContinuousSensorReading(
+          otherDate,
+          1100,
+          date,
+          1010,
+        )).isSuccess,
+        isTrue,
+      );
 
-    final previous = await repository.getForDate(date);
-    final next = await repository.getForDate(otherDate);
-    expect(previous, isNotNull);
-    expect(next, isNotNull);
-    expect(previous!.steps, 10);
-    expect(previous.lastRawSensor, 1010);
-    expect(next!.steps, 90);
-    expect(next.lastRawSensor, 1100);
-    expect(next.source, DailySteps.sourceSensor);
-  });
+      final previous = await repository.getForDate(date);
+      final next = await repository.getForDate(otherDate);
+      expect(previous, isNotNull);
+      expect(next, isNotNull);
+      expect(previous!.steps, 10);
+      expect(previous.lastRawSensor, 1010);
+      expect(next!.steps, 90);
+      expect(next.lastRawSensor, 1100);
+      expect(next.source, DailySteps.sourceSensor);
+    },
+  );
 
-  test('continuous midnight reading preserves existing manual new day total', () async {
-    expect((await repository.saveManualTotal(otherDate, 5000)).isSuccess, isTrue);
+  test(
+    'continuous midnight reading preserves existing manual new day total',
+    () async {
+      expect(
+        (await repository.saveManualTotal(otherDate, 5000)).isSuccess,
+        isTrue,
+      );
 
-    expect(
-      (await repository.applyContinuousSensorReading(
-        otherDate,
-        1100,
-        date,
-        1010,
-      ))
-          .isSuccess,
-      isTrue,
-    );
+      expect(
+        (await repository.applyContinuousSensorReading(
+          otherDate,
+          1100,
+          date,
+          1010,
+        )).isSuccess,
+        isTrue,
+      );
 
-    final next = await repository.getForDate(otherDate);
-    expect(next, isNotNull);
-    expect(next!.steps, 5000);
-    expect(next.lastRawSensor, 1100);
-    expect(next.source, DailySteps.sourceSensorAdjusted);
-  });
+      final next = await repository.getForDate(otherDate);
+      expect(next, isNotNull);
+      expect(next!.steps, 5000);
+      expect(next.lastRawSensor, 1100);
+      expect(next.source, DailySteps.sourceSensorAdjusted);
+    },
+  );
 
   test('negative manual total is rejected without writing', () async {
     final result = await repository.saveManualTotal(date, -1);
@@ -227,9 +281,15 @@ void main() {
   });
 
   test('invalid date and negative calibration are rejected', () async {
-    expect((await repository.saveManualTotal('not-a-date', 10)).isSuccess, isFalse);
+    expect(
+      (await repository.saveManualTotal('not-a-date', 10)).isSuccess,
+      isFalse,
+    );
     expect((await repository.calibrate(date, -1, 10)).isSuccess, isFalse);
-    expect((await repository.applySensorReading('2026-02-30', 10)).isSuccess, isFalse);
+    expect(
+      (await repository.applySensorReading('2026-02-30', 10)).isSuccess,
+      isFalse,
+    );
     expect(await repository.getForDate(date), isNull);
   });
 }

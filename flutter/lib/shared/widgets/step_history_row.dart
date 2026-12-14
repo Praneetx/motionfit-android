@@ -43,32 +43,32 @@ class StepHistoryRow extends StatelessWidget {
     return Semantics(
       button: true,
       label: description,
-      child: InkWell(
-        key: rowKey,
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: WiseDimens.rowHeight),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: WiseDimens.spaceMd),
-            child: ExcludeSemantics(
-              child: Row(
-                children: <Widget>[
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        Text(date, style: WiseType.bodyStrong),
-                        const SizedBox(height: WiseDimens.spaceXxs),
-                        Text(
-                          source,
-                          style: WiseType.caption,
-                        ),
-                      ],
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          key: rowKey,
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: WiseDimens.rowHeight),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: WiseDimens.spaceMd),
+              child: ExcludeSemantics(
+                child: Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Text(date, style: WiseType.bodyStrong),
+                          const SizedBox(height: WiseDimens.spaceXxs),
+                          Text(source, style: WiseType.caption),
+                        ],
+                      ),
                     ),
-                  ),
-                  Text(steps, style: WiseType.metricLarge),
-                ],
+                    Text(steps, style: WiseType.metricLarge),
+                  ],
+                ),
               ),
             ),
           ),

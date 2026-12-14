@@ -14,14 +14,13 @@ void main() {
     bool activityGranted,
     bool notificationsAllowed,
     TrackingStartResult startResult,
-  ) =>
-      TrackingModeResolver.resolve(
-        autoStepsEnabled: autoEnabled,
-        sensorAvailable: sensorAvailable,
-        activityPermissionGranted: activityGranted,
-        notificationsAllowed: notificationsAllowed,
-        startResult: startResult,
-      );
+  ) => TrackingModeResolver.resolve(
+    autoStepsEnabled: autoEnabled,
+    sensorAvailable: sensorAvailable,
+    activityPermissionGranted: activityGranted,
+    notificationsAllowed: notificationsAllowed,
+    startResult: startResult,
+  );
 
   group('TrackingModeResolver', () {
     test('autoOffIsOffEvenWhenEverythingElseIsAvailable', () {

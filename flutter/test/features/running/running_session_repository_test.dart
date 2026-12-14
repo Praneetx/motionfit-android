@@ -59,25 +59,28 @@ void main() {
     expect(await sessionCount(), 1);
   });
 
-  test('second start does not create second row or replace the first', () async {
-    await startSession();
+  test(
+    'second start does not create second row or replace the first',
+    () async {
+      await startSession();
 
-    final second = await repository.start(
-      '2031-08-11T00:10:00',
-      2000,
-      8,
-      900,
-    );
+      final second = await repository.start(
+        '2031-08-11T00:10:00',
+        2000,
+        8,
+        900,
+      );
 
-    expect(second.isSuccess, isFalse);
-    expect(second.message, 'A run is already in progress.');
-    final session = await repository.getSession();
-    expect(session, isNotNull);
-    expect(session!.startedAt, startedAt);
-    expect(session.startedElapsedMs, startElapsed);
-    expect(session.startRawSteps, 500);
-    expect(await sessionCount(), 1);
-  });
+      expect(second.isSuccess, isFalse);
+      expect(second.message, 'A run is already in progress.');
+      final session = await repository.getSession();
+      expect(session, isNotNull);
+      expect(session!.startedAt, startedAt);
+      expect(session.startedElapsedMs, startElapsed);
+      expect(session.startRawSteps, 500);
+      expect(await sessionCount(), 1);
+    },
+  );
 
   test('start validates arguments', () async {
     expect(
@@ -115,28 +118,31 @@ void main() {
     expect(resumed.durationMs, 60000);
   });
 
-  test('interrupted state is stored and read with frozen step snapshots', () async {
-    await startSession();
-    expect((await repository.update(31000, 42, 542)).isSuccess, isTrue);
+  test(
+    'interrupted state is stored and read with frozen step snapshots',
+    () async {
+      await startSession();
+      expect((await repository.update(31000, 42, 542)).isSuccess, isTrue);
 
-    expect((await repository.markInterrupted(61000)).isSuccess, isTrue);
+      expect((await repository.markInterrupted(61000)).isSuccess, isTrue);
 
-    final interrupted = await repository.getSession();
-    expect(interrupted, isNotNull);
-    expect(interrupted!.isInterrupted, isTrue);
-    expect(interrupted.status, RunningStatus.paused);
-    expect(interrupted.accumulatedMs, 60000);
-    expect(interrupted.durationMs, 60000);
-    expect(interrupted.lastResumedElapsedMs, isNull);
-    expect(interrupted.stepCount, 42);
-    expect(interrupted.lastRawSteps, 542);
+      final interrupted = await repository.getSession();
+      expect(interrupted, isNotNull);
+      expect(interrupted!.isInterrupted, isTrue);
+      expect(interrupted.status, RunningStatus.paused);
+      expect(interrupted.accumulatedMs, 60000);
+      expect(interrupted.durationMs, 60000);
+      expect(interrupted.lastResumedElapsedMs, isNull);
+      expect(interrupted.stepCount, 42);
+      expect(interrupted.lastRawSteps, 542);
 
-    expect((await repository.resume(121000)).isSuccess, isTrue);
-    final resumed = await repository.getSession();
-    expect(resumed, isNotNull);
-    expect(resumed!.isInterrupted, isFalse);
-    expect(resumed.status, RunningStatus.active);
-  });
+      expect((await repository.resume(121000)).isSuccess, isTrue);
+      final resumed = await repository.getSession();
+      expect(resumed, isNotNull);
+      expect(resumed!.isInterrupted, isFalse);
+      expect(resumed.status, RunningStatus.active);
+    },
+  );
 
   test('finish inserts one Running workout and deletes the session', () async {
     await startSession();
@@ -194,42 +200,48 @@ void main() {
     expect(await sessionCount(), 0);
   });
 
-  test('failing workout insert rolls back and leaves the session for retry', () async {
-    await startSession();
-    await db.customStatement(
-      'CREATE TRIGGER fail_running_workout_insert '
-      'BEFORE INSERT ON ${DatabaseContract.tableWorkouts} '
-      "BEGIN SELECT RAISE(ABORT, 'forced failure'); END;",
-    );
-    try {
-      final failed = await repository.finish(62000);
-      expect(failed.isSuccess, isFalse);
-      expect(failed.message, 'Could not save the run. Please try again.');
-    } finally {
+  test(
+    'failing workout insert rolls back and leaves the session for retry',
+    () async {
+      await startSession();
       await db.customStatement(
-        'DROP TRIGGER IF EXISTS fail_running_workout_insert',
+        'CREATE TRIGGER fail_running_workout_insert '
+        'BEFORE INSERT ON ${DatabaseContract.tableWorkouts} '
+        "BEGIN SELECT RAISE(ABORT, 'forced failure'); END;",
       );
-    }
+      try {
+        final failed = await repository.finish(62000);
+        expect(failed.isSuccess, isFalse);
+        expect(failed.message, 'Could not save the run. Please try again.');
+      } finally {
+        await db.customStatement(
+          'DROP TRIGGER IF EXISTS fail_running_workout_insert',
+        );
+      }
 
-    expect(await repository.getSession(), isNotNull);
-    expect(await sessionCount(), 1);
-    expect(await workoutRepository.getForDate(startDate), isEmpty);
+      expect(await repository.getSession(), isNotNull);
+      expect(await sessionCount(), 1);
+      expect(await workoutRepository.getForDate(startDate), isEmpty);
 
-    expect((await repository.finish(62000)).isSuccess, isTrue);
-    expect(await workoutRepository.getForDate(startDate), hasLength(1));
-  });
+      expect((await repository.finish(62000)).isSuccess, isTrue);
+      expect(await workoutRepository.getForDate(startDate), hasLength(1));
+    },
+  );
 
-  test('finish with latest live steps saves the final partial interval', () async {
-    await startSession();
-    expect((await repository.update(30000, 10, 510)).isSuccess, isTrue);
+  test(
+    'finish with latest live steps saves the final partial interval',
+    () async {
+      await startSession();
+      expect((await repository.update(30000, 10, 510)).isSuccess, isTrue);
 
-    expect((await repository.finish(62000, 77)).isSuccess, isTrue);
+      expect((await repository.finish(62000, 77)).isSuccess, isTrue);
 
-    final workouts = await workoutRepository.getForDate(startDate);
-    expect(workouts, hasLength(1));
-    expect(workouts.single.stepCount, 77);
-    expect(workouts.single.durationSeconds, 61);
-  });
+      final workouts = await workoutRepository.getForDate(startDate);
+      expect(workouts, hasLength(1));
+      expect(workouts.single.stepCount, 77);
+      expect(workouts.single.durationSeconds, 61);
+    },
+  );
 
   test('late first sensor reading becomes the baseline without counting past steps', () async {
     expect(
@@ -299,14 +311,8 @@ void main() {
   });
 
   test('commands without a session return explicit errors', () async {
-    expect(
-      (await repository.pause(1000)).message,
-      'No run is in progress.',
-    );
-    expect(
-      (await repository.resume(1000)).message,
-      'No run is in progress.',
-    );
+    expect((await repository.pause(1000)).message, 'No run is in progress.');
+    expect((await repository.resume(1000)).message, 'No run is in progress.');
     expect(
       (await repository.update(1000, 1, null)).message,
       'No run is in progress.',

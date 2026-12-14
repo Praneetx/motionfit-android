@@ -39,6 +39,16 @@ complete all phases without pausing for confirmation, so every open question in
 | D25 | 2 | On Windows hosts where Application Control blocks `gen_snapshot.exe`, run codegen locally with `dart run build_runner build --force-jit`; Linux/macOS CI keeps the default AOT builder. Generated files are committed so CI does not run build_runner. | Purely a local tooling workaround; no project or CI behaviour change. |
 | D26 | 3 | Design system lives in `flutter/lib/core/theme/` (`WiseColors`, `WiseDimens`, `WiseType`, `WiseTokens` ThemeExtension, `motionfitTheme()`) and `flutter/lib/shared/widgets/` (cards, buttons, fields/dropdown, switch row, section header, empty state, progress bar, step ring, charts, history/workout rows, floating nav). Shared widget strings are centralised in `flutter/lib/core/strings.dart` verbatim from `strings.xml`. | Mirrors the native `ui/theme` + `ui/components` tokens and component contracts (48dp targets, semantics, animated progress/ring/nav, reduced-motion support via `MediaQuery.disableAnimations`). Light theme only, elevation via surface contrast, no shadows. |
 | D27 | 3 | Golden tests for the design system live in `flutter/test/shared/design_system_golden_test.dart`, tagged `golden` (`flutter/dart_test.yaml`), with PNGs under `flutter/test/shared/goldens/`; bundled Inter fonts are loaded via `FontLoader`. CI runs `flutter test --exclude-tags golden` because golden rasterisation is platform-specific and goldens are generated locally on Windows. | Keeps widget-behaviour tests portable across Windows/Linux while goldens guard visual regressions on the host they were generated on. The gallery screen (`lib/shared/gallery/design_system_gallery.dart`) doubles as a widgetbook and golden target. |
+| D28 | 4 | Navigation uses go_router typed routes with a `StatefulShellRoute` of four branches (Today `/`, Workouts `/workouts`, Progress `/progress`, Settings `/settings`) inside `AppTabShell`; Run `/run`, Steps `/steps/:dateIso`, Goals `/goals`, Onboarding `/onboarding` and Workout edit `/workout` are top-level routes pushed above the shell. Branch routes do not carry their own `@TypedGoRoute` annotation. | Floating navigation overlays tab screens only, while focused tasks are full-screen; annotating branch routes twice produces duplicate-route codegen warnings. |
+| D29 | 4 | Navigation helpers notify `navReturnProvider.notifyReturned()` after pushes pop, tab switches and pop-or-go so tab screens reload, approximating native `ON_RESUME`; Steps "Manage tracking" switches to the Settings branch (`go('/settings')`). | Keeps the single-activity navigation feel and avoids stacking a second Settings instance. |
+| D30 | 4 | Riverpod 3 codegen controllers, one per feature, with immutable freezed state, request-id guards and `ref.mounted` checks; the dependency graph lives in `lib/core/providers.dart`; platform capabilities sit behind `PlatformServices`, `RunningTracker` and `StepCounterSource` with local fallbacks until Phase 5. | Keeps every screen functional and testable offline before native channels land and isolates platform binding. |
+| D31 | 4 | Running mirrors the native state machine in `RunningController`: the tracker owns clock/sensor/finish transaction, the controller exposes `RunningFeedback` outcomes and confirmation flags, the screen opens dialogs via `ref.listen` + post-frame callbacks and announces status transitions, and keep-screen-on goes through `PlatformServices.setKeepScreenOn`. | Preserves single-flight, terminal-guard and exactly-once finish semantics and is testable without platform channels. |
+| D32 | 4 | Onboarding is one screen with goal and automatic-counting fields; `finish()` returns a staged `OnboardingOutcome` (goal → auto → onboarding) so each failure toasts with native copy; the permission flow runs after finish/skip only when automatic counting was chosen. | Mirrors the native staged flow without extra flows/events while keeping error copy identical. |
+| D33 | 4 | Transient messages use a single root-overlay toast (auto-dismiss 3.5 s / 6 s, ignores pointer events) instead of `SnackBar`; accessibility announcements use `SemanticsService.sendAnnouncement`. | A multi-Scaffold `StatefulShellRoute` renders `SnackBar` in every registered Scaffold, which caused duplicate Hero tags during route transitions and covered the floating navigation; the overlay matches the app-wide native toast and survives navigation. |
+| D34 | 4 | `PlatformServices.openNotificationSettings()` and `openBatterySettings()` return `Future<bool>` (opened), and `setKeepScreenOn(bool)` is part of the interface; `LocalPlatformServices` is the optimistic/no-op fallback. | Needed for Settings/Running failure toasts and Run keep-screen-on parity; Phase 5 maps these to native results. |
+| D35 | 4 | Today triggers onboarding at most once per screen instance (`_onboardingRequested` guard). | Prevents repeated pushes while the dashboard reloads with `onboarding_completed` still false after returning from onboarding. |
+| D36 | 4 | `AppStrings.runningStopSteps(String steps)` receives `FormatUtils.intText`-formatted step counts so English copy stays `"<steps> steps"` verbatim. | Matches native `%1$s steps` formatting with grouped digits. |
+| D37 | 4 | App root is `MotionfitApp` (`ConsumerWidget`) using `MaterialApp.router(routerConfig: ref.watch(routerProvider))`; the router is disposed with its provider container. | Enables typed navigation and test overrides; no networking/analytics/crash/ads packages were added. |
 
 ## Phase 3 implementation notes
 
@@ -87,3 +97,28 @@ complete all phases without pausing for confirmation, so every open question in
   date/format/validation utils, load/operation results).
 - Repository tests run against in-memory drift databases; the Room v3 fixture
   test runs against a real file copy to verify in-place upgrade compatibility.
+
+
+## Phase 4 implementation notes
+
+- `lib/app_router.dart` defines the typed `StatefulShellRoute` (four branches)
+  plus top-level Run/Steps/Goals/Onboarding/WorkoutEdit routes; `lib/app.dart`
+  uses `MaterialApp.router`; `lib/core/providers.dart` is the dependency graph.
+- Presentation layers live under `lib/features/<feature>/presentation/`
+  (`*_state.dart`, `*_controller.dart`, screen) for dashboard, steps, workouts,
+  workout_edit, progress, goals, settings, onboarding and running; platform
+  contracts and local fallbacks live under `lib/platform/`.
+- Shared helpers: `ResumeListener`, `NavReturnNotifier`/`navReturnProvider`,
+  `AppTabScope`, `TopDestination`, `StepRing`; `WorkoutsScreen` keeps bottom
+  padding clear of the floating navigation.
+- `RunningScreen` captures its controller/platform services before `dispose`
+  (Riverpod 3 forbids `ref.read` during unmount) and cancels its ticker and
+  snapshot subscription on leave.
+- Settings mirrors native permission/result flows (activity and notification
+  permissions, battery settings, test notification, reminder scheduling,
+  clear-all-data confirmation, automatic-tracking toggle) through
+  `PlatformServices` and `SettingsRepository`.
+- Widget tests added: app boot to onboarding, onboarding finish/skip, running
+  start/pause/stop/save, stop cancel, interrupted discard, error retry, and a
+  tab-navigation/workout-add/run flow. Full suite = 199 tests passing;
+  `flutter analyze` clean.

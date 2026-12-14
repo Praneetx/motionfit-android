@@ -173,7 +173,15 @@ void main() {
               containerColor: WiseColors.ink,
               child: WiseBarChart(
                 values: <double>[4200, 7800, 3100, 9600, 5400, 8200, 6100],
-                labels: <String>['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                labels: <String>[
+                  'Mon',
+                  'Tue',
+                  'Wed',
+                  'Thu',
+                  'Fri',
+                  'Sat',
+                  'Sun',
+                ],
                 goalValue: 8000,
                 highlightIndex: 5,
                 labelColor: WiseColors.navInactive,

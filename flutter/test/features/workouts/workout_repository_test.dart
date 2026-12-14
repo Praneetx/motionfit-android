@@ -141,8 +141,7 @@ void main() {
     expect(
       (await repository.insert(
         const Workout(workoutType: '  ', workoutDate: date, durationMinutes: 1),
-      ))
-          .message,
+      )).message,
       'Please choose a workout type.',
     );
     expect(
@@ -152,8 +151,7 @@ void main() {
           workoutDate: 'bad-date',
           durationMinutes: 1,
         ),
-      ))
-          .message,
+      )).message,
       'Please choose a valid workout date.',
     );
     expect(
@@ -163,8 +161,7 @@ void main() {
           workoutDate: date,
           durationMinutes: 0,
         ),
-      ))
-          .message,
+      )).message,
       'Duration must be a positive number of minutes.',
     );
     expect(
@@ -175,26 +172,44 @@ void main() {
           durationMinutes: 1,
           durationSeconds: 0,
         ),
-      ))
-          .message,
+      )).message,
       'Exact duration must be a positive number of seconds.',
     );
-    expect((await repository.update(null)).message, 'This workout could not be found.');
+    expect(
+      (await repository.update(null)).message,
+      'This workout could not be found.',
+    );
   });
 
   test('filters by type and date and orders newest first', () async {
     await insertWorkout(
-      const Workout(workoutType: 'Yoga', workoutDate: '2031-07-10', durationMinutes: 20),
+      const Workout(
+        workoutType: 'Yoga',
+        workoutDate: '2031-07-10',
+        durationMinutes: 20,
+      ),
     );
     await insertWorkout(
-      const Workout(workoutType: 'Running', workoutDate: '2031-07-11', durationMinutes: 10),
+      const Workout(
+        workoutType: 'Running',
+        workoutDate: '2031-07-11',
+        durationMinutes: 10,
+      ),
     );
     await insertWorkout(
-      const Workout(workoutType: 'Running', workoutDate: '2031-07-10', durationMinutes: 30),
+      const Workout(
+        workoutType: 'Running',
+        workoutDate: '2031-07-10',
+        durationMinutes: 30,
+      ),
     );
 
     final all = await repository.getAll();
-    expect(all.map((w) => w.workoutDate), ['2031-07-11', '2031-07-10', '2031-07-10']);
+    expect(all.map((w) => w.workoutDate), [
+      '2031-07-11',
+      '2031-07-10',
+      '2031-07-10',
+    ]);
 
     final running = await repository.getWorkouts(' Running ', null, 0);
     expect(running, hasLength(2));
@@ -217,11 +232,13 @@ void main() {
           workoutDate: date,
           durationMinutes: 10,
         ),
-      ))
-          .message,
+      )).message,
       'This workout could not be found.',
     );
-    expect((await repository.delete(999)).message, 'This workout could not be found.');
+    expect(
+      (await repository.delete(999)).message,
+      'This workout could not be found.',
+    );
   });
 
   test('notes are trimmed and blank notes become null', () async {
@@ -245,15 +262,18 @@ void main() {
     expect(result.data, isEmpty);
   });
 
-  test('read failure is an error and legacy read still returns empty', () async {
-    final failing = _FailingWorkoutRepository(db.workoutDao);
+  test(
+    'read failure is an error and legacy read still returns empty',
+    () async {
+      final failing = _FailingWorkoutRepository(db.workoutDao);
 
-    final result = await failing.loadWorkoutsResult(null, null, 0);
-    expect(result.isSuccess, isFalse);
-    expect(result.data, isNull);
-    expect(result.errorMessage, isNotNull);
-    expect(result.errorMessage, 'Could not load workouts. Please try again.');
+      final result = await failing.loadWorkoutsResult(null, null, 0);
+      expect(result.isSuccess, isFalse);
+      expect(result.data, isNull);
+      expect(result.errorMessage, isNotNull);
+      expect(result.errorMessage, 'Could not load workouts. Please try again.');
 
-    expect(await failing.getWorkouts(null, null, 0), isEmpty);
-  });
+      expect(await failing.getWorkouts(null, null, 0), isEmpty);
+    },
+  );
 }

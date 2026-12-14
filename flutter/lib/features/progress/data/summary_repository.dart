@@ -54,10 +54,7 @@ class SummaryRepository {
 
   /// Returns one [DayActivity] per calendar date from [start] to [end]
   /// inclusive. Days without activity are filled with zeros.
-  Future<List<DayActivity>> getDailySeries(
-    DateTime start,
-    DateTime end,
-  ) async {
+  Future<List<DayActivity>> getDailySeries(DateTime start, DateTime end) async {
     final dates = DateUtils.isoDatesBetween(start, end);
     if (dates.isEmpty) {
       return const [];
@@ -90,7 +87,9 @@ class SummaryRepository {
         ),
       );
     } catch (_) {
-      return LoadResult.error('Could not load progress data. Please try again.');
+      return LoadResult.error(
+        'Could not load progress data. Please try again.',
+      );
     }
   }
 

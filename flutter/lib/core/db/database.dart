@@ -81,16 +81,20 @@ class MotionfitDatabase extends _$MotionfitDatabase {
       ],
     );
     final defaults = <String, String>{
-      DatabaseContract.settingReminderEnabled:
-          DatabaseContract.defaultReminderEnabled.toString(),
-      DatabaseContract.settingReminderHour:
-          DatabaseContract.defaultReminderHour.toString(),
-      DatabaseContract.settingReminderMinute:
-          DatabaseContract.defaultReminderMinute.toString(),
-      DatabaseContract.settingAutoStepsEnabled:
-          DatabaseContract.defaultAutoStepsEnabled.toString(),
-      DatabaseContract.settingOnboardingCompleted:
-          DatabaseContract.defaultOnboardingCompleted.toString(),
+      DatabaseContract.settingReminderEnabled: DatabaseContract
+          .defaultReminderEnabled
+          .toString(),
+      DatabaseContract.settingReminderHour: DatabaseContract.defaultReminderHour
+          .toString(),
+      DatabaseContract.settingReminderMinute: DatabaseContract
+          .defaultReminderMinute
+          .toString(),
+      DatabaseContract.settingAutoStepsEnabled: DatabaseContract
+          .defaultAutoStepsEnabled
+          .toString(),
+      DatabaseContract.settingOnboardingCompleted: DatabaseContract
+          .defaultOnboardingCompleted
+          .toString(),
     };
     for (final entry in defaults.entries) {
       await customStatement(

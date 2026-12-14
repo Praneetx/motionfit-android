@@ -51,8 +51,7 @@ class WiseBarChart extends StatelessWidget {
             goalValue: goalValue,
             highlightIndex: highlightIndex,
             barColor: barColor,
-            dimmedBarColor:
-                dimmedBarColor ?? barColor.withValues(alpha: 0.45),
+            dimmedBarColor: dimmedBarColor ?? barColor.withValues(alpha: 0.45),
             goalLineColor: goalLineColor,
           ),
         ),

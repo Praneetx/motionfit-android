@@ -19,8 +19,10 @@ enum RunningCommandError {
 class RunningCommandValidation {
   const RunningCommandValidation(this.isAllowed, this.error);
 
-  static const RunningCommandValidation ok =
-      RunningCommandValidation(true, RunningCommandError.none);
+  static const RunningCommandValidation ok = RunningCommandValidation(
+    true,
+    RunningCommandError.none,
+  );
 
   factory RunningCommandValidation.rejected(RunningCommandError error) =>
       RunningCommandValidation(false, error);
@@ -82,9 +84,7 @@ class RunningSessionController {
     if (state == RunningSessionState.none) {
       return command == RunningCommand.start
           ? RunningCommandValidation.ok
-          : RunningCommandValidation.rejected(
-              RunningCommandError.noSession,
-            );
+          : RunningCommandValidation.rejected(RunningCommandError.noSession);
     }
 
     switch (command) {
@@ -155,8 +155,9 @@ class RunningSessionController {
         ? clock.durationMs
         : RunningSessionClock.snapshot(clock, nowMs).durationMs;
     final duration = rawDuration < 0 ? 0 : rawDuration;
-    final activeCadence =
-        status == RunningSnapshotStatus.running ? cadence : null;
+    final activeCadence = status == RunningSnapshotStatus.running
+        ? cadence
+        : null;
 
     return RunningSnapshot(
       status: status,

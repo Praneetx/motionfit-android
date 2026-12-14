@@ -6,8 +6,8 @@ import '../../core/theme/wise_colors.dart';
 import '../../core/theme/wise_dimens.dart';
 import 'wise_motion.dart';
 
-/// The steps ring. It is decorative to screen readers: the text inside carries
-/// the value, percentage and goal.
+/// The steps ring. The ring itself is decorative to screen readers: only the
+/// text passed as [child] carries semantics (value, percentage and goal).
 ///
 /// The fill animates once per load (800ms, decelerate); reduced-motion users
 /// see the final value immediately.
@@ -33,34 +33,35 @@ class StepRing extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final target = progress.isNaN ? 0.0 : progress.clamp(0.0, 1.0);
-    final ring = SizedBox(
+    return SizedBox(
       width: size,
       height: size,
       child: Stack(
         alignment: Alignment.center,
         children: <Widget>[
           Positioned.fill(
-            child: TweenAnimationBuilder<double>(
-              tween: Tween<double>(begin: 0, end: target),
-              duration: WiseMotion.duration(context, WiseMotion.ringFill),
-              curve: Curves.easeOutCubic,
-              builder: (BuildContext context, double value, Widget? _) {
-                return CustomPaint(
-                  painter: _StepRingPainter(
-                    progress: value,
-                    strokeWidth: strokeWidth,
-                    trackColor: trackColor,
-                    progressColor: progressColor,
-                  ),
-                );
-              },
+            child: ExcludeSemantics(
+              child: TweenAnimationBuilder<double>(
+                tween: Tween<double>(begin: 0, end: target),
+                duration: WiseMotion.duration(context, WiseMotion.ringFill),
+                curve: Curves.easeOutCubic,
+                builder: (BuildContext context, double value, Widget? _) {
+                  return CustomPaint(
+                    painter: _StepRingPainter(
+                      progress: value,
+                      strokeWidth: strokeWidth,
+                      trackColor: trackColor,
+                      progressColor: progressColor,
+                    ),
+                  );
+                },
+              ),
             ),
           ),
           ?child,
         ],
       ),
     );
-    return ExcludeSemantics(child: ring);
   }
 }
 

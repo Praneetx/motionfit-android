@@ -109,12 +109,16 @@ class RunningSessionRepository {
           updatedAt: now,
         );
         if (inserted != 1) {
-          throw StateError('Unexpected running_sessions insert result: $inserted');
+          throw StateError(
+            'Unexpected running_sessions insert result: $inserted',
+          );
         }
         return OperationResult.ok();
       });
     } catch (_) {
-      return OperationResult.error('Could not start the run. Please try again.');
+      return OperationResult.error(
+        'Could not start the run. Please try again.',
+      );
     }
   }
 

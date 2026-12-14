@@ -56,7 +56,9 @@ class WorkoutRow extends StatelessWidget {
     final type = workout.workoutType ?? '';
     final meta = _meta();
     final rawNotes = workout.notes;
-    final note = rawNotes != null && rawNotes.trim().isNotEmpty ? rawNotes : null;
+    final note = rawNotes != null && rawNotes.trim().isNotEmpty
+        ? rawNotes
+        : null;
 
     return Material(
       color: WiseColors.canvas,
@@ -116,9 +118,7 @@ class WorkoutRow extends StatelessWidget {
                     child: InkWell(
                       key: deleteKey,
                       onTap: onDelete,
-                      borderRadius: BorderRadius.circular(
-                        WiseDimens.radiusMd,
-                      ),
+                      borderRadius: BorderRadius.circular(WiseDimens.radiusMd),
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(
                           minHeight: WiseDimens.touchMin,

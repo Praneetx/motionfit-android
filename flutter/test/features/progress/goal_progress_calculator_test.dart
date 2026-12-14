@@ -5,7 +5,10 @@ import 'package:motionfit/features/progress/domain/goal_progress_calculator.dart
 void main() {
   group('GoalProgressCalculator', () {
     test('percent_computesFifty', () {
-      expect(GoalProgressCalculator.percent(5000, 10000), closeTo(50.0, 0.0001));
+      expect(
+        GoalProgressCalculator.percent(5000, 10000),
+        closeTo(50.0, 0.0001),
+      );
     });
 
     test('percent_isZeroWhenNothingDone', () {

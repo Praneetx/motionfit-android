@@ -116,10 +116,7 @@ class _DesignSystemGalleryScreenState extends State<DesignSystemGalleryScreen> {
                 WisePrimaryButton(text: 'Save', onPressed: () {}),
                 WiseSecondaryButton(text: 'Cancel', onPressed: () {}),
                 WiseTertiaryButton(text: 'Log steps', onPressed: () {}),
-                const WiseDestructiveButton(
-                  text: 'Delete',
-                  onPressed: null,
-                ),
+                const WiseDestructiveButton(text: 'Delete', onPressed: null),
               ],
             ),
             const SizedBox(height: WiseDimens.spaceXl),
@@ -228,15 +225,7 @@ class _DesignSystemGalleryScreenState extends State<DesignSystemGalleryScreen> {
                   ),
                   SizedBox(height: WiseDimens.spaceSm),
                   WiseBarChart(
-                    values: <double>[
-                      4200,
-                      7800,
-                      3100,
-                      9600,
-                      5400,
-                      8200,
-                      6100,
-                    ],
+                    values: <double>[4200, 7800, 3100, 9600, 5400, 8200, 6100],
                     labels: <String>[
                       'Mon',
                       'Tue',

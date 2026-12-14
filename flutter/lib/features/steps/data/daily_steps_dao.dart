@@ -157,17 +157,14 @@ class DailyStepsDao extends DatabaseAccessor<MotionfitDatabase>
     required String updatedAt,
     required int? expectedLastRawSensor,
   }) {
-    final expectedClause = expectedLastRawSensor == null
-        ? 'IS NULL'
-        : '= ?';
+    final expectedClause = expectedLastRawSensor == null ? 'IS NULL' : '= ?';
     final variables = <Variable<Object>>[
       Variable<int>(stepsDelta < 0 ? 0 : stepsDelta),
       Variable<int>(lastRawSensor),
       Variable<String>(source),
       Variable<String>(updatedAt),
       Variable<String>(date),
-      if (expectedLastRawSensor != null)
-        Variable<int>(expectedLastRawSensor),
+      if (expectedLastRawSensor != null) Variable<int>(expectedLastRawSensor),
     ];
     return customUpdate(
       'UPDATE daily_steps SET steps = steps + ?, last_raw_sensor = ?, '
@@ -186,17 +183,14 @@ class DailyStepsDao extends DatabaseAccessor<MotionfitDatabase>
     required String updatedAt,
     required int? expectedLastRawSensor,
   }) {
-    final expectedClause = expectedLastRawSensor == null
-        ? 'IS NULL'
-        : '= ?';
+    final expectedClause = expectedLastRawSensor == null ? 'IS NULL' : '= ?';
     final variables = <Variable<Object>>[
       Variable<int>(steps < 0 ? 0 : steps),
       Variable<int>(lastRawSensor),
       Variable<String>(source),
       Variable<String>(updatedAt),
       Variable<String>(date),
-      if (expectedLastRawSensor != null)
-        Variable<int>(expectedLastRawSensor),
+      if (expectedLastRawSensor != null) Variable<int>(expectedLastRawSensor),
     ];
     return customUpdate(
       'UPDATE daily_steps SET steps = ?, last_raw_sensor = ?, source = ?, '
@@ -208,9 +202,6 @@ class DailyStepsDao extends DatabaseAccessor<MotionfitDatabase>
   }
 
   Future<int> deleteAll() {
-    return customUpdate(
-      'DELETE FROM daily_steps',
-      updates: {dailyStepsTable},
-    );
+    return customUpdate('DELETE FROM daily_steps', updates: {dailyStepsTable});
   }
 }

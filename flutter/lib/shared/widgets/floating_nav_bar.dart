@@ -103,11 +103,17 @@ class _NavItem extends StatelessWidget {
           ),
           child: ExcludeSemantics(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: WiseDimens.spaceXs),
+              padding: const EdgeInsets.symmetric(
+                horizontal: WiseDimens.spaceXs,
+              ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: <Widget>[
-                  Icon(destination.icon, size: WiseDimens.navIcon, color: contentColor),
+                  Icon(
+                    destination.icon,
+                    size: WiseDimens.navIcon,
+                    color: contentColor,
+                  ),
                   const SizedBox(height: WiseDimens.spaceXxs),
                   FittedBox(
                     fit: BoxFit.scaleDown,

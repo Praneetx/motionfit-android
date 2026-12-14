@@ -21,7 +21,8 @@ class DailyStepsTable extends Table {
   TextColumn get source =>
       text().withDefault(const Constant<String>('manual')).named('source')();
 
-  IntColumn get lastRawSensor => integer().nullable().named('last_raw_sensor')();
+  IntColumn get lastRawSensor =>
+      integer().nullable().named('last_raw_sensor')();
 
   TextColumn get createdAt => text().named('created_at')();
 
@@ -30,14 +31,8 @@ class DailyStepsTable extends Table {
 
 /// Matches Room v3 `workouts` exactly.
 @DataClassName('WorkoutRow')
-@TableIndex(
-  name: 'index_workouts_workout_date',
-  columns: {#workoutDate},
-)
-@TableIndex(
-  name: 'index_workouts_workout_type',
-  columns: {#workoutType},
-)
+@TableIndex(name: 'index_workouts_workout_date', columns: {#workoutDate})
+@TableIndex(name: 'index_workouts_workout_type', columns: {#workoutType})
 class WorkoutsTable extends Table {
   @override
   String get tableName => 'workouts';
@@ -121,7 +116,8 @@ class RunningSessionsTable extends Table {
   IntColumn get stepCount =>
       integer().withDefault(const Constant<int>(0)).named('step_count')();
 
-  IntColumn get startRawSteps => integer().nullable().named('start_raw_steps')();
+  IntColumn get startRawSteps =>
+      integer().nullable().named('start_raw_steps')();
 
   IntColumn get lastRawSteps => integer().nullable().named('last_raw_steps')();
 

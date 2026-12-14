@@ -83,8 +83,12 @@ class DateUtils {
     final hour = int.parse(match.group(4)!);
     final minute = int.parse(match.group(5)!);
     final second = int.parse(match.group(6)!);
-    return hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59 &&
-        second >= 0 && second <= 59;
+    return hour >= 0 &&
+        hour <= 23 &&
+        minute >= 0 &&
+        minute <= 59 &&
+        second >= 0 &&
+        second <= 59;
   }
 
   /// Converts `2026-07-11` to something like `Sat, 11 Jul 2026`.
@@ -122,7 +126,8 @@ class DateUtils {
   static DateTime endOfWeek(DateTime date) =>
       date.add(Duration(days: DateTime.sunday - date.weekday));
 
-  static DateTime startOfMonth(DateTime date) => DateTime(date.year, date.month, 1);
+  static DateTime startOfMonth(DateTime date) =>
+      DateTime(date.year, date.month, 1);
 
   static DateTime endOfMonth(DateTime date) =>
       DateTime(date.year, date.month + 1, 0);

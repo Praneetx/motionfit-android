@@ -93,16 +93,14 @@ void main() {
   });
 
   group('Wise buttons', () {
-    testWidgets('primary button has a 48dp target and fires its callback',
-        (tester) async {
+    testWidgets('primary button has a 48dp target and fires its callback', (
+      tester,
+    ) async {
       var taps = 0;
       await tester.pumpWidget(
         _host(
           Center(
-            child: WisePrimaryButton(
-              text: 'Save',
-              onPressed: () => taps++,
-            ),
+            child: WisePrimaryButton(text: 'Save', onPressed: () => taps++),
           ),
         ),
       );
@@ -114,8 +112,9 @@ void main() {
       expect(taps, 1);
     });
 
-    testWidgets('disabled button does not fire and keeps its label',
-        (tester) async {
+    testWidgets('disabled button does not fire and keeps its label', (
+      tester,
+    ) async {
       var taps = 0;
       await tester.pumpWidget(
         _host(
@@ -208,8 +207,9 @@ void main() {
   });
 
   group('Wise form fields', () {
-    testWidgets('WiseSwitchRow toggles the whole row and exposes state',
-        (tester) async {
+    testWidgets('WiseSwitchRow toggles the whole row and exposes state', (
+      tester,
+    ) async {
       var value = false;
       await tester.pumpWidget(
         _host(
@@ -263,8 +263,9 @@ void main() {
       expect(controller.text, '6500');
     });
 
-    testWidgets('WiseDropdownField opens and selects an option',
-        (tester) async {
+    testWidgets('WiseDropdownField opens and selects an option', (
+      tester,
+    ) async {
       var selected = 'Walking';
       await tester.pumpWidget(
         _host(
@@ -294,8 +295,9 @@ void main() {
   });
 
   group('Progress and ring', () {
-    testWidgets('GoalProgressBar exposes its description and clamps overflow',
-        (tester) async {
+    testWidgets('GoalProgressBar exposes its description and clamps overflow', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _host(
           const GoalProgressBar(
@@ -313,23 +315,20 @@ void main() {
       expect(fraction.widthFactor, 1.0);
     });
 
-    testWidgets('StepRing is decorative and shows its child text',
-        (tester) async {
+    testWidgets('StepRing is decorative and keeps its child semantics', (
+      tester,
+    ) async {
       await tester.pumpWidget(
-        _host(
-          const StepRing(
-            progress: 0.68,
-            child: Text('8,240'),
-          ),
-        ),
+        _host(const StepRing(progress: 0.68, child: Text('8,240'))),
       );
       await tester.pumpAndSettle();
       expect(find.text('8,240'), findsOneWidget);
-      expect(find.bySemanticsLabel('8,240'), findsNothing);
+      expect(find.bySemanticsLabel('8,240'), findsOneWidget);
     });
 
-    testWidgets('reduced motion jumps animations to their final state',
-        (tester) async {
+    testWidgets('reduced motion jumps animations to their final state', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _host(
           const Column(
@@ -350,8 +349,9 @@ void main() {
   });
 
   group('Charts', () {
-    testWidgets('WiseBarChart renders real text labels and a summary',
-        (tester) async {
+    testWidgets('WiseBarChart renders real text labels and a summary', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _host(
           const WiseBarChart(
@@ -388,8 +388,9 @@ void main() {
   });
 
   group('Rows', () {
-    testWidgets('StepHistoryRow formats date, source, steps and semantics',
-        (tester) async {
+    testWidgets('StepHistoryRow formats date, source, steps and semantics', (
+      tester,
+    ) async {
       var taps = 0;
       await tester.pumpWidget(
         _host(
@@ -413,43 +414,52 @@ void main() {
       await tester.tap(find.byType(StepHistoryRow));
       expect(taps, 1);
       expect(stepSourceLabel('manual'), AppStrings.stepsSourceManual);
-      expect(stepSourceLabel('sensor_adjusted'), AppStrings.stepsSourceAdjusted);
+      expect(
+        stepSourceLabel('sensor_adjusted'),
+        AppStrings.stepsSourceAdjusted,
+      );
       expect(stepSourceLabel(null), AppStrings.stepsSourceManual);
     });
 
-    testWidgets('WorkoutRow shows exact running clock, steps and delete action',
-        (tester) async {
-      var opens = 0;
-      var deletes = 0;
-      await tester.pumpWidget(
-        _host(
-          WorkoutRow(
-            workout: const Workout(
-              workoutType: 'Running',
-              workoutDate: '2026-07-11',
-              durationMinutes: 32,
-              durationSeconds: 1945,
-              stepCount: 4321,
+    testWidgets(
+      'WorkoutRow shows exact running clock, steps and delete action',
+      (tester) async {
+        var opens = 0;
+        var deletes = 0;
+        await tester.pumpWidget(
+          _host(
+            WorkoutRow(
+              workout: const Workout(
+                workoutType: 'Running',
+                workoutDate: '2026-07-11',
+                durationMinutes: 32,
+                durationSeconds: 1945,
+                stepCount: 4321,
+              ),
+              onTap: () => opens++,
+              onDelete: () => deletes++,
             ),
-            onTap: () => opens++,
-            onDelete: () => deletes++,
           ),
-        ),
-      );
-      expect(find.text('Running'), findsOneWidget);
-      expect(find.text('Sat, 11 Jul 2026, 32:25, 4,321 steps'), findsOneWidget);
-      expect(
-        find.bySemanticsLabel('Delete Running workout from Sat, 11 Jul 2026'),
-        findsOneWidget,
-      );
-      await tester.tap(find.text('Running'));
-      expect(opens, 1);
-      await tester.tap(find.text('Delete'));
-      expect(deletes, 1);
-    });
+        );
+        expect(find.text('Running'), findsOneWidget);
+        expect(
+          find.text('Sat, 11 Jul 2026, 32:25, 4,321 steps'),
+          findsOneWidget,
+        );
+        expect(
+          find.bySemanticsLabel('Delete Running workout from Sat, 11 Jul 2026'),
+          findsOneWidget,
+        );
+        await tester.tap(find.text('Running'));
+        expect(opens, 1);
+        await tester.tap(find.text('Delete'));
+        expect(deletes, 1);
+      },
+    );
 
-    testWidgets('WorkoutRow distinguishes unavailable steps and manual rows',
-        (tester) async {
+    testWidgets('WorkoutRow distinguishes unavailable steps and manual rows', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _host(
           const Column(
@@ -484,42 +494,44 @@ void main() {
   });
 
   group('Floating navigation', () {
-    testWidgets('shows five destinations with selected semantics and callbacks',
-        (tester) async {
-      TopDestination? chosen;
-      await tester.pumpWidget(
-        _host(
-          Center(
-            child: SizedBox(
-              width: 350,
-              child: FloatingNavBar(
-                selected: TopDestination.today,
-                onSelect: (TopDestination value) => chosen = value,
+    testWidgets(
+      'shows five destinations with selected semantics and callbacks',
+      (tester) async {
+        TopDestination? chosen;
+        await tester.pumpWidget(
+          _host(
+            Center(
+              child: SizedBox(
+                width: 350,
+                child: FloatingNavBar(
+                  selected: TopDestination.today,
+                  onSelect: (TopDestination value) => chosen = value,
+                ),
               ),
             ),
           ),
-        ),
-      );
-      expect(find.text('Today'), findsOneWidget);
-      expect(find.text('Run'), findsOneWidget);
-      expect(find.text('Workouts'), findsOneWidget);
-      expect(find.text('Progress'), findsOneWidget);
-      expect(find.text('Settings'), findsOneWidget);
-      expect(
-        tester.getSemantics(find.byKey(const ValueKey<String>('nav_today'))),
-        isSemantics(isSelected: true),
-      );
-      for (final destination in TopDestination.values) {
-        final size = tester.getSize(
-          find.byKey(ValueKey<String>(destination.testTag)),
         );
-        expect(size.width, greaterThanOrEqualTo(WiseDimens.touchMin));
-        expect(size.height, greaterThanOrEqualTo(WiseDimens.touchMin));
-      }
-      await tester.tap(find.byKey(const ValueKey<String>('nav_progress')));
-      await tester.pumpAndSettle();
-      expect(chosen, TopDestination.progress);
-    });
+        expect(find.text('Today'), findsOneWidget);
+        expect(find.text('Run'), findsOneWidget);
+        expect(find.text('Workouts'), findsOneWidget);
+        expect(find.text('Progress'), findsOneWidget);
+        expect(find.text('Settings'), findsOneWidget);
+        expect(
+          tester.getSemantics(find.byKey(const ValueKey<String>('nav_today'))),
+          isSemantics(isSelected: true),
+        );
+        for (final destination in TopDestination.values) {
+          final size = tester.getSize(
+            find.byKey(ValueKey<String>(destination.testTag)),
+          );
+          expect(size.width, greaterThanOrEqualTo(WiseDimens.touchMin));
+          expect(size.height, greaterThanOrEqualTo(WiseDimens.touchMin));
+        }
+        await tester.tap(find.byKey(const ValueKey<String>('nav_progress')));
+        await tester.pumpAndSettle();
+        expect(chosen, TopDestination.progress);
+      },
+    );
   });
 
   group('Gallery', () {

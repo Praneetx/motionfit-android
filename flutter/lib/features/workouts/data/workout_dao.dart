@@ -51,7 +51,11 @@ class WorkoutDao extends DatabaseAccessor<MotionfitDatabase>
     );
   }
 
-  List<Variable<Object>> _queryVariables(String? type, String? date, int limit) {
+  List<Variable<Object>> _queryVariables(
+    String? type,
+    String? date,
+    int limit,
+  ) {
     return [
       Variable<String>(type),
       Variable<String>(type),
@@ -128,10 +132,7 @@ class WorkoutDao extends DatabaseAccessor<MotionfitDatabase>
   }
 
   Future<int> deleteAll() {
-    return customUpdate(
-      'DELETE FROM workouts',
-      updates: {workoutsTable},
-    );
+    return customUpdate('DELETE FROM workouts', updates: {workoutsTable});
   }
 
   Future<WorkoutRow?> getById(int id) async {
@@ -194,10 +195,7 @@ class WorkoutDao extends DatabaseAccessor<MotionfitDatabase>
     return rows.map(_mapTotals).toList();
   }
 
-  Stream<List<WorkoutDayTotals>> watchTotalsInRange(
-    String start,
-    String end,
-  ) {
+  Stream<List<WorkoutDayTotals>> watchTotalsInRange(String start, String end) {
     return customSelect(
       'SELECT workout_date AS date, COUNT(*) AS workoutCount, '
       'IFNULL(SUM(duration_minutes), 0) AS workoutMinutes '

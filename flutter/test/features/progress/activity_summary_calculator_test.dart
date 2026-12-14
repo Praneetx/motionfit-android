@@ -55,11 +55,7 @@ void main() {
       ];
       expect(ActivitySummaryCalculator.averageSteps(days), 1500);
 
-      final thirds = [
-        day('a', 1, 0, 0),
-        day('b', 2, 0, 0),
-        day('c', 2, 0, 0),
-      ];
+      final thirds = [day('a', 1, 0, 0), day('b', 2, 0, 0), day('c', 2, 0, 0)];
       expect(ActivitySummaryCalculator.averageSteps(thirds), 2); // 1.67 -> 2
     });
 

@@ -35,12 +35,7 @@ enum StepWriteMode {
 
 /// Immutable snapshot of one day's persisted step state.
 class StepDayState {
-  const StepDayState(
-    this.dateIso,
-    this.steps,
-    this.lastRawSensor,
-    this.source,
-  );
+  const StepDayState(this.dateIso, this.steps, this.lastRawSensor, this.source);
 
   final String dateIso;
   final int steps;
@@ -114,7 +109,8 @@ class StepCountEngine {
 
     if (previous.dateIso != todayIso) {
       final checkpoint = previous.lastRawSensor;
-      final carry = carryPreviousCheckpoint &&
+      final carry =
+          carryPreviousCheckpoint &&
           checkpoint != null &&
           todayIso.compareTo(previous.dateIso) > 0 &&
           safeRaw >= checkpoint;

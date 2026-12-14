@@ -65,7 +65,10 @@ class SettingsRepository {
 
   /// Records whether the one-time onboarding has been shown/finished.
   Future<OperationResult> setOnboardingCompleted(bool completed) =>
-      _saveBooleanSetting(DatabaseContract.settingOnboardingCompleted, completed);
+      _saveBooleanSetting(
+        DatabaseContract.settingOnboardingCompleted,
+        completed,
+      );
 
   Future<OperationResult> _saveBooleanSetting(String key, bool value) async {
     try {
@@ -88,9 +91,7 @@ class SettingsRepository {
     }
     switch (key) {
       case DatabaseContract.settingReminderEnabled:
-        return settings.copyWith(
-          isReminderEnabled: _parseBool(value),
-        );
+        return settings.copyWith(isReminderEnabled: _parseBool(value));
       case DatabaseContract.settingReminderHour:
         final parsed = int.tryParse(value ?? '');
         if (parsed == null) {
@@ -112,7 +113,8 @@ class SettingsRepository {
     }
   }
 
-  static bool _parseBool(String? value) => (value ?? '').toLowerCase() == 'true';
+  static bool _parseBool(String? value) =>
+      (value ?? '').toLowerCase() == 'true';
 
   static int _clamp(int value, int min, int max) =>
       value < min ? min : (value > max ? max : value);

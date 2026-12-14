@@ -101,11 +101,7 @@ class StepsRepository {
     if (!DateUtils.isValidIsoDate(dateIso)) {
       return OperationResult.error('The selected date is not valid.');
     }
-    return _applySensorReadingFrom(
-      dateIso,
-      raw,
-      await _getForDate(dateIso),
-    );
+    return _applySensorReadingFrom(dateIso, raw, await _getForDate(dateIso));
   }
 
   /// Applies a reading from an already-loaded row snapshot. A stale snapshot is

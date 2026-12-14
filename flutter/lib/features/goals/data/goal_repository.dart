@@ -38,7 +38,9 @@ class GoalRepository {
     int dailyWorkoutMinutesGoal,
   ) async {
     if (dailyStepGoal <= 0) {
-      return OperationResult.error('Daily step goal must be greater than zero.');
+      return OperationResult.error(
+        'Daily step goal must be greater than zero.',
+      );
     }
     if (dailyWorkoutMinutesGoal <= 0) {
       return OperationResult.error(

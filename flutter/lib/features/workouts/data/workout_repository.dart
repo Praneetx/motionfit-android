@@ -179,9 +179,7 @@ class WorkoutRepository {
         await loadWorkouts(typeFilter, dateFilter, limit),
       );
     } catch (_) {
-      return LoadResult.error(
-        'Could not load workouts. Please try again.',
-      );
+      return LoadResult.error('Could not load workouts. Please try again.');
     }
   }
 
