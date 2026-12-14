@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'core/theme/wise_theme.dart';
+
 class MotionfitApp extends StatelessWidget {
   const MotionfitApp({super.key});
 
@@ -8,13 +10,7 @@ class MotionfitApp extends StatelessWidget {
     return MaterialApp(
       title: 'Motionfit',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        scaffoldBackgroundColor: const Color(0xFFFFFFFF),
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF9FE870),
-        ),
-      ),
+      theme: motionfitTheme(),
       home: const Scaffold(
         body: Center(child: Text('Motionfit')),
       ),

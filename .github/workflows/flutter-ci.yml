@@ -46,7 +46,7 @@ jobs:
         run: flutter analyze
 
       - name: Unit and widget tests
-        run: flutter test
+        run: flutter test --exclude-tags golden
 
       - name: Build debug APK
         run: flutter build apk --debug

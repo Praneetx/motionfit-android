@@ -37,6 +37,25 @@ complete all phases without pausing for confirmation, so every open question in
 | D23 | 2 | `MotionfitDatabase` creates the five tables + indexes, writes `room_master_table` (42, native identity hash) and seeds the default goal/settings with `INSERT OR IGNORE` for fresh installs only; `onUpgrade` throws an explicit unsupported-version error because only v3 exists in the field. | Fresh installs look identical to Room-created files; existing files are never rewritten on open. Future schema changes must add version 4 and a migration. |
 | D24 | 2 | Repository ports keep the native public contract: exact validation and error strings, "best-effort" vs strict (`load*Result`, `getDaySummary` vs `loadDaySummary`) split, transactional Running finish rollback, and step checkpoint conflict retries. Dart async methods return `Future<OperationResult>` / `Future<LoadResult<T>>`; `WorkoutRepository.insert` reports the generated id through an optional `onInserted` callback and `StepsRepository` exposes `applySensorReadingFrom` / `calibrateFrom` for stale snapshots. | Keeps UI-facing behaviour and error copy identical to native; `Workout`/`DailySteps` are immutable in Dart. |
 | D25 | 2 | On Windows hosts where Application Control blocks `gen_snapshot.exe`, run codegen locally with `dart run build_runner build --force-jit`; Linux/macOS CI keeps the default AOT builder. Generated files are committed so CI does not run build_runner. | Purely a local tooling workaround; no project or CI behaviour change. |
+| D26 | 3 | Design system lives in `flutter/lib/core/theme/` (`WiseColors`, `WiseDimens`, `WiseType`, `WiseTokens` ThemeExtension, `motionfitTheme()`) and `flutter/lib/shared/widgets/` (cards, buttons, fields/dropdown, switch row, section header, empty state, progress bar, step ring, charts, history/workout rows, floating nav). Shared widget strings are centralised in `flutter/lib/core/strings.dart` verbatim from `strings.xml`. | Mirrors the native `ui/theme` + `ui/components` tokens and component contracts (48dp targets, semantics, animated progress/ring/nav, reduced-motion support via `MediaQuery.disableAnimations`). Light theme only, elevation via surface contrast, no shadows. |
+| D27 | 3 | Golden tests for the design system live in `flutter/test/shared/design_system_golden_test.dart`, tagged `golden` (`flutter/dart_test.yaml`), with PNGs under `flutter/test/shared/goldens/`; bundled Inter fonts are loaded via `FontLoader`. CI runs `flutter test --exclude-tags golden` because golden rasterisation is platform-specific and goldens are generated locally on Windows. | Keeps widget-behaviour tests portable across Windows/Linux while goldens guard visual regressions on the host they were generated on. The gallery screen (`lib/shared/gallery/design_system_gallery.dart`) doubles as a widgetbook and golden target. |
+
+## Phase 3 implementation notes
+
+- Theme tokens mirror `colors.xml` / `WiseColors` / `WiseDimens` / `WiseType`
+  exactly; `WiseTokens` is registered in `ThemeData.extensions`.
+- Icons use the equivalent Material glyphs from `material_ui` instead of
+  copying Android vector drawables; the native vectors are themselves Material
+  icons.
+- Shared widgets: `WiseCard`/`StatCard`, `WiseButton` (+ primary/secondary/
+  tertiary/destructive aliases) with press-scale 0.97/90ms, `WiseTextField`,
+  `WiseDropdownField`, `WiseSwitchRow`, `SectionHeader`, `EmptyState`,
+  `GoalProgressBar` (600ms), `StepRing` (800ms, decorative to semantics),
+  `WiseBarChart`/`WiseLineChart`, `StepHistoryRow`, `WorkoutRow`,
+  `FloatingNavBar` (220ms highlight slide) + `TopDestination`.
+- Gallery: `DesignSystemGalleryScreen`/`DesignSystemGalleryApp`; goldens for
+  ring, nav, rows, charts and the first showcase viewport.
+- 23 behaviour tests + 5 golden tests added; full suite = 192 tests passing.
 
 ## Open questions — adopted assumptions (from INVENTORY §10)
 
