@@ -3,6 +3,48 @@
 This file records **what was actually executed** and what happened. Status values are
 `PASS`, `FAIL` or `NOT RUN`.
 
+## Flutter migration status — 2026-12-15 (current)
+
+Environment: Windows, Flutter 3.50.3 / Dart 3.14.3, Android emulator
+`Medium_Phone_API_37.0` (API 37, `emulator-5554`). Full details and the parity
+matrix are in [`docs/migration/PARITY.md`](migration/PARITY.md).
+
+| Check | Command | Result | Status |
+|---|---|---|---|
+| Analyzer | `flutter analyze` | No issues found | **PASS** |
+| Unit + widget + golden tests | `flutter test` | 210 tests, 0 failed | **PASS** |
+| Offline/privacy/dependency audit | `bash tool/audit_dependencies.sh` | Offline-only production deps, Android permissions and iOS privacy declarations OK | **PASS** |
+| Release manifest audit | `bash tool/check_release_manifest.sh` | No network/location permissions in merged release manifests | **PASS** |
+| Debug APK | `flutter build apk --debug` | APK produced | **PASS** |
+| Integration smoke (emulator API 37) | `flutter test integration_test/app_test.dart -d emulator-5554` | `+2: All tests passed!` (full UI flow + native bridge queries) | **PASS** |
+| Performance harness (debug smoke) | `flutter drive --debug --no-dds -d emulator-5554 --driver=test_driver/integration_test.dart --target=integration_test/performance_test.dart` | Passed; `build/performance_report.json` written for 5 phases | **PASS (smoke only)** |
+| Release/profile AOT build | `flutter build apk --release --obfuscate --split-debug-info=build/symbols`; `flutter drive --profile ...` | Blocked before packaging by host Application Control policy on `gen_snapshot.exe`/`font-subset.exe` | **NOT RUN (host blocked)** |
+| macOS iOS build | `flutter build ios --release --no-codesign` | requires macOS/Xcode | **NOT RUN** |
+| GitHub Actions workflows | `.github/workflows/flutter-ci.yml`, `flutter-release.yml` | added; not pushed/observed | **NOT RUN** |
+| Representative profile/release performance vs native baseline | reference device + native baseline | not measured; debug timings are not comparable | **NOT RUN** |
+| Physical-device sensor/notification/FGS/reboot/OEM checks and installed-APK upgrade | manual device matrix | not performed | **NOT RUN** |
+| iOS runtime checks (CMPedometer, notifications, app-open-only behaviour) | simulator/device | not performed | **NOT RUN** |
+
+Notes:
+
+* Golden tests (`test/shared/design_system_golden_test.dart`) are tagged `golden`
+  and run locally on Windows; CI excludes the tag because rasterisation is
+  platform-specific (`dart_test.yaml`).
+* The integration smoke test passed on API 37 emulator: onboarding skip, tab
+  navigation, workout creation, run open/close, plus native `getDatabasePath`,
+  `getTrackingStatus` and `notificationsEnabled` queries.
+* The performance harness seeds 365 days × 2 workouts/day in memory and records
+  `startup_365_day_profile`, `today_to_workouts`, `workouts_to_progress`,
+  `progress_to_today`, `today_to_run`. Debug JIT + software-rendered emulator
+  numbers are functional smoke only; profile/release numbers and the native
+  baseline must be captured on the same reference device before performance
+  sign-off.
+* No emulator sensor, physical device, real notification/FGS, reboot or in-place
+  native→Flutter upgrade test has been executed.
+
+The sections below record the legacy native Android test status (historical,
+kept with the retained `app/`/`benchmark/` code).
+
 ## Current status — compose-migration branch (2026-12-05)
 
 Windows build machine, JDK from Android Studio JBR, Gradle 9.6.0, AGP 9.4.0,

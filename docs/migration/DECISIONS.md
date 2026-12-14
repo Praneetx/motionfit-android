@@ -61,6 +61,7 @@ complete all phases without pausing for confirmation, so every open question in
 | D47 | 6 | `MotionfitApp` routes launch/navigation requests immediately when the scheduler is idle and via a post-frame callback otherwise; regression tests cover launch routing and `/events` stream parsing. | `addPostFrameCallback` does not schedule a frame, so launch navigation delivered while idle could sit unprocessed until unrelated UI activity. |
 | D48 | 6 | Integration tests: `integration_test/app_test.dart` runs a deterministic full UI flow plus a native platform-channel smoke test; `integration_test/performance_test.dart` seeds 365 days × 2 workouts/day and measures startup/Today→Workouts→Progress→Today→Run via `IntegrationTestWidgetsFlutterBinding.watchPerformance`, with `test_driver/integration_test.dart` writing `performance_report.json`. Debug smoke passes on emulator `Medium_Phone_API_37.0`; profile/release AOT (`gen_snapshot.exe`) is blocked on this Windows host by Application Control, so representative profile/release numbers and the native baseline must be recorded on the reference device/CI (D19). | No fabricated comparison numbers: `flutter drive --debug --no-dds` produced JIT/software-emulator timings only and is treated as a functional smoke check. |
 | D49 | 6 | CI `android-release` builds with `--obfuscate --split-debug-info=build/symbols` and uploads the symbols artifact (`if-no-files-found: error`). `NativeStore` applies `PRAGMA busy_timeout = 5000` through `rawQuery(...).use { it.moveToFirst() }` instead of `execSQL` (Android rejects row-returning pragmas via `execSQL`). | Makes release crashes symbolizable in CI and removes a runtime SQLite warning found during integration testing. |
+| D50 | 7 | Added `.github/workflows/flutter-release.yml` (manual dispatch or `v*` tag) producing Android release APK/AAB with separate split-debug symbol dirs plus an unsigned iOS `Runner.app` zip; docs updated to describe the Flutter app as current with the legacy native Android app retained until sign-off; `docs/migration/PARITY.md` records the parity matrix, gaps and manual release tasks. | Produces downloadable release artifacts without storing signing secrets in the repo; signing remains a maintainer task. Local commits stay on `flutter-migration` (no push), so both workflows are marked "not yet observed on GitHub". |
 
 ## Phase 6 implementation notes
 
@@ -117,6 +118,28 @@ complete all phases without pausing for confirmation, so every open question in
 - Gallery: `DesignSystemGalleryScreen`/`DesignSystemGalleryApp`; goldens for
   ring, nav, rows, charts and the first showcase viewport.
 - 23 behaviour tests + 5 golden tests added; full suite = 192 tests passing.
+
+## Phase 7 implementation notes
+
+- `docs/migration/PARITY.md` contains the feature/verification matrix,
+  intentional platform differences (iOS app-open steps, no HealthKit/Health
+  Connect, hidden iOS battery action, legacy v1→v2 not ported), gaps/risks,
+  manual release tasks and evidence index. Sign-off status: code-level parity
+  passes; release/profile performance vs native baseline, macOS/iOS build,
+  physical-device checks, real installed-APK upgrade and release signing remain
+  **NOT RUN** and documented as manual gates.
+- `.github/workflows/flutter-release.yml` builds release APK + AAB with split
+  debug symbols (separate symbol directories per artifact) and archives an
+  unsigned iOS `Runner.app`; it does not publish to any store and contains no
+  signing secrets.
+- Legacy docs updated in place: `README.md`, `CHANGELOG.md` (new),
+  `docs/architecture.md`, `docs/setup.md`, `docs/testing.md`,
+  `docs/limitations.md`, `docs/database.md`, `docs/ui-design.md`,
+  `CONTRIBUTING.md`, `PRIVACY.md` (now covers iOS permissions/privacy manifest
+  and shared Android/iOS storage behavior). The original native app/benchmark
+  code and `android-ci.yml` are retained, as required by D1.
+- No source code changed in Phase 7; only docs, parity report and the release
+  workflow were added/updated.
 
 ## Open questions — adopted assumptions (from INVENTORY §10)
 

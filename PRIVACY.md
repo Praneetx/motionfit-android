@@ -5,14 +5,15 @@
 > compliance with GDPR, CCPA or any other regulation. Have it reviewed before you
 > publish the app or attach it to a store listing.
 
-**Last updated:** 2026-10-27
+**Last updated:** 2026-12-15
 
 ## The short version
 
 Motionfit keeps your fitness data on your device. There is no account, no server and
 no internet permission, so the app cannot send your data anywhere. Automatic step
-tracking and Running are optional and use an on-device foreground service with a local
-notification.
+tracking and Running are optional. On Android they use an on-device foreground service
+with a local notification; on iOS they use Apple's CoreMotion pedometer and local
+notifications while the app is active (there is no background step service).
 
 ## What the app stores on your device
 
@@ -28,7 +29,9 @@ notification.
   step counting is enabled, and whether first-run onboarding was completed.
 
 These are stored in a local SQLite database in the app's private storage
-(`fitness_tracker.db`).
+(`fitness_tracker.db`; on Android under the app's database directory, on iOS under
+Application Support). The Flutter and native Android builds use the same file and
+schema, so an Android in-place upgrade keeps existing data.
 
 ## What the app does not do
 
@@ -49,9 +52,30 @@ These are stored in a local SQLite database in the app's private storage
 | `RECEIVE_BOOT_COMPLETED` | re-schedule the optional daily reminder after a device restart | reminders may not survive a reboot; step tracking is not started by this receiver |
 | `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_HEALTH` | run the optional automatic-tracking / Running service with a visible notification | Android may reject the service; tracking falls back to app-open-only or Running becomes timer-only while the screen is open |
 
-The app requests the step-counter sensor only through `ACTIVITY_RECOGNITION`. It does
-not request location or health-record access. The step-counter sensor is optional and
-declared as not required in the manifest.
+The app requests the step-counter sensor only through `ACTIVITY_RECOGNITION` on
+Android. It does not request location or health-record access. The step-counter sensor
+is optional and declared as not required in the manifest.
+
+On iOS the app requests only:
+
+| Permission / access | Why | If you decline |
+|---|---|---|
+| Motion & Fitness (`NSMotionUsageDescription`, CoreMotion `CMPedometer`) | read step counts while the app is active | automatic counting is unavailable; Running is timer-only; manual entry and workouts still work |
+| Notifications (`UNUserNotificationCenter`) | show the optional reminder and test notification | reminders stay off; in-app reminders still work |
+
+The iOS app privacy manifest (`PrivacyInfo.xcprivacy`) declares no tracking, no
+tracking domains and no collected data. It declares required-reason API use only for
+file timestamps, system boot time, disk space and user defaults. The iOS build has no
+location, health, background-mode or user-tracking declarations.
+
+## Automatic step counting on iOS
+
+Automatic counting on iOS is app-active only: `CMPedometer` historical/live queries
+run while the app or a running session is active, and local notifications handle
+reminders/test notifications. There is no always-on background step service
+equivalent, and the app's status text reports this truthfully rather than claiming
+background active tracking. Running on iOS does not continue live background updates
+when the app is not active.
 
 ## Automatic step counting and the notification
 
@@ -83,17 +107,19 @@ persisted values; downtime after a restart is not added to the timer.
 
 ## Backups
 
-The app allows Android's system backup (`android:allowBackup="true"`). If your device
-backup is enabled, Android itself may include the app's database in your device
+The Android app allows Android's system backup (`android:allowBackup="true"`). If your
+device backup is enabled, Android itself may include the app's database in your device
 backup. That is operating-system behaviour, not something Motionfit uploads. You can
-turn device backup off in your system settings.
+turn device backup off in your system settings. On iOS, device/iCloud backups are
+controlled by the operating system and your device backup settings; the app itself
+makes no network requests.
 
 ## Deleting your data
 
 * Use **Settings → Clear all local data** inside the app. This permanently deletes all
   step records, workouts and any in-progress Running session, and resets goals,
   reminders, automatic-tracking and onboarding settings to their defaults.
-* Uninstalling the app, or clearing its storage in Android settings, also removes the
+* Uninstalling the app, or clearing its storage in system settings, also removes the
   database.
 
 ## Children

@@ -1,7 +1,51 @@
 # Known limitations
 
-Motionfit is a working V2 app (`2.0.0`), but it is not a production release. The
-limitations below are known and deliberate unless stated otherwise.
+Motionfit is a working app (`2.0.0+3` Flutter + drift migration; legacy native
+Android `2.0.0` retained), but it is not a production release. The limitations
+below are known and deliberate unless stated otherwise. The Flutter app shares
+the same SQLite data model and Android foreground-service behavior as the native
+app, so the Android limitations in the sections below apply to both apps.
+
+## Flutter migration / cross-platform limitations
+
+* **iOS automatic tracking is app-active only.** iOS has no always-on hardware
+  step-counter foreground service equivalent. `CMPedometer` historical/live
+  queries and local notifications work while the app/session is active; Settings
+  and Steps show the truthful app-active/unavailable status and never claim
+  background active tracking. No `UIBackgroundModes` or location/health keys are
+  declared.
+* **No HealthKit or Health Connect integration.** The native app had none, and
+  none was added (it would introduce new permissions and data types). This is a
+  deliberate parity decision, not a regression.
+* **iOS battery settings action is hidden.** There is no per-app battery
+  optimisation screen on iOS; notification settings opens the iOS app settings
+  page.
+* **Legacy v1→v2 database migration is not ported.** The released native schema
+  is v3; drift opens native v3 files unchanged, preserves `user_version = 3` and
+  `room_master_table`, and rejects unknown schema versions explicitly. Future
+  schema changes start at v4 with a drift migration and schema test.
+* **Release/profile performance vs native baseline is not yet measured.** The
+  365-day performance harness exists and passes in debug on the API 37 emulator,
+  but debug JIT/software-rendering timings are not comparable. Profile/release
+  numbers must be captured on the reference device (INVENTORY §9) alongside the
+  native baseline.
+* **Release signing is not configured.** Android release currently uses the
+  template debug signing key; iOS release builds are unsigned. Do not publish
+  artifacts until a keystore/signing configuration and iOS signing credentials
+  are added outside the repository.
+* **Unverified on hardware/CI:** macOS iOS compile/run, physical Android/iOS
+  devices, real sensor accuracy, notifications/FGS, reboot/process death, OEM
+  battery policies, a real installed native→Flutter APK upgrade, TalkBack/VoiceOver
+  and RTL/localisation remain **NOT RUN** (see `docs/migration/PARITY.md`).
+* **Legacy native Android code (`app/`, `benchmark/`)** is intentionally retained
+  until maintainer sign-off and removal in a separate change.
+* **Screenshots** under `docs/screenshots/` are from native 2.0.0; recapture them
+  from the Flutter build before store submission.
+* **No data export/backup, encryption, accounts, cloud sync, GPS/location,
+  distance, pace, routes, calories or dark mode** — unchanged from native.
+
+The sections below describe the retained native Android app and remain accurate
+for the shared Android behavior and legacy code.
 
 ## Local-only storage
 

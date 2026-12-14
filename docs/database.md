@@ -1,13 +1,34 @@
 # Database
 
-Motionfit stores everything in one local SQLite database, **`fitness_tracker.db`**,
-opened by Room through `MotionfitDatabase`. The schema is **version 3**; the original
-hand-written version-2 file is upgraded in place by a tested migration. Room cannot
-express SQL `CHECK` constraints, so version 3 enforces the same rules in the
-repositories instead (validation runs before every write).
+Motionfit stores everything in one local SQLite database, **`fitness_tracker.db`**.
+The Flutter + drift app and the retained native Android app both open the same
+file with the **version 3** schema and identical table/column/index names.
 
-Table and column names are defined once in
-`io.github.praneetx.motionfit.database.DatabaseContract`.
+* **Flutter app (current):** `MotionfitDatabase` in
+  `flutter/lib/core/db/database.dart` (`drift 2.36`, `schemaVersion = 3`).
+  Fresh installs create the five tables/indexes, default goal/settings rows and
+  the Room `room_master_table` identity (`7a04fc733095f299376a3ae782a034f5`), and
+  leave `user_version = 3`. Existing native v3 files are opened without altering
+  schema or data. `onUpgrade` throws an explicit unsupported-version error;
+  future schema changes must add version 4 with a drift migration and generated
+  schema tests. The schema dump is `flutter/drift_schemas/drift_schema_v3.json`,
+  generated migration helpers live in `flutter/test/generated_migrations/`, and
+  `flutter/test/core/db/room_v3_compatibility_test.dart` opens a committed
+  Room-created v3 fixture (`flutter/test/fixtures/room_v3_fitness_tracker.db`) to
+  verify data, `user_version` and `room_master_table` survival.
+* **Android native bridge:** `NativeStore` in
+  `flutter/android/app/src/main/kotlin/io/github/praneetx/motionfit/data/`
+  opens the same file via `getDatabasePath` and creates the same v3 schema for
+  fresh installs; the dart side and the Android service share the file (WAL/busy
+  timeout handling).
+* **Legacy native app (reference):** Room through `MotionfitDatabase`, schema
+  version 3; the original hand-written version-2 file is upgraded in place by a
+  tested migration. Room cannot express SQL `CHECK` constraints, so version 3
+  enforces the same rules in the repositories instead (validation runs before
+  every write).
+
+Table and column names are defined in Room's `DatabaseContract` and mirrored in
+Flutter's `db_constants.dart` / drift tables.
 
 > The database file name and table names are intentionally independent of the Java
 > package, so renaming the app or its package does not change the schema or lose data.

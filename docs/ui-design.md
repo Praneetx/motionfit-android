@@ -5,6 +5,35 @@ brand accent, a sage canvas, near-black ink surfaces, very heavy display type an
 generously rounded white cards. V2 keeps that language and adds Running, a dedicated
 Steps detail screen and stronger layout resilience.
 
+## Flutter implementation (current)
+
+The Flutter app (`flutter/lib/`) reproduces the same tokens and components as a
+`ThemeExtension` design system and reusable widgets:
+
+* Tokens: `flutter/lib/core/theme/wise_colors.dart`,
+  `wise_dimens.dart`, `wise_typography.dart`, `wise_tokens.dart`,
+  `wise_theme.dart` (`motionfitTheme()`). Palette values, Inter fonts,
+  spacing/radii, light theme, surface-contrast elevation and no shadows match
+  the native table below.
+* Widgets: `flutter/lib/shared/widgets/` — `WiseCard`/`StatCard`,
+  `WiseButton` (+ primary/secondary/tertiary/destructive), `WiseTextField`,
+  `WiseDropdownField`, `WiseSwitchRow`, `SectionHeader`, `EmptyState`,
+  `GoalProgressBar`, `StepRing`, `WiseBarChart`/`WiseLineChart`,
+  `StepHistoryRow`, `WorkoutRow`, `FloatingNavBar`, plus motion helpers honoring
+  `MediaQuery.disableAnimations` and reduced-motion system scale.
+* Components mirror the native contracts (48dp targets, semantic labels, animated
+  progress/ring/nav). Icons use equivalent Material glyphs from `material_ui`
+  instead of copying Android vector drawables; the native vectors are themselves
+  Material icons.
+* Strings are centralised in `flutter/lib/core/strings.dart` (English-only, same
+  copy as native `strings.xml`; `intl` with `Locale.US` formatting).
+* Gallery/widgetbook: `flutter/lib/shared/gallery/design_system_gallery.dart`.
+  Behaviour tests: `flutter/test/shared/design_system_test.dart`; golden tests
+  tagged `golden` under `flutter/test/shared/design_system_golden_test.dart`.
+
+The sections below describe the legacy native Android resource names, which the
+Flutter tokens mirror.
+
 ## Palette
 
 Defined in `res/values/colors.xml`.
