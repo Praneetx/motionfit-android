@@ -432,6 +432,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       _AutoStepsCard(
                         enabled: settings.isAutoStepsEnabled,
                         status: tracking,
+                        showBattery:
+                            Theme.of(context).platform != TargetPlatform.iOS,
                         onToggle: _onAutoStepsChange,
                         onAllowActivity: _onAllowActivity,
                         onAllowNotifications: _onAllowNotifications,
@@ -521,6 +523,7 @@ class _AutoStepsCard extends StatelessWidget {
   const _AutoStepsCard({
     required this.enabled,
     required this.status,
+    required this.showBattery,
     required this.onToggle,
     required this.onAllowActivity,
     required this.onAllowNotifications,
@@ -529,6 +532,7 @@ class _AutoStepsCard extends StatelessWidget {
 
   final bool enabled;
   final _SettingsTrackingUi status;
+  final bool showBattery;
   final ValueChanged<bool> onToggle;
   final VoidCallback onAllowActivity;
   final VoidCallback onAllowNotifications;
@@ -588,24 +592,25 @@ class _AutoStepsCard extends StatelessWidget {
                 onPressed: onAllowNotifications,
               ),
             ),
-          Padding(
-            padding: const EdgeInsets.only(top: WiseDimens.spaceSm),
-            child: TextButton(
-              key: const ValueKey<String>('settings_battery'),
-              onPressed: onBatterySettings,
-              style: TextButton.styleFrom(
-                foregroundColor: WiseColors.ink,
-                minimumSize: const Size.fromHeight(WiseDimens.touchMin),
-                padding: const EdgeInsets.symmetric(
-                  vertical: WiseDimens.spaceMd,
+          if (showBattery)
+            Padding(
+              padding: const EdgeInsets.only(top: WiseDimens.spaceSm),
+              child: TextButton(
+                key: const ValueKey<String>('settings_battery'),
+                onPressed: onBatterySettings,
+                style: TextButton.styleFrom(
+                  foregroundColor: WiseColors.ink,
+                  minimumSize: const Size.fromHeight(WiseDimens.touchMin),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: WiseDimens.spaceMd,
+                  ),
+                ),
+                child: Text(
+                  AppStrings.settingsAutoBatterySettings,
+                  style: WiseType.label.copyWith(color: WiseColors.ink),
                 ),
               ),
-              child: Text(
-                AppStrings.settingsAutoBatterySettings,
-                style: WiseType.label.copyWith(color: WiseColors.ink),
-              ),
             ),
-          ),
           const Padding(
             padding: EdgeInsets.only(top: WiseDimens.spaceMd),
             child: Text(AppStrings.settingsAutoLimits, style: WiseType.caption),

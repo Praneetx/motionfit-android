@@ -21,9 +21,23 @@ class TrackingStatusInfo {
 
 enum TrackingPermissionResult { granted, denied }
 
+/// Navigation target delivered by a notification or launch intent.
+enum LaunchTarget { run, workouts, progress, workout }
+
+class LaunchRequest {
+  const LaunchRequest({
+    required this.target,
+    this.confirmStop = false,
+    this.workoutId,
+  });
+
+  final LaunchTarget target;
+  final bool confirmStop;
+  final int? workoutId;
+}
+
 /// Platform-backed capabilities used by the Steps, Settings, Onboarding and
-/// Run screens. Android/iOS implementations arrive in Phase 5; the local
-/// fallback keeps every screen functional without native services.
+/// Run screens.
 abstract class PlatformServices {
   Future<TrackingStatusInfo> trackingStatus();
 
@@ -56,6 +70,11 @@ abstract class PlatformServices {
   Future<bool> showTestNotification();
 
   Future<void> setKeepScreenOn(bool enabled);
+
+  Stream<void> get stepsChanges => const Stream<void>.empty();
+
+  Stream<LaunchRequest> get launchRequests =>
+      const Stream<LaunchRequest>.empty();
 }
 
 /// Result of the exactly-once finish transaction.

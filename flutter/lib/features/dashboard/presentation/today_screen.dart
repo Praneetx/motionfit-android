@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart' hide DateUtils;
 
+import '../../../core/providers.dart';
 import '../../../core/resume_listener.dart';
 import '../../../core/strings.dart';
 import '../../../core/theme/wise_colors.dart';
@@ -50,11 +53,20 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   bool _started = false;
   bool _onboardingRequested = false;
   late final NavReturnNotifier _navReturn;
+  StreamSubscription<void>? _stepsSubscription;
 
   @override
   void initState() {
     super.initState();
     _navReturn = ref.read(navReturnProvider)..addListener(_onReturned);
+    _stepsSubscription = ref
+        .read(platformServicesProvider)
+        .stepsChanges
+        .listen((_) {
+          if (_started && mounted) {
+            ref.read(dashboardControllerProvider.notifier).load(_selectedDate);
+          }
+        });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _started) {
         return;
@@ -66,6 +78,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
 
   @override
   void dispose() {
+    _stepsSubscription?.cancel();
     _navReturn.removeListener(_onReturned);
     super.dispose();
   }

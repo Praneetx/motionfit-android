@@ -49,6 +49,13 @@ complete all phases without pausing for confirmation, so every open question in
 | D35 | 4 | Today triggers onboarding at most once per screen instance (`_onboardingRequested` guard). | Prevents repeated pushes while the dashboard reloads with `onboarding_completed` still false after returning from onboarding. |
 | D36 | 4 | `AppStrings.runningStopSteps(String steps)` receives `FormatUtils.intText`-formatted step counts so English copy stays `"<steps> steps"` verbatim. | Matches native `%1$s steps` formatting with grouped digits. |
 | D37 | 4 | App root is `MotionfitApp` (`ConsumerWidget`) using `MaterialApp.router(routerConfig: ref.watch(routerProvider))`; the router is disposed with its provider container. | Enables typed navigation and test overrides; no networking/analytics/crash/ads packages were added. |
+| D38 | 5 | The Android Kotlin tracking service, receivers, notification helper, pure logic and models live in `flutter/android/app/src/main/kotlin/io/github/praneetx/motionfit/`; Hilt/Room are replaced by a self-contained `NativeStore` (SQLite, same v3 tables/indexes/`room_master_table`, `busy_timeout`) plus repository adapters with the native contracts. | The service/receivers run outside the Flutter isolate and must keep working without Hilt. The existing file schema/version is never altered on open, so native installs upgrade in place. |
+| D39 | 5 | Android `MainActivity` implements the single `/platform` MethodChannel (`getDatabasePath`, tracking status/refresh/stop/permissions, notifications, reminders, settings links, keep-screen-on and `running*` commands) and `/events` EventChannel (`tracking`, `steps`, `running` snapshots, `navigation` from legacy extras). Navigation events map to go_router locations in `MotionfitApp` (`/run?confirmStop=true`, `/workouts`, `/progress`, `/workout?workoutId=`). | Preserves native notification actions/intent extras (D10) and gives Dart one subscription-based bridge; legacy `MainActivity` extras are read on launch and `onNewIntent`. |
+| D40 | 5 | `MainActivity` binds `ActivityTrackingService` with `BIND_AUTO_CREATE` and queues Running commands until connected; `ActivityTrackingService.currentRunningSnapshot` gives a truthful fallback snapshot when no instance is bound. Permission callbacks refresh tracking before answering. | Matches native `RunningViewModel` service binding while keeping the Flutter host thin; running starts still call `startForeground`-backed keep-alive inside the service. |
+| D41 | 5 | Dart selects native services through `nativePlatformEnabledProvider`, overridden only in `main()` on Android/iOS; tests and desktop previews keep `LocalPlatformServices`/`LocalRunningTracker`. Android uses `NativeRunningTracker`; iOS uses `LocalRunningTracker` with `PedometerStepSource` (CMPedometer steps today) and `NativePlatformServices` resolves tracking mode locally against settings (app-open-only per D15) and calibrates through `StepsRepository`. | Keeps every existing widget/unit test hermetic and satisfies D15: iOS never claims background active tracking. |
+| D42 | 5 | iOS bridge lives in `ios/Runner/AppDelegate.swift` (`PlatformBridge` on `engineBridge.applicationRegistrar.messenger()`): CoreMotion authorization/steps, `UNUserNotificationCenter` permissions/reminder calendar trigger/test notification, app settings link, idle timer, Application Support DB path; Info.plist adds only `NSMotionUsageDescription`. | No location APIs, no background modes and no extra privacy keys (D16). Foreground test notifications display via `UNUserNotificationCenterDelegate`. |
+| D43 | 5 | Settings hides `settings_battery` when the theme platform is iOS (D4); Today and Steps subscribe to a new `stepsChanges` platform event so external native-SQLite step writes refresh the UI. | Keeps platform-specific actions truthful and avoids stale dashboard/step values while the service writes through its own connection. |
+| D44 | 5 | Flutter Android module compiles against `compileSdk 37`, `minSdk 26`, `targetSdk 36` with `androidx.core:core-ktx:1.19.1`, matching the native app. Notification drawables use a minimal `colors.xml` (`ink`, `canvas`) copied in value from the native palette. | `core-ktx 1.19.x` requires compileSdk 37 and the native app already ships the same API range; a minSdk 26/targetSdk 36 parity keeps upgrade and behavior equivalence. |
 
 ## Phase 3 implementation notes
 
@@ -122,3 +129,28 @@ complete all phases without pausing for confirmation, so every open question in
   start/pause/stop/save, stop cancel, interrupted discard, error retry, and a
   tab-navigation/workout-add/run flow. Full suite = 199 tests passing;
   `flutter analyze` clean.
+
+## Phase 5 implementation notes
+
+- Android native layer ported into `flutter/android/app/src/main/kotlin/...`
+  with Hilt/Room removed: `MainActivity` channels, `MotionfitApplication`
+  foreground callbacks, `data/NativeStore`, repository adapters,
+  `services/` (tracking service, receivers, notification helper, reminder
+  scheduler, step sensor), logic/models/utils and notification drawables/strings/colors.
+- `NativeStore.ensureSchema` creates the exact v3 schema/defaults/
+  `room_master_table` only when the five tables are absent; an existing native
+  v3 database is left untouched and opened via `getDatabasePath` on both sides.
+- Dart bridge: `native_protocol.dart` (parsers), `native_platform_services.dart`
+  (single shared EventChannel subscription, method wrappers, launch/steps/running
+  streams), `native_running_tracker.dart` (`NativeRunningTracker`,
+  `PedometerStepSource`); `providers.dart`/`main.dart` select native on mobile;
+  `app.dart` routes launch/navigation events through go_router.
+- iOS `AppDelegate.swift` implements the channel via CoreMotion,
+  `UNUserNotificationCenter`, settings links and idle timer;
+  `NSMotionUsageDescription` added; battery settings button hidden on iOS.
+- Android debug APK builds with `compileSdk 37`. The main manifest declares
+  only the local notification/activity-recognition/boot/foreground-service
+  permissions and no `INTERNET`; the Flutter template's debug/profile overlays
+  still add `INTERNET` for hot reload and VM-service tooling only (release
+  manifest is checked in Phase 6/7). `flutter analyze` clean; platform bridge
+  unit tests added (7) and full suite = 206 tests passing.

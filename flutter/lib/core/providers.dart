@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../features/dashboard/data/dashboard_repository.dart';
@@ -10,6 +11,8 @@ import '../features/steps/data/steps_repository.dart';
 import '../features/workouts/data/workout_repository.dart';
 import '../platform/local_platform_services.dart';
 import '../platform/local_running_tracker.dart';
+import '../platform/native_platform_services.dart';
+import '../platform/native_running_tracker.dart';
 import '../platform/platform_services.dart';
 import 'db/database.dart';
 import 'db/database_connection.dart';
@@ -62,7 +65,20 @@ final dashboardRepositoryProvider = Provider<DashboardRepository>((Ref ref) {
   );
 });
 
+/// Overridden in `main()` on Android/iOS so screens talk to the native bridge;
+/// unit and widget tests keep the local fallback.
+final nativePlatformEnabledProvider = Provider<bool>((Ref ref) => false);
+
 final platformServicesProvider = Provider<PlatformServices>((Ref ref) {
+  if (ref.watch(nativePlatformEnabledProvider)) {
+    final services = NativePlatformServices(
+      settingsRepository: ref.watch(settingsRepositoryProvider),
+      stepsRepository: ref.watch(stepsRepositoryProvider),
+      isIos: defaultTargetPlatform == TargetPlatform.iOS,
+    );
+    ref.onDispose(services.dispose);
+    return services;
+  }
   return LocalPlatformServices(
     settingsRepository: ref.watch(settingsRepositoryProvider),
     stepsRepository: ref.watch(stepsRepositoryProvider),
@@ -74,8 +90,26 @@ final stepCounterSourceProvider = Provider<StepCounterSource>((Ref ref) {
 });
 
 final runningTrackerProvider = Provider<RunningTracker>((Ref ref) {
+  final repository = ref.watch(runningSessionRepositoryProvider);
+  if (ref.watch(nativePlatformEnabledProvider)) {
+    final platform = ref.watch(platformServicesProvider);
+    if (platform is NativePlatformServices) {
+      if (defaultTargetPlatform == TargetPlatform.android) {
+        return NativeRunningTracker(
+          channel: platform.channel,
+          snapshots: platform.runningSnapshots,
+        );
+      }
+      final tracker = LocalRunningTracker(
+        repository: repository,
+        stepSource: PedometerStepSource(platform.channel),
+      );
+      ref.onDispose(tracker.dispose);
+      return tracker;
+    }
+  }
   final tracker = LocalRunningTracker(
-    repository: ref.watch(runningSessionRepositoryProvider),
+    repository: repository,
     stepSource: ref.watch(stepCounterSourceProvider),
   );
   ref.onDispose(tracker.dispose);

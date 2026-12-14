@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Motionfit</string>
+    <string name="notification_channel_name">Activity reminders</string>
+    <string name="notification_channel_desc">Local reminders to log your daily activity.</string>
+    <string name="notification_title">Time to get active!</string>
+    <string name="notification_text">Open Motionfit and log today’s activity.</string>
+    <string name="notification_test_title">Test reminder</string>
+    <string name="notification_test_text">If you can see this, local notifications work on this device.</string>
+    <string name="tracking_notification_channel_name">Automatic step counting</string>
+    <string name="tracking_notification_channel_desc">Shown while Motionfit counts steps automatically in the background.</string>
+    <string name="tracking_notification_title">Counting your steps</string>
+    <string name="tracking_notification_text">Automatic step counting is on. Tap to open Motionfit.</string>
+    <string name="tracking_notification_public_title">Motionfit</string>
+    <string name="tracking_notification_public_text">Tracking is on.</string>
+    <string name="running_notification_title">Run in progress</string>
+    <string name="running_notification_title_paused">Run paused</string>
+    <string name="running_notification_metrics">%1$s elapsed | %2$s steps</string>
+    <string name="running_notification_steps_unknown">%1$s elapsed | steps unavailable</string>
+    <string name="running_notification_paused_text">Paused | %1$s</string>
+    <string name="action_pause_run">Pause run</string>
+    <string name="action_resume_run">Resume run</string>
+    <string name="action_stop_run">Stop run</string>
+</resources>

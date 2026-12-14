@@ -102,4 +102,11 @@ class LocalPlatformServices implements PlatformServices {
 
   @override
   Future<void> setKeepScreenOn(bool enabled) async {}
+
+  @override
+  Stream<void> get stepsChanges => const Stream<void>.empty();
+
+  @override
+  Stream<LaunchRequest> get launchRequests =>
+      const Stream<LaunchRequest>.empty();
 }

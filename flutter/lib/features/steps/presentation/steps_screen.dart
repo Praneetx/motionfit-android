@@ -84,6 +84,7 @@ class _StepsScreenState extends ConsumerState<StepsScreen> {
       : DateUtils.todayIso();
   TrackingStatusInfo? _status;
   StreamSubscription<void>? _statusSubscription;
+  StreamSubscription<void>? _stepsSubscription;
   bool _dialogOpen = false;
 
   @override
@@ -96,15 +97,19 @@ class _StepsScreenState extends ConsumerState<StepsScreen> {
       ref.read(stepsControllerProvider.notifier).load(_selectedDate);
       unawaited(_refreshStatus());
     });
-    _statusSubscription = ref
-        .read(platformServicesProvider)
-        .trackingStatusChanges()
-        .listen((_) => _reloadFromPlatform());
+    final platform = ref.read(platformServicesProvider);
+    _statusSubscription = platform.trackingStatusChanges().listen(
+      (_) => _reloadFromPlatform(),
+    );
+    _stepsSubscription = platform.stepsChanges.listen(
+      (_) => _reloadFromPlatform(),
+    );
   }
 
   @override
   void dispose() {
     _statusSubscription?.cancel();
+    _stepsSubscription?.cancel();
     super.dispose();
   }
 
