@@ -32,6 +32,11 @@ complete all phases without pausing for confirmation, so every open question in
 | D18 | 1 | "Clear all local data" keeps native semantics: delete daily steps, workouts, running session, reset goals to defaults (8000/30/now), reset all five settings keys to defaults (including `onboarding_completed=false`), cancel reminders, stop tracking service, delete `tracking_status` prefs. | Exact behavioural parity; onboarding is shown again after clearing. |
 | D19 | 1 | Reference performance device is the Android emulator API 36, 1080×2400 60 Hz for automated checks, plus manual mid-range hardware; iOS build only on CI macOS (no local iOS toolchain on Windows). | Hosted runners have no device/emulator; "compiled" is never reported as "passed". |
 | D20 | 1 | Legacy docs (`README`, `docs/architecture.md`, `CONTRIBUTING.md`, `docs/ui-design.md`) are updated in Phase 7; during migration all new notes live under `docs/migration/`. | Avoids churn while both apps coexist. |
+| D21 | 2 | drift DAOs use raw SQL with the exact Room v3 table, column and index names (index names preserved) and typed `Variable` bindings. Row mappings mirror the native `toModel`/`toEntity` mappers, including trimming workout type/notes and dropping blank notes. | Guarantees the generated drift schema matches the Room v3 schema byte-for-byte in structure and keeps SQL semantics identical for conditional step writes. |
+| D22 | 2 | Schema artifacts committed: `flutter/drift_schemas/drift_schema_v3.json` (drift dump) and `flutter/test/generated_migrations/` (drift schema test helper). Tests verify the drift schema matches the dump, and `flutter/test/core/db/room_v3_compatibility_test.dart` opens a committed Room-created database fixture (`flutter/test/fixtures/room_v3_fitness_tracker.db`, un-ignored in `.gitignore`) to prove data, `user_version = 3` and the `room_master_table` hash survive. | Locks the v3 contract and gives v4+ a ready migration-test harness. Fixture is reproducible via `flutter/tool/generate_room_v3_fixture.py` from the native `3.json`. |
+| D23 | 2 | `MotionfitDatabase` creates the five tables + indexes, writes `room_master_table` (42, native identity hash) and seeds the default goal/settings with `INSERT OR IGNORE` for fresh installs only; `onUpgrade` throws an explicit unsupported-version error because only v3 exists in the field. | Fresh installs look identical to Room-created files; existing files are never rewritten on open. Future schema changes must add version 4 and a migration. |
+| D24 | 2 | Repository ports keep the native public contract: exact validation and error strings, "best-effort" vs strict (`load*Result`, `getDaySummary` vs `loadDaySummary`) split, transactional Running finish rollback, and step checkpoint conflict retries. Dart async methods return `Future<OperationResult>` / `Future<LoadResult<T>>`; `WorkoutRepository.insert` reports the generated id through an optional `onInserted` callback and `StepsRepository` exposes `applySensorReadingFrom` / `calibrateFrom` for stale snapshots. | Keeps UI-facing behaviour and error copy identical to native; `Workout`/`DailySteps` are immutable in Dart. |
+| D25 | 2 | On Windows hosts where Application Control blocks `gen_snapshot.exe`, run codegen locally with `dart run build_runner build --force-jit`; Linux/macOS CI keeps the default AOT builder. Generated files are committed so CI does not run build_runner. | Purely a local tooling workaround; no project or CI behaviour change. |
 
 ## Open questions — adopted assumptions (from INVENTORY §10)
 
@@ -53,3 +58,13 @@ complete all phases without pausing for confirmation, so every open question in
 14. iOS 15.0 minimum → D3.
 15. Commits stay local on `flutter-migration`; nothing is pushed to `main` or
     any remote as part of this migration.
+
+## Phase 2 implementation notes
+
+- Data layer lives under `flutter/lib/core/db/` and `flutter/lib/features/<feature>/{domain,data}/`.
+- Pure logic/util ports are covered by 95 Dart tests mirroring the 95 native
+  JUnit tests (step engine, cadence tracker, running clock/controller,
+  activity/goal calculators, workout duration, tracking mode resolver,
+  date/format/validation utils, load/operation results).
+- Repository tests run against in-memory drift databases; the Room v3 fixture
+  test runs against a real file copy to verify in-place upgrade compatibility.

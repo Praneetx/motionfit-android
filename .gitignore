@@ -32,6 +32,7 @@ keystore.properties
 *.db
 *.db-journal
 *.sqlite
+!flutter/test/fixtures/room_v3_fitness_tracker.db
 
 # ---- Local agent/tooling output ----
 .taste-skill/
