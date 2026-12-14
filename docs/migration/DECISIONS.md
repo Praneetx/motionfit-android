@@ -56,6 +56,50 @@ complete all phases without pausing for confirmation, so every open question in
 | D42 | 5 | iOS bridge lives in `ios/Runner/AppDelegate.swift` (`PlatformBridge` on `engineBridge.applicationRegistrar.messenger()`): CoreMotion authorization/steps, `UNUserNotificationCenter` permissions/reminder calendar trigger/test notification, app settings link, idle timer, Application Support DB path; Info.plist adds only `NSMotionUsageDescription`. | No location APIs, no background modes and no extra privacy keys (D16). Foreground test notifications display via `UNUserNotificationCenterDelegate`. |
 | D43 | 5 | Settings hides `settings_battery` when the theme platform is iOS (D4); Today and Steps subscribe to a new `stepsChanges` platform event so external native-SQLite step writes refresh the UI. | Keeps platform-specific actions truthful and avoids stale dashboard/step values while the service writes through its own connection. |
 | D44 | 5 | Flutter Android module compiles against `compileSdk 37`, `minSdk 26`, `targetSdk 36` with `androidx.core:core-ktx:1.19.1`, matching the native app. Notification drawables use a minimal `colors.xml` (`ink`, `canvas`) copied in value from the native palette. | `core-ktx 1.19.x` requires compileSdk 37 and the native app already ships the same API range; a minSdk 26/targetSdk 36 parity keeps upgrade and behavior equivalence. |
+| D45 | 6 | Android release keeps the template debug signing config (no keystore added to the repo) and explicitly enables R8 `isMinifyEnabled`/`isShrinkResources`; `android/app/proguard-rules.pro` keeps the manifest components/bridge (`io.github.praneetx.motionfit.**`) and annotations. `tool/check_release_manifest.sh` audits every merged release manifest for network/location permissions. | Release signing and keystores remain a maintainer manual task; the Flutter Gradle plugin already enables minify/shrink for release, explicit flags make it non-silent and app rules keep framework-instantiated classes intact. |
+| D46 | 6 | iOS app privacy is declared in `ios/Runner/PrivacyInfo.xcprivacy` (added to Runner target resources): no tracking, no tracking domains, no collected data, and required-reason API categories for file timestamp (`C617.1`), system boot time (`35F9.1`), disk space (`E174.1`) and user defaults (`CA92.1`). `Info.plist` keeps only `NSMotionUsageDescription`; `tool/audit_dependencies.sh` now audits transitive production packages (`dart pub deps --no-dev`), Android main-manifest permissions and both iOS privacy files. | Matches the offline-only privacy contract without adding HealthKit/location/background modes (D8, D15, D16). |
+| D47 | 6 | `MotionfitApp` routes launch/navigation requests immediately when the scheduler is idle and via a post-frame callback otherwise; regression tests cover launch routing and `/events` stream parsing. | `addPostFrameCallback` does not schedule a frame, so launch navigation delivered while idle could sit unprocessed until unrelated UI activity. |
+| D48 | 6 | Integration tests: `integration_test/app_test.dart` runs a deterministic full UI flow plus a native platform-channel smoke test; `integration_test/performance_test.dart` seeds 365 days × 2 workouts/day and measures startup/Today→Workouts→Progress→Today→Run via `IntegrationTestWidgetsFlutterBinding.watchPerformance`, with `test_driver/integration_test.dart` writing `performance_report.json`. Debug smoke passes on emulator `Medium_Phone_API_37.0`; profile/release AOT (`gen_snapshot.exe`) is blocked on this Windows host by Application Control, so representative profile/release numbers and the native baseline must be recorded on the reference device/CI (D19). | No fabricated comparison numbers: `flutter drive --debug --no-dds` produced JIT/software-emulator timings only and is treated as a functional smoke check. |
+| D49 | 6 | CI `android-release` builds with `--obfuscate --split-debug-info=build/symbols` and uploads the symbols artifact (`if-no-files-found: error`). `NativeStore` applies `PRAGMA busy_timeout = 5000` through `rawQuery(...).use { it.moveToFirst() }` instead of `execSQL` (Android rejects row-returning pragmas via `execSQL`). | Makes release crashes symbolizable in CI and removes a runtime SQLite warning found during integration testing. |
+
+## Phase 6 implementation notes
+
+- **Privacy / dependency audit:** `bash tool/audit_dependencies.sh` passes:
+  no banned direct or transitive production packages, Android main manifest has
+  no `INTERNET`/network/location permissions, `PrivacyInfo.xcprivacy` declares
+  no tracking/collection with reason codes, and `Info.plist` has only
+  `NSMotionUsageDescription` (no location/user-tracking/health/background modes).
+- **Release hardening:** explicit R8 shrink flags + `proguard-rules.pro`;
+  `bash tool/check_release_manifest.sh` passes on the generated merged release
+  manifests (only activity-recognition, foreground-service, POST_NOTIFICATIONS,
+  boot-completed and internal signature permissions). Local release/profile AOT
+  builds fail before packaging because Windows Application Control blocks
+  `gen_snapshot.exe`/`font-subset.exe`; this is a host policy restriction, not
+  a project error. Release APK verification is covered by the Linux CI job.
+- **iOS:** `PrivacyInfo.xcprivacy` added to `project.pbxproj` resources and
+  validated as XML; iOS compilation still requires macOS CI.
+- **Bug fixes found by Phase 6 testing:** launch/navigation events are now
+  routed even when the Flutter scheduler is idle (D47); Android `NativeStore`
+  now applies `busy_timeout` via `rawQuery` (D49).
+- **Tests:** widget tests for launch routing, `/events` stream parsing
+  (`launchRequests`, `stepsChanges`, `runningSnapshots`) and iOS battery-action
+  visibility added; total unit/widget/widget-golden suite = 210 passing on this
+  host. `flutter analyze` clean.
+- **Integration smoke (emulator `Medium_Phone_API_37.0`, API 37):**
+  `flutter test integration_test/app_test.dart -d emulator-5554` passes
+  (`+2: All tests passed!`), covering onboarding/tabs/workout creation/run flow
+  and native MethodChannel queries (`getDatabasePath`, tracking status,
+  notifications enabled).
+- **Performance harness:** `flutter drive --debug --no-dds -d emulator-5554
+  --driver=test_driver/integration_test.dart
+  --target=integration_test/performance_test.dart` passes and writes
+  `flutter/build/performance_report.json` with all five phase reports
+  (`startup_365_day_profile`, `today_to_workouts`, `workouts_to_progress`,
+  `progress_to_today`, `today_to_run`). Debug JIT + software-rendered emulator
+  timings are not comparable to native release and are not used for sign-off.
+  Required manual/CI step: capture `--profile` (or release) metrics on the D19
+  reference device, then compare against the native baseline thresholds in
+  `INVENTORY.md` §9.
 
 ## Phase 3 implementation notes
 

@@ -640,7 +640,7 @@ class NativeStore private constructor(private val db: SQLiteDatabase) {
                 file.parentFile?.mkdirs()
                 val db = SQLiteDatabase.openOrCreateDatabase(file, null)
                 try {
-                    db.execSQL("PRAGMA busy_timeout = 5000")
+                    db.rawQuery("PRAGMA busy_timeout = 5000", null).use { it.moveToFirst() }
                 } catch (e: SQLiteException) {
                     Log.w(TAG, "Could not set busy_timeout", e)
                 }

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/scheduler.dart' show SchedulerPhase;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -35,26 +36,37 @@ class _MotionfitAppState extends ConsumerState<MotionfitApp> {
   }
 
   void _onLaunchRequest(LaunchRequest request) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) {
-        return;
+    final binding = WidgetsBinding.instance;
+    if (binding.schedulerPhase == SchedulerPhase.idle) {
+      _navigateFor(request);
+      return;
+    }
+    binding.addPostFrameCallback((_) {
+      if (mounted) {
+        _navigateFor(request);
       }
-      final String location;
-      switch (request.target) {
-        case LaunchTarget.run:
-          location = request.confirmStop ? '/run?confirmStop=true' : '/run';
-        case LaunchTarget.workouts:
-          location = '/workouts';
-        case LaunchTarget.progress:
-          location = '/progress';
-        case LaunchTarget.workout:
-          final id = request.workoutId;
-          location = id != null && id > 0
-              ? '/workout?workoutId=$id'
-              : '/workouts';
-      }
-      ref.read(routerProvider).go(location);
     });
+  }
+
+  void _navigateFor(LaunchRequest request) {
+    if (!mounted) {
+      return;
+    }
+    final String location;
+    switch (request.target) {
+      case LaunchTarget.run:
+        location = request.confirmStop ? '/run?confirmStop=true' : '/run';
+      case LaunchTarget.workouts:
+        location = '/workouts';
+      case LaunchTarget.progress:
+        location = '/progress';
+      case LaunchTarget.workout:
+        final id = request.workoutId;
+        location = id != null && id > 0
+            ? '/workout?workoutId=$id'
+            : '/workouts';
+    }
+    ref.read(routerProvider).go(location);
   }
 
   @override

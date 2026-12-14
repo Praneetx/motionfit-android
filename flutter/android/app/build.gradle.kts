@@ -33,7 +33,13 @@ android {
         release {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
+            // Release signing is intentionally unchanged during the migration.
             signingConfig = signingConfigs.getByName("debug")
+            // The Flutter Gradle plugin also enables these and adds
+            // flutter_proguard_rules.pro + proguard-rules.pro; keep explicit so
+            // shrinking cannot be silently disabled.
+            isMinifyEnabled = true
+            isShrinkResources = true
         }
     }
 }

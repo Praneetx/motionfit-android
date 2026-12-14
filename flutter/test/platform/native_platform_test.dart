@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:motionfit/features/running/domain/running_session_controller.dart';
@@ -7,6 +9,7 @@ import 'package:motionfit/features/steps/data/steps_repository.dart';
 import 'package:motionfit/platform/native_platform_services.dart';
 import 'package:motionfit/platform/native_protocol.dart';
 import 'package:motionfit/platform/native_running_tracker.dart';
+import 'package:motionfit/platform/platform_services.dart';
 
 import '../support/test_database.dart';
 
@@ -83,8 +86,13 @@ void main() {
           .setMockMethodCallHandler(channel, (MethodCall call) async {
             calls.add(call);
             return switch (call.method) {
-              'runningStart' || 'runningPause' || 'runningResume' ||
-              'runningDiscard' => <String, dynamic>{'ok': true, 'message': null},
+              'runningStart' ||
+              'runningPause' ||
+              'runningResume' ||
+              'runningDiscard' => <String, dynamic>{
+                'ok': true,
+                'message': null,
+              },
               'runningFinish' => <String, dynamic>{
                 'ok': true,
                 'durationMs': 62000,
@@ -105,16 +113,13 @@ void main() {
       expect(finish.ok, isTrue);
       expect(finish.durationMs, 62000);
       expect(finish.stepCount, 123);
-      expect(
-        calls.map((MethodCall call) => call.method).toList(),
-        <String>[
-          'runningStart',
-          'runningPause',
-          'runningResume',
-          'runningDiscard',
-          'runningFinish',
-        ],
-      );
+      expect(calls.map((MethodCall call) => call.method).toList(), <String>[
+        'runningStart',
+        'runningPause',
+        'runningResume',
+        'runningDiscard',
+        'runningFinish',
+      ]);
     });
 
     test('preserves failure messages from the service', () async {
@@ -218,6 +223,76 @@ void main() {
       final info = await services.trackingStatus();
       expect(info.mode, TrackingMode.appOpenOnly);
       expect(info.lastStartResult, TrackingStartResult.notAttempted);
+    });
+
+    test('events expose navigation, steps and running streams', () async {
+      final db = await openTestDatabase();
+      addTearDown(db.close);
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(
+        MethodChannel(events.name),
+        (MethodCall call) async => null,
+      );
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(
+          MethodChannel(events.name),
+          null,
+        ),
+      );
+      final services = NativePlatformServices(
+        settingsRepository: SettingsRepository(db.appSettingsDao),
+        stepsRepository: StepsRepository(db, db.dailyStepsDao),
+        isIos: false,
+        channel: channel,
+        eventChannel: events,
+      );
+      addTearDown(services.dispose);
+      const codec = StandardMethodCodec();
+      Future<void> emit(Map<String, dynamic> event) async {
+        await messenger.handlePlatformMessage(
+          events.name,
+          codec.encodeSuccessEnvelope(event),
+          (ByteData? _) {},
+        );
+      }
+
+      final launchFuture = services.launchRequests.first;
+      await Future<void>.delayed(Duration.zero);
+      await emit(<String, dynamic>{
+        'type': 'navigation',
+        'target': 'run',
+        'confirmStop': true,
+        'workoutId': 7,
+      });
+      final launch = await launchFuture;
+      expect(launch.target, LaunchTarget.run);
+      expect(launch.confirmStop, isTrue);
+      expect(launch.workoutId, 7);
+
+      final stepsFuture = services.stepsChanges.first;
+      await Future<void>.delayed(Duration.zero);
+      await emit(<String, dynamic>{'type': 'steps'});
+      await stepsFuture;
+
+      final runningFuture = services.runningSnapshots.first;
+      await Future<void>.delayed(Duration.zero);
+      await emit(<String, dynamic>{
+        'type': 'running',
+        'snapshot': <String, dynamic>{
+          'status': 'paused',
+          'durationMs': 5000,
+          'stepCount': 12,
+          'cadence': null,
+          'sensorAvailable': true,
+          'foregroundTracking': true,
+          'notificationsAllowed': true,
+          'startedAt': null,
+        },
+      });
+      final snapshot = await runningFuture;
+      expect(snapshot.status, RunningSnapshotStatus.paused);
+      expect(snapshot.stepCount, 12);
     });
   });
 }

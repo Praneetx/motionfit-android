@@ -82,11 +82,18 @@ jobs:
       - name: Install dependencies
         run: flutter pub get --enforce-lockfile
 
-      - name: Build release APK
-        run: flutter build apk --release
+      - name: Build release APK with split debug symbols
+        run: flutter build apk --release --obfuscate --split-debug-info=build/symbols
 
       - name: Verify release manifest has no network or location permissions
         run: bash tool/check_release_manifest.sh
+
+      - name: Upload release debug symbols
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-release-symbols
+          path: flutter/build/symbols/
+          if-no-files-found: error
 
   ios:
     name: iOS build (no codesign)
