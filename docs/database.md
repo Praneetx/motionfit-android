@@ -1,8 +1,8 @@
 # Database
 
 Motionfit stores everything in one local SQLite database, **`fitness_tracker.db`**.
-The Flutter + drift app and the retained native Android app both open the same
-file with the **version 3** schema and identical table/column/index names.
+The Flutter + drift app opens the file with the **version 3** schema and
+identical table/column/index names to the earlier native Android releases.
 
 * **Flutter app (current):** `MotionfitDatabase` in
   `flutter/lib/core/db/database.dart` (`drift 2.36`, `schemaVersion = 3`).
@@ -21,14 +21,14 @@ file with the **version 3** schema and identical table/column/index names.
   opens the same file via `getDatabasePath` and creates the same v3 schema for
   fresh installs; the dart side and the Android service share the file (WAL/busy
   timeout handling).
-* **Legacy native app (reference):** Room through `MotionfitDatabase`, schema
-  version 3; the original hand-written version-2 file is upgraded in place by a
-  tested migration. Room cannot express SQL `CHECK` constraints, so version 3
-  enforces the same rules in the repositories instead (validation runs before
-  every write).
+* **Earlier native app (historical):** used Room through `MotionfitDatabase`,
+  schema version 3; the original hand-written version-2 file was upgraded in
+  place by a tested migration. Room could not express SQL `CHECK` constraints,
+  so version 3 enforces the same rules in the repositories instead (validation
+  runs before every write). The native app was removed in 2.1.0.
 
-Table and column names are defined in Room's `DatabaseContract` and mirrored in
-Flutter's `db_constants.dart` / drift tables.
+Table and column names match Room's `DatabaseContract` and live in Flutter's
+`db_constants.dart` / drift tables.
 
 > The database file name and table names are intentionally independent of the Java
 > package, so renaming the app or its package does not change the schema or lose data.
@@ -204,11 +204,11 @@ setting and running-session row survives. The version-1 → 2 changes (`last_raw
 the earlier hand-written upgrade; version-1 files are not opened by Room (V1 was never
 released).
 
-Coverage lives in
-`app/src/androidTest/java/io/github/praneetx/motionfit/database/RoomMigration2To3Test.java`:
-it builds a genuine version-2 database with the production helper, opens it through
-Room, and asserts `user_version = 3` plus preserved rows, values and indexes.
-`DatabaseMigrationTest.java` keeps the historical helper-based migration checks.
+Coverage on the Flutter side is the Room-created v3 fixture test
+(`flutter/test/core/db/room_v3_compatibility_test.dart` plus the generated drift
+migration helpers). The historical native 2 → 3 migration test lived in
+`app/src/androidTest/java/io/github/praneetx/motionfit/database/RoomMigration2To3Test.java`
+and was removed together with the legacy native app in 2.1.0.
 
 Downgrades are not supported and destroy data; see [limitations.md](limitations.md).
 

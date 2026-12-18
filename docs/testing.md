@@ -20,7 +20,7 @@ matrix are in [`docs/migration/PARITY.md`](migration/PARITY.md).
 | Performance harness (debug smoke) | `flutter drive --debug --no-dds -d emulator-5554 --driver=test_driver/integration_test.dart --target=integration_test/performance_test.dart` | Passed; `build/performance_report.json` written for 5 phases | **PASS (smoke only)** |
 | Release/profile AOT build | `flutter build apk --release --obfuscate --split-debug-info=build/symbols`; `flutter drive --profile ...` | Blocked before packaging by host Application Control policy on `gen_snapshot.exe`/`font-subset.exe` | **NOT RUN (host blocked)** |
 | macOS iOS build | `flutter build ios --release --no-codesign` | requires macOS/Xcode | **NOT RUN** |
-| GitHub Actions workflows | `.github/workflows/flutter-ci.yml`, `flutter-release.yml` | added; not pushed/observed | **NOT RUN** |
+| GitHub Actions workflows | `.github/workflows/flutter-ci.yml`, `flutter-release.yml` | added; not yet observed at the time of this run (see the 2.1.0 release run) | **NOT RUN** |
 | Representative profile/release performance vs native baseline | reference device + native baseline | not measured; debug timings are not comparable | **NOT RUN** |
 | Physical-device sensor/notification/FGS/reboot/OEM checks and installed-APK upgrade | manual device matrix | not performed | **NOT RUN** |
 | iOS runtime checks (CMPedometer, notifications, app-open-only behaviour) | simulator/device | not performed | **NOT RUN** |
@@ -42,8 +42,8 @@ Notes:
 * No emulator sensor, physical device, real notification/FGS, reboot or in-place
   native→Flutter upgrade test has been executed.
 
-The sections below record the legacy native Android test status (historical,
-kept with the retained `app/`/`benchmark/` code).
+The sections below record the legacy native Android test status (historical; the
+native app was removed in 2.1.0).
 
 ## Current status — compose-migration branch (2026-12-05)
 

@@ -44,9 +44,8 @@ guess.
 - Automatic step counting is opt-in and depends on hardware and OS policy
   (`TYPE_STEP_COUNTER` + foreground service on Android; `CMPedometer`
   app-active only on iOS).
-- The Flutter app (`flutter/`, version 2.0.0+3) is the current product on
-  Android and iOS. The legacy native Android app (`app/`, 2.0.0) is kept only
-  until parity sign-off, then removed.
+- The Flutter app (`flutter/`, version 2.1.0+4) is the product on Android and
+  iOS. The legacy native Android app (2.0.0) was removed in 2.1.0.
 
 ## Capabilities and Constraints
 

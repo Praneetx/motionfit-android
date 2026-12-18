@@ -4,24 +4,22 @@ Thanks for helping. Motionfit is a small, fully offline fitness tracker for
 Android and iOS; the rules below exist to keep it private, predictable and safe
 for existing user data.
 
-The current app is the Flutter + drift project in `flutter/`. The legacy native
-Android app in `app/` and `benchmark/` is kept until parity sign-off and is not
-the place for new feature work unless a change must also keep the legacy build
-green.
+The app is the Flutter + drift project in `flutter/`. (The legacy native Android
+app was removed in 2.1.0; notes in `docs/migration/` are a historical record.)
 
 ## Hard constraints
 
 * **No network.** Do not add the `INTERNET` permission, network clients, analytics,
   advertising or crash-reporting SDKs, or any remote push/service dependency.
 * **No location or distance features.** GPS, routes, pace and calorie estimation are
-  deliberately out of scope. HealthKit / Health Connect were not part of the native
-  app and are not added without explicit approval and privacy review.
+  deliberately out of scope. HealthKit / Health Connect are not included without
+  explicit approval and privacy review.
 * **Preserve behaviour and data.** Step checkpoint/delta accounting, manual
   calibration, the truthful tracking status (Active / App-open only / Unavailable /
   Off), monotonic Running timing with pause/resume/recovery, exactly-once workout
   saving and "clear all data" semantics must not change as a side effect.
 * **Existing databases must survive.** `fitness_tracker.db` is schema version 3
-  (Room and drift both open the same file, tables, indexes and `room_master_table`).
+  (same file, tables, indexes and `room_master_table` as earlier native releases).
   Any schema change needs a new version-4 drift migration plus generated schema and
   compatibility tests; never edit an already-shipped migration or bump the version
   on existing files.
@@ -29,12 +27,11 @@ green.
 ## Before you start
 
 Read [docs/setup.md](docs/setup.md) for tool versions and SDK setup,
-[docs/architecture.md](docs/architecture.md) for the Flutter layer boundaries and
-the retained native reference, and
-[docs/migration/PARITY.md](docs/migration/PARITY.md) for what is verified and
-what remains manual. Useful reference material: [docs/database.md](docs/database.md),
-[docs/ui-design.md](docs/ui-design.md), [docs/testing.md](docs/testing.md) and
-[docs/limitations.md](docs/limitations.md).
+[docs/architecture.md](docs/architecture.md) for the Flutter layer boundaries, and
+[docs/migration/PARITY.md](docs/migration/PARITY.md) for the historical parity
+record and remaining manual checks. Useful reference material:
+[docs/database.md](docs/database.md), [docs/ui-design.md](docs/ui-design.md),
+[docs/testing.md](docs/testing.md) and [docs/limitations.md](docs/limitations.md).
 
 ## Build and test gates (Flutter app)
 
@@ -78,45 +75,20 @@ Match the existing style: Wise design tokens instead of ad-hoc colors and sizes,
 48dp touch targets, semantics labels for icon-only controls, and widget keys for
 new interactive UI.
 
-## Legacy native Android gates
-
-The native Android app (`app/`, `benchmark/`) is retained until parity sign-off.
-If you change legacy code, keep its original gates green (`.\gradlew.bat
-:app:assembleDebug`, `:app:testDebugUnitTest`, `:app:lintDebug`,
-`:app:assembleDebugAndroidTest`; Windows example):
-
-```powershell
-$env:JAVA_HOME = 'C:\Program Files\Android\Android Studio\jbr'
-.\gradlew.bat :app:assembleDebug
-.\gradlew.bat :app:testDebugUnitTest
-.\gradlew.bat :app:lintDebug
-.\gradlew.bat :app:assembleDebugAndroidTest
-```
-
-If you touch the benchmark module, also run `.\gradlew.bat :benchmark:assembleBenchmark`.
-Do not add a lint baseline to silence warnings; fix the warning or explain why it is
-acceptable in the pull request.
-
-Instrumented tests (`:app:connectedDebugAndroidTest`) and Macrobenchmark need a device
-or emulator. If you cannot run them, say so explicitly — "compiled" is not "passed".
-
-### Legacy native code layout
-
-* Compose screens: `app/src/main/kotlin/.../ui/screens/<area>/`
-* Shared Compose components and the design tokens: `ui/components/`, `ui/theme/`
-* Hilt ViewModels (StateFlow + SharedFlow events): `viewmodels/`
-* Routes: `ui/navigation/Routes.kt` (type-safe `@Serializable` destinations)
-* Room entities/DAOs/migrations: `database/`; repositories wrap them
-* Pure logic in Kotlin `object`s under `logic/` — cover changes with JVM tests
-* Services, receivers and the legacy Goals screen remain Java under `java/`
-
 ## Tests
 
 * Flutter: add or extend feature tests under `flutter/test/` (logic, repository
   with in-memory drift, controller/widget, schema compatibility); update golden
   tests only on the generation host; add integration coverage for channel flows.
-* Legacy native: add JVM tests for logic changes (`app/src/test/java`) and Compose
-  instrumentation tests under `app/src/androidTest/java`.
+
+## Releases
+
+1. Bump `version` in `flutter/pubspec.yaml` (`X.Y.Z+N`, increasing the Android
+   version code `N`) and move the `CHANGELOG.md` entries under the new version.
+2. Commit on `main`, create an annotated tag `vX.Y.Z` and push both.
+3. The tag triggers `.github/workflows/flutter-release.yml`, which builds the
+   release APK, AAB, split-debug symbols and unsigned iOS archive and publishes
+   them as a GitHub Release.
 
 ## Commits and pull requests
 
@@ -125,7 +97,7 @@ or emulator. If you cannot run them, say so explicitly — "compiled" is not "pa
   `build/`); they are ignored. The only committed database fixture is
   `flutter/test/fixtures/room_v3_fitness_tracker.db`.
 * Do not force-push shared branches. Remote pushes and releases are the maintainer's
-  call; migration commits stay local on `flutter-migration` until approved.
+  call.
 * In the pull request, list what was actually run, what was only compiled and what was
   not run, plus any migration or behaviour notes.
 

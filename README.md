@@ -8,12 +8,10 @@ workouts, run with a timer and live step count, set daily goals, and see how you
 are doing across the day, week and month. Everything is stored on your phone —
 there is no account, no server and no internet permission.
 
-> **Status:** Flutter + drift migration (`2.0.0+3`, versionCode 3) lives in
-> [`flutter/`](flutter/) on branch `flutter-migration` for Android and iOS. The
-> legacy native Android app (`2.0.0`, versionCode 2) remains in [`app/`](app/)
-> and [`benchmark/`](benchmark/) until parity sign-off and a separate cleanup
-> decision. See [`docs/migration/PARITY.md`](docs/migration/PARITY.md) for the
-> parity matrix, gaps and manual release tasks.
+> **Status:** Release **`2.1.0+4`** (versionName `2.1.0`, versionCode 4) — the
+> Flutter + drift app in [`flutter/`](flutter/) for Android and iOS. The legacy
+> native Android app was removed in 2.1.0; the migration record lives in
+> [`docs/migration/`](docs/migration/).
 
 ---
 
@@ -36,13 +34,13 @@ there is no account, no server and no internet permission.
 | Accessibility/layout checks at 360dp and 1.3× font scale | Automated checks cover key screens; full TalkBack/VoiceOver audit is not run |
 | GPS, routes, distance, pace or calorie estimation | **Not included** |
 | Accounts, cloud sync, analytics or network requests | **Not included** |
-| HealthKit / Health Connect integration | **Not included** (not present in the native app) |
+| HealthKit / Health Connect integration | **Not included** |
 
 ## Screenshots
 
 Screenshots in [`docs/screenshots/`](docs/screenshots/) were captured from the
-native 2.0.0 debug build. The Flutter app reproduces the same Wise design system;
-recapture screenshots from the Flutter build before publishing.
+earlier native 2.0.0 build; the Flutter app reproduces the same Wise design
+system. Recapture them from the Flutter build in a future release.
 
 ## Tech stack (Flutter app)
 
@@ -138,24 +136,9 @@ CI workflows:
   analyze/tests/audits/debug + release APK/manifest check; macOS iOS no-codesign
   build.
 * [`.github/workflows/flutter-release.yml`](.github/workflows/flutter-release.yml)
-  — manual/tag workflow attaching release APK, AAB, split-debug symbols and
-  unsigned iOS app archive.
-
-## Legacy native Android app
-
-Native code is kept on this branch until parity sign-off (D1). It still builds
-and tests with the original Gradle setup:
-
-```powershell
-$env:JAVA_HOME = 'C:\Program Files\Android\Android Studio\jbr'   # JDK 17+
-.\gradlew.bat :app:assembleDebug
-.\gradlew.bat :app:testDebugUnitTest
-.\gradlew.bat :app:connectedDebugAndroidTest   # needs a device/emulator
-```
-
-See [`docs/setup.md`](docs/setup.md), [`docs/architecture.md`](docs/architecture.md),
-[`docs/testing.md`](docs/testing.md) and
-[`docs/migration/PARITY.md`](docs/migration/PARITY.md).
+  — tag (`v*`) or manual workflow that uploads release APK, AAB, split-debug
+  symbols and unsigned iOS app archive; on `v*` tags it publishes them as a
+  GitHub Release.
 
 ## Automatic step counting
 
@@ -227,11 +210,9 @@ location, routes, distance, pace or calorie data**.
 │   ├── test_driver/               # integration driver writing performance_report.json
 │   ├── tool/                      # dependency/privacy + release manifest audits
 │   └── drift_schemas/             # v3 schema dump + migration test helper
-├── app/                           # legacy native Android app (kept until sign-off)
-├── benchmark/                     # legacy native macrobenchmark module
-├── .github/workflows/             # flutter-ci, flutter-release, android-ci
+├── .github/workflows/             # flutter-ci, flutter-release
 ├── docs/
-│   ├── migration/                 # INVENTORY.md, DECISIONS.md, PARITY.md
+│   ├── migration/                 # INVENTORY.md, DECISIONS.md, PARITY.md (historical)
 │   ├── architecture.md
 │   ├── database.md
 │   ├── setup.md
@@ -241,7 +222,9 @@ location, routes, distance, pace or calorie data**.
 │   └── v2-spec.md / v2-plan.md
 ├── CHANGELOG.md
 ├── CONTRIBUTING.md
+├── DESIGN.md
 ├── PRIVACY.md
+├── PRODUCT.md
 └── README.md
 ```
 
@@ -264,7 +247,6 @@ Full schema, constraints and migration notes: [docs/database.md](docs/database.m
 
 Everything below is **PLANNED** and not implemented yet.
 
-* PLANNED — run CI workflows on GitHub and record release sign-off.
 * PLANNED — profile/release performance comparison against the native baseline on the
   reference device.
 * PLANNED — physical-device validation on Android and iOS (sensor accuracy,
@@ -276,5 +258,3 @@ Everything below is **PLANNED** and not implemented yet.
 * PLANNED — encrypted local storage.
 * PLANNED — full TalkBack/VoiceOver and localisation/RTL audit.
 * PLANNED — tablet and landscape layouts.
-* PLANNED — remove the legacy native Android app/benchmark/CI after maintainer
-  sign-off.

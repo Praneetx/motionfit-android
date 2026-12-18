@@ -3,7 +3,11 @@
 All notable changes to Motionfit are recorded here. The project uses
 `MAJOR.MINOR.PATCH` version names; Android version codes increase monotonically.
 
-## Unreleased — Flutter + drift migration (`2.0.0+3`, branch `flutter-migration`)
+## 2.1.0 — Flutter + drift release (2026-12-18)
+
+First release of the cross-platform Flutter + drift app (`2.1.0+4`, versionCode 4)
+for Android and iOS. The legacy native Android app is removed in this release and
+the repository is Flutter-only.
 
 ### Added
 
@@ -16,7 +20,10 @@ All notable changes to Motionfit are recorded here. The project uses
   five tables/indexes, `room_master_table`, `user_version = 3`) and Room v3
   fixture test proving data survives opening a native database.
 * Wise design system as Flutter `ThemeExtension` tokens and reusable widgets,
-  gallery and golden tests.
+  gallery and golden tests; glass tokens (`WiseGlassTokens`, `GlassSurface`),
+  `AdaptiveLayout`, `StatusPill` and a refreshed dark palette across screens.
+* Design and product docs `DESIGN.md`, `PRODUCT.md` and the `.impeccable/` audit
+  artifacts.
 * Android Kotlin bridge in `flutter/android`: `MainActivity` Method/EventChannels,
   `ActivityTrackingService` foreground service, receivers, `NativeStore`,
   notifications and legacy intent extras preserved.
@@ -24,25 +31,35 @@ All notable changes to Motionfit are recorded here. The project uses
   settings links, idle timer, `NSMotionUsageDescription` and
   `PrivacyInfo.xcprivacy`.
 * Android integration smoke test, 365-day performance harness and
-  `test_driver/integration_test.dart` report writer.
+  `test_driver/integration_test.dart` report writer; controller, tracker and
+  `GlassSurface` unit/widget tests.
 * CI: `.github/workflows/flutter-ci.yml` (analyze, tests, audits, Android
   debug/release, iOS no-codesign), `.github/workflows/flutter-release.yml`
-  (manual/tag release artifacts + symbols), and privacy/manifest audit scripts
-  `flutter/tool/audit_dependencies.sh` and `flutter/tool/check_release_manifest.sh`.
-* Migration docs: `docs/migration/INVENTORY.md`, `DECISIONS.md`, `PARITY.md`.
+  (tag/manual release artifacts + symbols, and a GitHub Release published from
+  `v*` tags with APK, AAB, symbols and unsigned iOS archive attached), and
+  privacy/manifest audit scripts `flutter/tool/audit_dependencies.sh` and
+  `flutter/tool/check_release_manifest.sh`.
+* Migration docs: `docs/migration/INVENTORY.md`, `DECISIONS.md`, `PARITY.md`
+  (historical record).
 
 ### Changed
 
-* Android version code raised to 3 (`2.0.0+3`) so the Flutter app can upgrade
+* Android version code raised to 4 (`2.1.0+4`) so the Flutter app can upgrade
   in place over native `2.0.0` (versionCode 2) with the same application ID and
   signing key.
 * Release Android build enables explicit R8 minify/resource shrinking with
   `proguard-rules.pro`; release dependency manifest verified free of network and
   location permissions.
-* Docs updated to describe the Flutter app alongside the retained legacy native
-  Android code: `README.md`, `docs/architecture.md`, `docs/setup.md`,
-  `docs/testing.md`, `docs/limitations.md`, `docs/database.md`,
-  `docs/ui-design.md`, `CONTRIBUTING.md`, `PRIVACY.md`.
+* All GitHub Actions workflows pin third-party actions to commit SHAs.
+* Docs updated for the Flutter-only 2.1.0 release: `README.md`,
+  `docs/architecture.md`, `docs/setup.md`, `docs/testing.md`,
+  `docs/limitations.md`, `docs/database.md`, `docs/ui-design.md`,
+  `CONTRIBUTING.md`, `PRIVACY.md`, `PRODUCT.md`.
+
+### Removed
+
+* Legacy native Android app (`app/`, `benchmark/`), root Gradle build files and
+  `.github/workflows/android-ci.yml`.
 
 ### Fixed
 
@@ -58,8 +75,6 @@ All notable changes to Motionfit are recorded here. The project uses
   signing remain manual tasks (see `docs/migration/PARITY.md`).
 * HealthKit / Health Connect are not added; iOS automatic tracking is app-active
   only (no always-on background step service).
-* Legacy native Android app (`app/`, `benchmark/`) is retained until parity
-  sign-off.
 
 ## 2.0.0 — native Android (baseline)
 

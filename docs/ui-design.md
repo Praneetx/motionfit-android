@@ -158,7 +158,7 @@ A custom `FloatingNavBar` shared by the five tab destinations.
    Off/Active/App-open only/Unavailable with colour + text + icon, permission actions,
    battery settings), Reminders (large amber time, change time, blocked notification
    warning, test notification), Local data and a footer with “Everything stays on this
-   device.” plus `Version 2.0.0`.
+   device.” plus `Version 2.1.0`.
 6. **Steps detail** — pushed screen with circular back, title, amber “+” and “Log
    steps” actions, hero card with selected date and large amber total, automatic-
    counting status card with status pill, and step history with the selected date
@@ -209,14 +209,6 @@ A custom `FloatingNavBar` shared by the five tab destinations.
 * **Reduce motion:** the system animator duration scale is checked; when it is 0 the
   count-up, ring fill and slide are skipped and final values appear immediately. The
   Running saving spinner is also hidden at scale 0.
-
-## Legacy native Android app (not restyled)
-
-The Compose app under `Fitness tracker/app/` still uses its light lime/sage
-resource names (`res/values/colors.xml`: `primary #9FE870`, `canvas_soft #E8EBE6`,
-`ink #0E0F0C`, `accent_cyan #0B7FA6`, `accent_orange #B85F14`, etc.) and the older
-24dp-radius light cards. The Flutter redesign above supersedes it for the Flutter
-client only; the native app keeps working unchanged.
 
 ## Notes on scope
 

@@ -30,8 +30,8 @@ notifications while the app is active (there is no background step service).
 
 These are stored in a local SQLite database in the app's private storage
 (`fitness_tracker.db`; on Android under the app's database directory, on iOS under
-Application Support). The Flutter and native Android builds use the same file and
-schema, so an Android in-place upgrade keeps existing data.
+Application Support). The Flutter app uses the same file and schema as the earlier
+native Android releases, so an Android in-place upgrade keeps existing data.
 
 ## What the app does not do
 

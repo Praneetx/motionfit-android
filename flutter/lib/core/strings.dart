@@ -7,7 +7,7 @@ class AppStrings {
 
   // App
   static const String appName = 'Motionfit';
-  static const String appVersion = '2.0.0';
+  static const String appVersion = '2.1.0';
 
   // Navigation
   static const String navToday = 'Today';

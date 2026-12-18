@@ -1,10 +1,10 @@
 # Known limitations
 
-Motionfit is a working app (`2.0.0+3` Flutter + drift migration; legacy native
-Android `2.0.0` retained), but it is not a production release. The limitations
-below are known and deliberate unless stated otherwise. The Flutter app shares
-the same SQLite data model and Android foreground-service behavior as the native
-app, so the Android limitations in the sections below apply to both apps.
+Motionfit is a working app (`2.1.0+4` Flutter + drift), but it is not a
+production release. The limitations below are known and deliberate unless
+stated otherwise. The Android limitations in the sections below still apply to
+the Flutter app, which keeps the same SQLite data model and foreground-service
+behaviour as the native 2.0.0 app.
 
 ## Flutter migration / cross-platform limitations
 
@@ -14,15 +14,14 @@ app, so the Android limitations in the sections below apply to both apps.
   and Steps show the truthful app-active/unavailable status and never claim
   background active tracking. No `UIBackgroundModes` or location/health keys are
   declared.
-* **No HealthKit or Health Connect integration.** The native app had none, and
-  none was added (it would introduce new permissions and data types). This is a
-  deliberate parity decision, not a regression.
+* **No HealthKit or Health Connect integration.** Earlier releases had none, and
+  none was added (it would introduce new permissions and data types).
 * **iOS battery settings action is hidden.** There is no per-app battery
   optimisation screen on iOS; notification settings opens the iOS app settings
   page.
 * **Legacy v1→v2 database migration is not ported.** The released native schema
-  is v3; drift opens native v3 files unchanged, preserves `user_version = 3` and
-  `room_master_table`, and rejects unknown schema versions explicitly. Future
+  is v3; drift opens existing v3 files unchanged, preserves `user_version = 3`
+  and `room_master_table`, and rejects unknown schema versions explicitly. Future
   schema changes start at v4 with a drift migration and schema test.
 * **Release/profile performance vs native baseline is not yet measured.** The
   365-day performance harness exists and passes in debug on the API 37 emulator,
@@ -37,15 +36,13 @@ app, so the Android limitations in the sections below apply to both apps.
   devices, real sensor accuracy, notifications/FGS, reboot/process death, OEM
   battery policies, a real installed native→Flutter APK upgrade, TalkBack/VoiceOver
   and RTL/localisation remain **NOT RUN** (see `docs/migration/PARITY.md`).
-* **Legacy native Android code (`app/`, `benchmark/`)** is intentionally retained
-  until maintainer sign-off and removal in a separate change.
-* **Screenshots** under `docs/screenshots/` are from native 2.0.0; recapture them
-  from the Flutter build before store submission.
+* **Screenshots** under `docs/screenshots/` are from the earlier native 2.0.0
+  build; recapture them from the Flutter build before store submission.
 * **No data export/backup, encryption, accounts, cloud sync, GPS/location,
   distance, pace, routes, calories or dark mode** — unchanged from native.
 
-The sections below describe the retained native Android app and remain accurate
-for the shared Android behavior and legacy code.
+The Android sections below describe the Android platform behaviour the Flutter
+app inherits from native 2.0.0.
 
 ## Local-only storage
 
@@ -132,9 +129,10 @@ for the shared Android behavior and legacy code.
 
 ## Database migrations
 
-* Schema version is 3. The 2 → 3 Room migration rebuilds each table without CHECK
-  constraints and preserves every row; it is tested from a genuine version-2 database.
-  Version-1 files are not opened by Room (V1 was never released).
+* Schema version is 3. Earlier native releases upgraded version 2 → 3 with a Room
+  migration that rebuilds each table without CHECK constraints and preserves every
+  row; drift opens existing version-3 files untouched. Future schema changes start
+  at version 4 with a drift migration and schema test.
 * A real installed-APK upgrade has not been performed on a device.
 * Downgrades are not supported and destroy data.
 
@@ -150,25 +148,22 @@ for the shared Android behavior and legacy code.
 
 ## Testing gaps
 
-* 102 JVM unit tests pass on the build machine. The instrumented suite (including the
-  Room migration test) and Macrobenchmark are compile-checked only; they have not been
-  run since the Compose migration started.
+* Flutter analyzer, unit/widget/controller tests and the Android emulator smoke test
+  pass; golden tests run only on the Windows host they were generated on.
+* Release/profile AOT builds and macOS iOS builds run on GitHub Actions
+  (`flutter-ci.yml`, `flutter-release.yml`), not locally.
 * The emulator has no step-counter sensor, so real sensor accuracy, cadence from real
   movement, notification permission flows, FGS background execution, reboot recovery
   and OEM battery behaviour are **NOT RUN**.
-* A real V1→V2 APK upgrade, TalkBack, reduced-motion, RTL and physical-device checks are
-  **NOT RUN**.
-* CI compiles and unit-tests on hosted runners but cannot run instrumented or
-  benchmark tests.
+* A real installed-APK native 2.0.0 → Flutter upgrade, TalkBack, reduced-motion, RTL
+  and physical-device checks are **NOT RUN**.
 
 ## Before production
 
 * Physical-device testing of the sensor, notifications, FGS, reboot, process death and
   OEM battery policies.
-* A tested real APK upgrade from the V1 release.
+* A tested real APK upgrade from the native 2.0.0 release.
 * Encrypted storage and a documented export/backup policy.
-* A release signing config and R8 build.
+* A release signing config (Android keystore / iOS certificates) and signed builds.
 * A full TalkBack, reduced-motion, RTL and localisation pass.
-* Running the instrumented suite, Macrobenchmark and Baseline Profile generation on a
-  device or emulator-backed CI.
 * Store listing, data-safety form and a reviewed privacy policy.
