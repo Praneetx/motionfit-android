@@ -4,31 +4,33 @@ import '../../core/theme/wise_colors.dart';
 import '../../core/theme/wise_dimens.dart';
 import '../../core/theme/wise_typography.dart';
 import '../navigation/top_destination.dart';
+import 'glass_surface.dart';
 import 'wise_motion.dart';
 
-/// The floating Wise pill navigation: an ink pill holding five destinations
-/// with a lime highlight that slides to the active one (220ms). The shell
-/// positions it above the system navigation inset.
+/// The floating Motionfit pill navigation: rounded glass holding five
+/// destinations with an amber highlight that slides to the active one
+/// (220ms). The shell positions it above the system navigation inset.
+///
+/// [glass] switches the pill to the frosted treatment. The default keeps a
+/// solid raised-surface pill for tests and previews; the app enables glass on
+/// every tab.
 class FloatingNavBar extends StatelessWidget {
   const FloatingNavBar({
     super.key,
     required this.selected,
     required this.onSelect,
+    this.glass = false,
   });
 
   final TopDestination selected;
   final ValueChanged<TopDestination> onSelect;
+  final bool glass;
 
   @override
   Widget build(BuildContext context) {
     const destinations = TopDestination.values;
-    return Container(
-      height: WiseDimens.navHeight,
-      decoration: BoxDecoration(
-        color: WiseColors.ink,
-        borderRadius: BorderRadius.circular(32),
-      ),
-      padding: const EdgeInsets.all(WiseDimens.spaceXs),
+    final content = MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.15,
       child: LayoutBuilder(
         builder: (BuildContext context, BoxConstraints constraints) {
           final itemWidth = constraints.maxWidth / destinations.length;
@@ -48,8 +50,10 @@ class FloatingNavBar extends StatelessWidget {
                 width: itemWidth,
                 child: DecoratedBox(
                   decoration: const BoxDecoration(
-                    color: WiseColors.primary,
-                    borderRadius: BorderRadius.all(Radius.circular(999)),
+                    color: WiseColors.accent,
+                    borderRadius: BorderRadius.all(
+                      Radius.circular(WiseDimens.radiusPill),
+                    ),
                   ),
                 ),
               ),
@@ -71,6 +75,41 @@ class FloatingNavBar extends StatelessWidget {
         },
       ),
     );
+
+    final Widget bar;
+    if (glass) {
+      bar = SizedBox(
+        height: WiseDimens.navHeight,
+        child: GlassSurface(
+          tone: GlassTone.nav,
+          borderRadius: WiseDimens.navHeight / 2,
+          child: Padding(
+            padding: const EdgeInsets.all(WiseDimens.spaceXs),
+            child: content,
+          ),
+        ),
+      );
+    } else {
+      bar = Container(
+        height: WiseDimens.navHeight,
+        decoration: BoxDecoration(
+          color: WiseColors.surfaceRaised,
+          borderRadius: BorderRadius.circular(WiseDimens.navHeight / 2),
+          border: Border.all(
+            color: WiseColors.hairline,
+            width: WiseDimens.hairline,
+          ),
+        ),
+        padding: const EdgeInsets.all(WiseDimens.spaceXs),
+        child: content,
+      );
+    }
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: WiseDimens.navMaxWidth),
+        child: bar,
+      ),
+    );
   }
 }
 
@@ -87,7 +126,9 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final contentColor = selected ? WiseColors.ink : WiseColors.navInactive;
+    final contentColor = selected
+        ? WiseColors.onAccent
+        : WiseColors.textSecondary;
     return Semantics(
       button: true,
       selected: selected,

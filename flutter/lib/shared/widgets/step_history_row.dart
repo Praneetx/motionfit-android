@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart' hide DateUtils;
 
 import '../../core/strings.dart';
+import '../../core/theme/wise_colors.dart';
 import '../../core/theme/wise_dimens.dart';
 import '../../core/theme/wise_typography.dart';
 import '../../core/utils/date_utils.dart';
@@ -17,18 +18,20 @@ String stepSourceLabel(String? source) {
 }
 
 /// One day's step total with a readable source label; shared by Progress and
-/// Steps.
+/// Steps. [selected] highlights the day currently shown in the hero card.
 class StepHistoryRow extends StatelessWidget {
   const StepHistoryRow({
     super.key,
     required this.record,
     required this.onTap,
     this.rowKey,
+    this.selected = false,
   });
 
   final DailySteps record;
   final VoidCallback onTap;
   final Key? rowKey;
+  final bool selected;
 
   @override
   Widget build(BuildContext context) {
@@ -42,16 +45,22 @@ class StepHistoryRow extends StatelessWidget {
     );
     return Semantics(
       button: true,
+      selected: selected,
       label: description,
       child: Material(
-        type: MaterialType.transparency,
+        color: selected ? WiseColors.surfaceRaised : WiseColors.transparent,
+        borderRadius: BorderRadius.circular(WiseDimens.radiusLg),
+        clipBehavior: Clip.antiAlias,
         child: InkWell(
           key: rowKey,
           onTap: onTap,
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: WiseDimens.rowHeight),
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: WiseDimens.spaceMd),
+              padding: const EdgeInsets.symmetric(
+                horizontal: WiseDimens.spaceMd,
+                vertical: WiseDimens.spaceMd,
+              ),
               child: ExcludeSemantics(
                 child: Row(
                   children: <Widget>[
@@ -66,7 +75,15 @@ class StepHistoryRow extends StatelessWidget {
                         ],
                       ),
                     ),
-                    Text(steps, style: WiseType.metricLarge),
+                    const SizedBox(width: WiseDimens.spaceMd),
+                    Text(
+                      steps,
+                      style: WiseType.metricLarge.copyWith(
+                        color: selected
+                            ? WiseColors.accent
+                            : WiseColors.textPrimary,
+                      ),
+                    ),
                   ],
                 ),
               ),

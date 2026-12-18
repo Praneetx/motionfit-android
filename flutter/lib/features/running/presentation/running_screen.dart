@@ -12,6 +12,9 @@ import '../../../core/theme/wise_typography.dart';
 import '../../../core/toast.dart';
 import '../../../core/utils/format_utils.dart';
 import '../../../platform/platform_services.dart';
+import '../../../shared/widgets/adaptive_layout.dart';
+import '../../../shared/widgets/glass_surface.dart';
+import '../../../shared/widgets/status_pill.dart';
 import '../../../shared/widgets/wise_buttons.dart';
 import '../../../shared/widgets/wise_card.dart';
 import '../../../shared/widgets/wise_motion.dart';
@@ -57,6 +60,18 @@ class _RunningScreenState extends ConsumerState<RunningScreen> {
         unawaited(_controller.requestStopWhenConnected());
       }
     });
+  }
+
+  @override
+  void didUpdateWidget(covariant RunningScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.confirmStop && !oldWidget.confirmStop) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          unawaited(_controller.requestStopWhenConnected());
+        }
+      });
+    }
   }
 
   @override
@@ -182,7 +197,6 @@ class _RunningScreenState extends ConsumerState<RunningScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (BuildContext dialogContext) => AlertDialog(
-        backgroundColor: WiseColors.canvas,
         title: const Text(AppStrings.runningStopConfirmTitle),
         content: Text(
           AppStrings.runningStopConfirmMessage(
@@ -194,7 +208,10 @@ class _RunningScreenState extends ConsumerState<RunningScreen> {
           TextButton(
             key: const ValueKey<String>('running_stop_dismiss'),
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            style: TextButton.styleFrom(foregroundColor: WiseColors.ink),
+            style: TextButton.styleFrom(
+              foregroundColor: WiseColors.textSecondary,
+              minimumSize: const Size(WiseDimens.touchMin, WiseDimens.touchMin),
+            ),
             child: Text(
               confirmation.interrupted
                   ? AppStrings.actionCancel
@@ -204,7 +221,10 @@ class _RunningScreenState extends ConsumerState<RunningScreen> {
           TextButton(
             key: const ValueKey<String>('running_stop_confirm'),
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            style: TextButton.styleFrom(foregroundColor: WiseColors.ink),
+            style: TextButton.styleFrom(
+              foregroundColor: WiseColors.accent,
+              minimumSize: const Size(WiseDimens.touchMin, WiseDimens.touchMin),
+            ),
             child: const Text(AppStrings.runningConfirmButton),
           ),
         ],
@@ -232,21 +252,24 @@ class _RunningScreenState extends ConsumerState<RunningScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (BuildContext dialogContext) => AlertDialog(
-        backgroundColor: WiseColors.canvas,
         title: const Text(AppStrings.runningDiscardTitle),
         content: const Text(AppStrings.runningDiscardMessage),
         actions: <Widget>[
           TextButton(
             key: const ValueKey<String>('running_discard_cancel'),
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            style: TextButton.styleFrom(foregroundColor: WiseColors.ink),
+            style: TextButton.styleFrom(
+              foregroundColor: WiseColors.textSecondary,
+              minimumSize: const Size(WiseDimens.touchMin, WiseDimens.touchMin),
+            ),
             child: const Text(AppStrings.actionCancel),
           ),
           TextButton(
             key: const ValueKey<String>('running_discard_confirm'),
             onPressed: () => Navigator.of(dialogContext).pop(true),
             style: TextButton.styleFrom(
-              foregroundColor: WiseColors.negativeDeep,
+              foregroundColor: WiseColors.negative,
+              minimumSize: const Size(WiseDimens.touchMin, WiseDimens.touchMin),
             ),
             child: const Text(AppStrings.runningDiscardConfirm),
           ),
@@ -324,42 +347,46 @@ class _RunningScreenState extends ConsumerState<RunningScreen> {
     return ResumeListener(
       onResume: _refresh,
       child: Scaffold(
-        backgroundColor: WiseColors.canvasSoft,
-        body: SafeArea(
-          bottom: false,
-          child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(
-              WiseDimens.screenMargin,
-              WiseDimens.spaceXl,
-              WiseDimens.screenMargin,
-              WiseDimens.spaceXxl + navBottomInset,
+        backgroundColor: WiseColors.bg,
+        body: Stack(
+          children: <Widget>[
+            const Positioned.fill(child: WiseGlassBackdrop()),
+            SafeArea(
+              bottom: false,
+              child: SingleChildScrollView(
+                padding: wiseScreenPadding(
+                  context,
+                  top: WiseDimens.spaceLg,
+                  bottom: WiseDimens.spaceXxl + navBottomInset,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    _RunHeader(onClose: widget.onClose),
+                    Padding(
+                      padding: const EdgeInsets.only(top: WiseDimens.spaceXs),
+                      child: Text(
+                        AppStrings.runningSubtitle,
+                        style: WiseType.secondary,
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(top: WiseDimens.spaceMd),
+                      child: _StateLabel(state: state),
+                    ),
+                    const SizedBox(height: WiseDimens.spaceMd),
+                    _TimerCard(
+                      timerMs:
+                          state.summary?.durationMs ?? state.snapshot.durationMs,
+                    ),
+                    const SizedBox(height: WiseDimens.spaceLg),
+                    ..._buildActions(state),
+                    ..._buildBody(state),
+                  ],
+                ),
+              ),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                _RunHeader(onClose: widget.onClose),
-                Padding(
-                  padding: const EdgeInsets.only(top: WiseDimens.spaceXs),
-                  child: Text(
-                    AppStrings.runningSubtitle,
-                    style: WiseType.secondary,
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(top: WiseDimens.spaceMd),
-                  child: _StateLabel(state: state),
-                ),
-                const SizedBox(height: WiseDimens.spaceMd),
-                _TimerCard(
-                  timerMs:
-                      state.summary?.durationMs ?? state.snapshot.durationMs,
-                ),
-                const SizedBox(height: WiseDimens.spaceXl),
-                ..._buildActions(state),
-                ..._buildBody(state),
-              ],
-            ),
-          ),
+          ],
         ),
       ),
     );
@@ -492,11 +519,34 @@ class _RunningScreenState extends ConsumerState<RunningScreen> {
   Widget _buildRecoveryCard(RunningUiState state) {
     return WiseCard(
       key: const ValueKey<String>('running_recovery_card'),
-      containerColor: WiseColors.canvasSoft,
+      containerColor: WiseColors.surfaceRaised,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Text(AppStrings.runningRecoveryTitle, style: WiseType.sectionTitle),
+          Row(
+            children: <Widget>[
+              Container(
+                width: 36,
+                height: 36,
+                decoration: const BoxDecoration(
+                  color: WiseColors.accentSoft,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.restore_rounded,
+                  size: 18,
+                  color: WiseColors.accent,
+                ),
+              ),
+              const SizedBox(width: WiseDimens.spaceMd),
+              Expanded(
+                child: Text(
+                  AppStrings.runningRecoveryTitle,
+                  style: WiseType.sectionTitleCompact,
+                ),
+              ),
+            ],
+          ),
           Padding(
             padding: const EdgeInsets.only(top: WiseDimens.spaceSm),
             child: Text(
@@ -566,6 +616,7 @@ class _RunningScreenState extends ConsumerState<RunningScreen> {
             description: stepsDescription,
             helper: AppStrings.runningStepsHelper,
             tag: 'running_steps',
+            valueColor: WiseColors.accent,
           ),
         ),
         const SizedBox(width: WiseDimens.spaceMd),
@@ -576,6 +627,7 @@ class _RunningScreenState extends ConsumerState<RunningScreen> {
             description: cadenceDescription,
             helper: AppStrings.runningCadenceHelper,
             tag: 'running_cadence',
+            valueColor: WiseColors.count,
           ),
         ),
       ],
@@ -656,11 +708,28 @@ class _RunningScreenState extends ConsumerState<RunningScreen> {
         : AppStrings.runningStopSteps(FormatUtils.intText(summary.stepCount!));
     return WiseCard(
       key: const ValueKey<String>('running_summary_card'),
-      containerColor: WiseColors.primaryPale,
+      containerColor: WiseColors.positiveSoft,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Text(AppStrings.runningSavedTitle, style: WiseType.sectionTitle),
+          Row(
+            children: <Widget>[
+              const Icon(
+                Icons.check_circle_rounded,
+                size: 22,
+                color: WiseColors.positive,
+              ),
+              const SizedBox(width: WiseDimens.spaceSm),
+              Expanded(
+                child: Text(
+                  AppStrings.runningSavedTitle,
+                  style: WiseType.sectionTitleCompact.copyWith(
+                    color: WiseColors.positive,
+                  ),
+                ),
+              ),
+            ],
+          ),
           Padding(
             padding: const EdgeInsets.only(top: WiseDimens.spaceSm),
             child: Text(
@@ -693,15 +762,16 @@ class _RunningScreenState extends ConsumerState<RunningScreen> {
   Widget _buildErrorCard(RunningScreenError error) {
     return WiseCard(
       key: const ValueKey<String>('running_error_card'),
-      padding: const EdgeInsets.all(WiseDimens.spaceLg),
+      containerColor: WiseColors.negativeSoft,
+      padding: const EdgeInsets.all(WiseDimens.cardPadding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Text(
             error.title,
             key: const ValueKey<String>('running_error_title'),
-            style: WiseType.sectionTitle.copyWith(
-              color: WiseColors.negativeDeep,
+            style: WiseType.sectionTitleCompact.copyWith(
+              color: WiseColors.negative,
             ),
           ),
           Padding(
@@ -714,7 +784,7 @@ class _RunningScreenState extends ConsumerState<RunningScreen> {
           ),
           Padding(
             padding: const EdgeInsets.only(top: WiseDimens.spaceMd),
-            child: WiseSecondaryButton(
+            child: WisePrimaryButton(
               key: const ValueKey<String>('running_retry'),
               text: AppStrings.runningRetry,
               onPressed: _retry,
@@ -736,37 +806,21 @@ class _RunHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: <Widget>[
-        IconButton(
+        WiseIconButton(
           key: const ValueKey<String>('running_close'),
           onPressed: onClose,
-          icon: const Icon(
-            Icons.chevron_left,
-            color: WiseColors.ink,
-            semanticLabel: AppStrings.runningClose,
-          ),
+          icon: Icons.chevron_left_rounded,
+          semanticLabel: AppStrings.runningClose,
         ),
+        const SizedBox(width: WiseDimens.spaceMd),
         Expanded(
-          child: Padding(
-            padding: const EdgeInsets.only(left: WiseDimens.spaceXs),
-            child: Semantics(
-              header: true,
-              child: Text(
-                AppStrings.titleRun,
-                style: Theme.of(context).textTheme.headlineLarge,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(
-          width: WiseDimens.touchMin,
-          height: WiseDimens.touchMin,
-          child: Center(
-            child: Icon(
-              Icons.directions_run,
-              size: WiseDimens.navIcon,
-              color: WiseColors.ink,
+          child: Semantics(
+            header: true,
+            child: Text(
+              AppStrings.titleRun,
+              style: WiseType.screenTitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
         ),
@@ -783,47 +837,35 @@ class _StateLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final String text;
-    final Color background;
+    final Color tone;
     if (state.error != null) {
       text = AppStrings.runningStateError;
-      background = WiseColors.canvasSoft;
+      tone = WiseColors.negative;
     } else if (state.finishing) {
       text = AppStrings.runningStateSaving;
-      background = WiseColors.canvasSoft;
+      tone = WiseColors.warning;
     } else if (state.summary != null) {
       text = AppStrings.runningStateSaved;
-      background = WiseColors.primaryPale;
+      tone = WiseColors.positive;
     } else if (state.snapshot.status == RunningSnapshotStatus.running) {
       text = AppStrings.runningStateRunning;
-      background = WiseColors.primaryPale;
+      tone = WiseColors.positive;
     } else if (state.snapshot.status == RunningSnapshotStatus.paused) {
       text = AppStrings.runningStatePaused;
-      background = WiseColors.canvasSoft;
+      tone = WiseColors.warning;
     } else if (state.snapshot.status == RunningSnapshotStatus.interrupted) {
       text = AppStrings.runningStateInterrupted;
-      background = WiseColors.canvasSoft;
+      tone = WiseColors.warning;
     } else {
       text = AppStrings.runningStateReady;
-      background = WiseColors.primaryPale;
+      tone = WiseColors.accent;
     }
     return Align(
       alignment: Alignment.centerLeft,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: background,
-          borderRadius: BorderRadius.circular(WiseDimens.radiusPill),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: WiseDimens.spaceMd,
-            vertical: WiseDimens.spaceXs,
-          ),
-          child: Text(
-            text,
-            key: const ValueKey<String>('running_state_label'),
-            style: WiseType.label,
-          ),
-        ),
+      child: StatusPill(
+        label: text,
+        color: tone,
+        labelKey: const ValueKey<String>('running_state_label'),
       ),
     );
   }
@@ -838,16 +880,14 @@ class _TimerCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final clock = FormatUtils.clockText(timerMs);
     final description = AppStrings.runningTimerAccessibility(clock);
-    return WiseCard(
-      containerColor: WiseColors.ink,
-      padding: const EdgeInsets.all(WiseDimens.spaceLg),
+    return GlassCard(
+      tone: GlassTone.hero,
+      padding: const EdgeInsets.all(WiseDimens.cardPadding),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text(
-            AppStrings.runningTimerLabel,
-            style: WiseType.caption.copyWith(color: WiseColors.canvasSoft),
-          ),
+          Text(AppStrings.runningTimerLabel, style: WiseType.overline),
           Padding(
             padding: const EdgeInsets.only(top: WiseDimens.spaceXs),
             child: FittedBox(
@@ -859,7 +899,7 @@ class _TimerCard extends StatelessWidget {
                 child: Text(
                   clock,
                   key: const ValueKey<String>('running_timer'),
-                  style: WiseType.hero.copyWith(color: WiseColors.primary),
+                  style: WiseType.hero.copyWith(color: WiseColors.accent),
                   maxLines: 1,
                 ),
               ),
@@ -878,6 +918,7 @@ class _MetricCard extends StatelessWidget {
     required this.description,
     required this.helper,
     required this.tag,
+    required this.valueColor,
   });
 
   final String label;
@@ -885,6 +926,7 @@ class _MetricCard extends StatelessWidget {
   final String description;
   final String helper;
   final String tag;
+  final Color valueColor;
 
   @override
   Widget build(BuildContext context) {
@@ -905,7 +947,7 @@ class _MetricCard extends StatelessWidget {
                 child: Text(
                   value,
                   key: ValueKey<String>(tag),
-                  style: WiseType.hero.copyWith(fontSize: 40),
+                  style: WiseType.timer.copyWith(color: valueColor),
                   maxLines: 1,
                 ),
               ),
@@ -938,7 +980,7 @@ class _FinishingCard extends StatelessWidget {
               height: 32,
               child: CircularProgressIndicator(
                 key: ValueKey<String>('running_finishing_progress'),
-                color: WiseColors.ink,
+                color: WiseColors.accent,
                 strokeWidth: 3,
               ),
             ),

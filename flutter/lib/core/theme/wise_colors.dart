@@ -1,51 +1,48 @@
 import 'dart:ui' show Color;
 
-/// Wise palette mirrored from the native `res/values/colors.xml`.
+/// Motionfit dark palette.
 ///
-/// Light theme only: docs/ui-design.md defines a single light theme. The same
-/// values are exposed through [WiseTokens] as a [ThemeExtension] so widgets can
-/// read them from the active theme while tests can reference the constants.
+/// A deep blue-charcoal base with one warm amber accent for progress and
+/// primary actions, plus three restrained category hues (coral for workout
+/// minutes, periwinkle for workout count, mint for positive status).
+/// The same values are exposed through [WiseTokens] as a [ThemeExtension] so
+/// widgets can read them from the active theme while tests reference the
+/// constants.
 class WiseColors {
   const WiseColors._();
 
-  // Brand & accent
-  static const Color primary = Color(0xFF9FE870);
-  static const Color onPrimary = Color(0xFF0E0F0C);
-  static const Color primaryActive = Color(0xFFCDFFAD);
-  static const Color primaryNeutral = Color(0xFFC5EDAB);
-  static const Color primaryPale = Color(0xFFE2F6D5);
+  // Base surfaces
+  static const Color bg = Color(0xFF0A0E13);
+  static const Color surface = Color(0xFF131A22);
+  static const Color surfaceRaised = Color(0xFF1A232E);
+  static const Color surfaceTop = Color(0xFF232F3D);
+  static const Color heroSurface = Color(0xFF182230);
+  static const Color hairline = Color(0xFF2A3644);
 
-  // Surface
-  static const Color canvas = Color(0xFFFFFFFF);
-  static const Color canvasSoft = Color(0xFFE8EBE6);
+  // Text tiers
+  static const Color textPrimary = Color(0xFFF3F6FA);
+  static const Color textSecondary = Color(0xFFA9B4C4);
+  static const Color textMuted = Color(0xFF8795A8);
 
-  // Text
-  static const Color ink = Color(0xFF0E0F0C);
-  static const Color inkDeep = Color(0xFF163300);
-  static const Color body = Color(0xFF454745);
-  static const Color mute = Color(0xFF5F615F);
+  // Accent — amber for steps progress and primary actions
+  static const Color accent = Color(0xFFFFB454);
+  static const Color onAccent = Color(0xFF1A1206);
+  static const Color accentStrong = Color(0xFFFFD08A);
+  static const Color accentSoft = Color(0xFF3B2B15);
+  static const Color accentTrack = Color(0xFF8A6B3C);
+  static const Color accentMuted = Color(0x80FFB454);
 
-  // Semantic
-  static const Color positive = Color(0xFF2EAD4B);
-  static const Color positiveDeep = Color(0xFF054D28);
-  static const Color warning = Color(0xFFFFD11A);
-  static const Color warningDeep = Color(0xFFB86700);
-  static const Color warningContent = Color(0xFF4A3B1C);
-  static const Color negative = Color(0xFFD03238);
-  static const Color negativeDeep = Color(0xFFA72027);
-  static const Color negativeDarkest = Color(0xFFA7000D);
-  static const Color negativeBg = Color(0xFF320707);
-
-  // Chart / data accents (never buttons or navigation)
-  static const Color accentOrange = Color(0xFFB85F14);
-  static const Color accentCyan = Color(0xFF0B7FA6);
-  static const Color ringTrack = Color(0xFF5A7046);
+  // Data / semantic accents
+  static const Color minutes = Color(0xFFFF7F6E);
+  static const Color count = Color(0xFF93A9FF);
+  static const Color positive = Color(0xFF3ED8B5);
+  static const Color positiveSoft = Color(0xFF12332E);
+  static const Color warning = Color(0xFFFFD166);
+  static const Color negative = Color(0xFFFF6B81);
+  static const Color negativeSoft = Color(0xFF3A1A22);
 
   // Absolute neutrals
   static const Color white = Color(0xFFFFFFFF);
   static const Color black = Color(0xFF000000);
   static const Color transparent = Color(0x00000000);
-
-  /// 70% white, used for inactive floating-nav icons and labels.
-  static const Color navInactive = Color(0xB3FFFFFF);
 }

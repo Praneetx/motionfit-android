@@ -13,11 +13,13 @@ import '../../../core/utils/date_utils.dart';
 import '../../../core/utils/format_utils.dart';
 import '../../../shared/navigation/nav_return_notifier.dart';
 import '../../../shared/navigation/top_destination.dart';
+import '../../../shared/widgets/adaptive_layout.dart';
 import '../../../shared/widgets/floating_nav_bar.dart';
+import '../../../shared/widgets/glass_surface.dart';
 import '../../../shared/widgets/goal_progress_bar.dart';
+import '../../../shared/widgets/status_pill.dart';
 import '../../../shared/widgets/step_ring.dart';
 import '../../../shared/widgets/wise_buttons.dart';
-import '../../../shared/widgets/wise_card.dart';
 import '../../../shared/widgets/wise_motion.dart';
 import '../../../shared/widgets/workout_row.dart';
 import '../../progress/domain/goal_progress_calculator.dart';
@@ -59,14 +61,13 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   void initState() {
     super.initState();
     _navReturn = ref.read(navReturnProvider)..addListener(_onReturned);
-    _stepsSubscription = ref
-        .read(platformServicesProvider)
-        .stepsChanges
-        .listen((_) {
-          if (_started && mounted) {
-            ref.read(dashboardControllerProvider.notifier).load(_selectedDate);
-          }
-        });
+    _stepsSubscription = ref.read(platformServicesProvider).stepsChanges.listen(
+      (_) {
+        if (_started && mounted) {
+          ref.read(dashboardControllerProvider.notifier).load(_selectedDate);
+        }
+      },
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _started) {
         return;
@@ -121,66 +122,76 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
       if (dateIso != null && dateIso != _selectedDate && mounted) {
         setState(() => _selectedDate = dateIso);
       }
-      if (next.onboardingCompleted == false && !_onboardingRequested) {
-        _onboardingRequested = true;
-        widget.onOnboardingRequired();
+      if (next.onboardingCompleted == false) {
+        if (!_onboardingRequested) {
+          _onboardingRequested = true;
+          widget.onOnboardingRequired();
+        }
+      } else if (next.onboardingCompleted == true) {
+        _onboardingRequested = false;
       }
     });
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     return ResumeListener(
       onResume: _onResume,
       child: Scaffold(
-        backgroundColor: WiseColors.canvasSoft,
-        body: SafeArea(
-          bottom: false,
-          child: Stack(
-            children: <Widget>[
-              Positioned.fill(
-                child: SingleChildScrollView(
-                  padding: EdgeInsets.fromLTRB(
-                    WiseDimens.screenMargin,
-                    WiseDimens.spaceXl,
-                    WiseDimens.screenMargin,
-                    WiseDimens.navContentPadding + bottomInset,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      _DashboardHeader(
-                        selectedDate: _selectedDate,
-                        onShiftDate: _onShiftDate,
-                        onAddWorkout: () => widget.onAddWorkout(_selectedDate),
+        backgroundColor: WiseColors.bg,
+        body: Stack(
+          children: <Widget>[
+            const Positioned.fill(child: WiseGlassBackdrop()),
+            SafeArea(
+              bottom: false,
+              child: Stack(
+                children: <Widget>[
+                  Positioned.fill(
+                    child: SingleChildScrollView(
+                      padding: wiseScreenPadding(
+                        context,
+                        top: WiseDimens.spaceLg,
+                        bottom: WiseDimens.navContentPadding + bottomInset,
                       ),
-                      const SizedBox(height: WiseDimens.spaceXl),
-                      if (state.errorMessage != null)
-                        _LoadErrorCard(
-                          message: state.errorMessage!,
-                          onRetry: _retry,
-                        )
-                      else if (state.data == null)
-                        const _LoadingBox()
-                      else
-                        _DayContent(
-                          data: state.data!,
-                          selectedDate: _selectedDate,
-                          onLogSteps: _openSteps,
-                          onOpenWorkout: widget.onOpenWorkout,
-                        ),
-                    ],
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          _DashboardHeader(
+                            selectedDate: _selectedDate,
+                            onShiftDate: _onShiftDate,
+                            onAddWorkout: () =>
+                                widget.onAddWorkout(_selectedDate),
+                          ),
+                          const SizedBox(height: WiseDimens.spaceXl),
+                          if (state.errorMessage != null)
+                            _LoadErrorCard(
+                              message: state.errorMessage!,
+                              onRetry: _retry,
+                            )
+                          else if (state.data == null)
+                            const _LoadingBox()
+                          else
+                            _DayContent(
+                              data: state.data!,
+                              selectedDate: _selectedDate,
+                              onLogSteps: _openSteps,
+                              onOpenWorkout: widget.onOpenWorkout,
+                            ),
+                        ],
+                      ),
+                    ),
                   ),
-                ),
+                  Positioned(
+                    left: WiseDimens.navMarginSide,
+                    right: WiseDimens.navMarginSide,
+                    bottom: WiseDimens.navMarginBottom + bottomInset,
+                    child: FloatingNavBar(
+                      selected: TopDestination.today,
+                      onSelect: widget.onSelectTab,
+                      glass: true,
+                    ),
+                  ),
+                ],
               ),
-              Positioned(
-                left: WiseDimens.navMarginSide,
-                right: WiseDimens.navMarginSide,
-                bottom: WiseDimens.navMarginBottom + bottomInset,
-                child: FloatingNavBar(
-                  selected: TopDestination.today,
-                  onSelect: widget.onSelectTab,
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -202,7 +213,18 @@ class _DashboardHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final displayDate = DateUtils.formatForDisplay(selectedDate);
     final dateDescription = AppStrings.dashboardDateDescription(displayDate);
+    final DateTime selected = DateUtils.parseIsoDate(selectedDate);
+    final DateTime today = DateUtils.parseIsoDate(DateUtils.todayIso());
+    final int dayOffset = DateTime(selected.year, selected.month, selected.day)
+        .difference(DateTime(today.year, today.month, today.day))
+        .inDays;
+    final String title = switch (dayOffset) {
+      0 => AppStrings.titleToday,
+      -1 => AppStrings.titleYesterday,
+      _ => DateUtils.weekdayLong(selectedDate),
+    };
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
       children: <Widget>[
         Expanded(
           child: Column(
@@ -210,49 +232,60 @@ class _DashboardHeader extends StatelessWidget {
             children: <Widget>[
               Row(
                 children: <Widget>[
-                  IconButton(
+                  WiseIconButton(
+                    icon: Icons.chevron_left_rounded,
+                    semanticLabel: AppStrings.contentDescPreviousDay,
                     onPressed: () => onShiftDate(-1),
-                    icon: const Icon(
-                      Icons.chevron_left,
-                      color: WiseColors.ink,
-                      semanticLabel: AppStrings.contentDescPreviousDay,
-                    ),
                   ),
+                  const SizedBox(width: WiseDimens.spaceSm),
                   Expanded(
                     child: Semantics(
                       label: dateDescription,
                       excludeSemantics: true,
-                      child: Text(
-                        displayDate,
-                        style: WiseType.caption,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.center,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.center,
+                        child: Text(
+                          displayDate,
+                          style: WiseType.caption.copyWith(
+                            color: WiseColors.textSecondary,
+                          ),
+                          maxLines: 1,
+                          softWrap: false,
+                        ),
                       ),
                     ),
                   ),
-                  IconButton(
+                  const SizedBox(width: WiseDimens.spaceSm),
+                  WiseIconButton(
+                    icon: Icons.chevron_right_rounded,
+                    semanticLabel: AppStrings.contentDescNextDay,
                     onPressed: () => onShiftDate(1),
-                    icon: const Icon(
-                      Icons.chevron_right,
-                      color: WiseColors.ink,
-                      semanticLabel: AppStrings.contentDescNextDay,
-                    ),
                   ),
                 ],
               ),
-              Text(AppStrings.titleToday, style: WiseType.screenTitle),
+              const SizedBox(height: WiseDimens.spaceSm),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  title,
+                  key: const ValueKey<String>('today_title'),
+                  style: WiseType.screenTitle,
+                  maxLines: 1,
+                  softWrap: false,
+                ),
+              ),
             ],
           ),
         ),
-        IconButton(
+        const SizedBox(width: WiseDimens.spaceMd),
+        WiseIconButton(
           key: const ValueKey<String>('today_add_workout'),
+          icon: Icons.add_rounded,
+          tone: WiseIconButtonTone.accent,
+          semanticLabel: AppStrings.actionAdd,
           onPressed: onAddWorkout,
-          icon: const Icon(
-            Icons.add,
-            color: WiseColors.ink,
-            semanticLabel: AppStrings.actionAdd,
-          ),
         ),
       ],
     );
@@ -315,60 +348,69 @@ class _StepsHeroCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final reached = GoalProgressCalculator.isReached(data.steps, data.stepGoal);
-    return WiseCard(
-      containerColor: WiseColors.ink,
+    final fraction = GoalProgressCalculator.fraction(data.steps, data.stepGoal);
+    final percent = GoalProgressCalculator.formatPercent(
+      data.steps,
+      data.stepGoal,
+    );
+    return GlassCard(
+      tone: GlassTone.hero,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          StepRing(
-            progress: GoalProgressCalculator.fraction(
-              data.steps,
-              data.stepGoal,
-            ),
-            child: _HeroStepsValue(steps: data.steps, stepGoal: data.stepGoal),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(top: WiseDimens.spaceLg),
-            child: Text(
-              AppStrings.dashboardGoalOfSteps(
-                FormatUtils.intText(data.stepGoal),
-              ),
-              style: WiseType.caption.copyWith(
-                color: WiseColors.canvasSoft.withValues(alpha: 0.8),
-              ),
-            ),
-          ),
-          if (reached) ...<Widget>[
-            const SizedBox(height: WiseDimens.spaceMd),
-            Container(
-              decoration: BoxDecoration(
-                color: WiseColors.primaryPale,
-                borderRadius: BorderRadius.circular(WiseDimens.radiusPill),
-              ),
-              padding: const EdgeInsets.symmetric(
-                horizontal: WiseDimens.spaceMd,
-                vertical: WiseDimens.spaceXs,
-              ),
-              child: Text(
-                AppStrings.goalMet,
-                style: WiseType.label.copyWith(
-                  fontSize: 12,
-                  color: WiseColors.positiveDeep,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: <Widget>[
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    _HeroStepsValue(steps: data.steps, stepGoal: data.stepGoal),
+                    const SizedBox(height: WiseDimens.spaceXs),
+                    Text(
+                      AppStrings.dashboardGoalOfSteps(
+                        FormatUtils.intText(data.stepGoal),
+                      ),
+                      style: WiseType.secondary,
+                    ),
+                    if (reached) ...<Widget>[
+                      const SizedBox(height: WiseDimens.spaceMd),
+                      const StatusPill(
+                        label: AppStrings.goalMet,
+                        color: WiseColors.positive,
+                        icon: Icons.check_rounded,
+                      ),
+                    ],
+                  ],
                 ),
               ),
-            ),
-          ],
-          const SizedBox(height: WiseDimens.spaceMd),
+              const SizedBox(width: WiseDimens.spaceMd),
+              StepRing(
+                progress: fraction,
+                size: 96,
+                strokeWidth: 10,
+                child: ExcludeSemantics(
+                  child: Text(
+                    percent,
+                    style: WiseType.ringPercent,
+                    maxLines: 1,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: WiseDimens.spaceLg),
           Semantics(
             button: true,
             label: AppStrings.dashboardEditStepsOnDate(
               DateUtils.formatForDisplay(selectedDate),
             ),
             excludeSemantics: true,
-            child: WiseSecondaryButton(
+            child: WisePrimaryButton(
               key: const ValueKey<String>('today_log_steps'),
               text: AppStrings.dashboardEditSteps,
               onPressed: onLogSteps,
+              expand: true,
             ),
           ),
         ],
@@ -391,29 +433,27 @@ class _HeroStepsValue extends StatelessWidget {
       percent,
       FormatUtils.intText(stepGoal),
     );
-    return SizedBox(
-      width: WiseDimens.ringValueWidth,
-      child: Semantics(
-        label: description,
-        excludeSemantics: true,
-        child: TweenAnimationBuilder<double>(
-          tween: Tween<double>(begin: 0, end: steps.toDouble()),
-          duration: WiseMotion.duration(context, WiseMotion.ringFill),
-          curve: Curves.fastOutSlowIn,
-          builder: (BuildContext context, double value, Widget? child) {
-            return FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                FormatUtils.intText(value.round()),
-                key: const ValueKey<String>('today_steps_value'),
-                style: WiseType.hero.copyWith(color: WiseColors.primary),
-                maxLines: 1,
-                softWrap: false,
-                textAlign: TextAlign.center,
-              ),
-            );
-          },
-        ),
+    return Semantics(
+      label: description,
+      excludeSemantics: true,
+      child: TweenAnimationBuilder<double>(
+        tween: Tween<double>(begin: 0, end: steps.toDouble()),
+        duration: WiseMotion.duration(context, WiseMotion.ringFill),
+        curve: Curves.fastOutSlowIn,
+        builder: (BuildContext context, double value, Widget? child) {
+          return FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              FormatUtils.intText(value.round()),
+              key: const ValueKey<String>('today_steps_value'),
+              style: WiseType.metricHero.copyWith(color: WiseColors.accent),
+              maxLines: 1,
+              softWrap: false,
+              textAlign: TextAlign.start,
+            ),
+          );
+        },
       ),
     );
   }
@@ -426,7 +466,11 @@ class _WorkoutSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return WiseCard(
+    final fraction = GoalProgressCalculator.fraction(
+      data.workoutMinutes,
+      data.workoutMinutesGoal,
+    );
+    return GlassCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
@@ -434,90 +478,116 @@ class _WorkoutSummaryCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      AppStrings.labelWorkoutTime,
-                      style: WiseType.secondary,
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.only(top: WiseDimens.spaceXs),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: <Widget>[
-                          Text(
-                            FormatUtils.intText(data.workoutMinutes),
-                            style: WiseType.metricLarge,
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.only(
-                              left: WiseDimens.spaceXs,
-                              bottom: WiseDimens.spaceXxs,
-                            ),
-                            child: Text(
-                              AppStrings.labelMin,
-                              style: WiseType.caption,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+                child: _SummaryMetric(
+                  icon: Icons.timer_outlined,
+                  color: WiseColors.minutes,
+                  label: AppStrings.labelWorkoutTime,
+                  value: FormatUtils.intText(data.workoutMinutes),
+                  unit: AppStrings.labelMin,
                 ),
               ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: <Widget>[
-                  Text(
-                    AppStrings.labelWorkoutsCount,
-                    style: WiseType.secondary,
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(top: WiseDimens.spaceXs),
-                    child: Text(
-                      FormatUtils.intText(data.workoutCount),
-                      style: WiseType.metricLarge,
-                    ),
-                  ),
-                ],
+              const SizedBox(width: WiseDimens.spaceMd),
+              Expanded(
+                child: _SummaryMetric(
+                  icon: Icons.fitness_center_rounded,
+                  color: WiseColors.count,
+                  label: AppStrings.labelWorkoutsCount,
+                  value: FormatUtils.intText(data.workoutCount),
+                ),
               ),
             ],
           ),
-          Padding(
-            padding: const EdgeInsets.only(top: WiseDimens.spaceLg),
-            child: GoalProgressBar(
-              progress: GoalProgressCalculator.fraction(
-                data.workoutMinutes,
-                data.workoutMinutesGoal,
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(top: WiseDimens.spaceSm),
-            child: Row(
-              children: <Widget>[
-                Expanded(
-                  child: Text(
-                    AppStrings.workoutTimeRatio(
-                      FormatUtils.intText(data.workoutMinutes),
-                      FormatUtils.intText(data.workoutMinutesGoal),
-                    ),
-                    style: WiseType.caption,
-                  ),
-                ),
-                Text(
-                  GoalProgressCalculator.formatPercent(
-                    data.workoutMinutes,
-                    data.workoutMinutesGoal,
+          const SizedBox(height: WiseDimens.spaceLg),
+          GoalProgressBar(progress: fraction, color: WiseColors.minutes),
+          const SizedBox(height: WiseDimens.spaceSm),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  AppStrings.workoutTimeRatio(
+                    FormatUtils.intText(data.workoutMinutes),
+                    FormatUtils.intText(data.workoutMinutesGoal),
                   ),
                   style: WiseType.caption,
                 ),
-              ],
-            ),
+              ),
+              Text(
+                GoalProgressCalculator.formatPercent(
+                  data.workoutMinutes,
+                  data.workoutMinutesGoal,
+                ),
+                style: WiseType.caption.copyWith(
+                  color: WiseColors.textSecondary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
           ),
         ],
       ),
+    );
+  }
+}
+
+class _SummaryMetric extends StatelessWidget {
+  const _SummaryMetric({
+    required this.icon,
+    required this.color,
+    required this.label,
+    required this.value,
+    this.unit,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String label;
+  final String value;
+  final String? unit;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Row(
+          children: <Widget>[
+            Icon(icon, size: 16, color: color),
+            const SizedBox(width: WiseDimens.spaceXs + 2),
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(label, style: WiseType.secondary, maxLines: 1),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: WiseDimens.spaceSm),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: <Widget>[
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  value,
+                  style: WiseType.metricLarge.copyWith(color: color),
+                  maxLines: 1,
+                ),
+              ),
+            ),
+            if (unit != null)
+              Padding(
+                padding: const EdgeInsets.only(
+                  left: WiseDimens.spaceXs,
+                  bottom: WiseDimens.spaceXxs,
+                ),
+                child: Text(unit!, style: WiseType.unit),
+              ),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -530,7 +600,7 @@ class _RecentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return WiseCard(
+    return GlassCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
@@ -545,7 +615,7 @@ class _RecentCard extends StatelessWidget {
             )
           else
             Padding(
-              padding: const EdgeInsets.only(top: WiseDimens.spaceSm),
+              padding: const EdgeInsets.only(top: WiseDimens.spaceMd),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
@@ -576,13 +646,36 @@ class _EmptyDayCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return WiseCard(
+    return GlassCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text(AppStrings.dashboardEmptyTitle, style: WiseType.sectionTitle),
+          Row(
+            children: <Widget>[
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: WiseColors.accentSoft,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.insights_rounded,
+                  size: 20,
+                  color: WiseColors.accent,
+                ),
+              ),
+              const SizedBox(width: WiseDimens.spaceMd),
+              Expanded(
+                child: Text(
+                  AppStrings.dashboardEmptyTitle,
+                  style: WiseType.sectionTitle,
+                ),
+              ),
+            ],
+          ),
           Padding(
-            padding: const EdgeInsets.only(top: WiseDimens.spaceXs),
+            padding: const EdgeInsets.only(top: WiseDimens.spaceMd),
             child: Text(
               AppStrings.dashboardNoStepsYet,
               style: WiseType.secondary,
@@ -594,6 +687,7 @@ class _EmptyDayCard extends StatelessWidget {
               key: const ValueKey<String>('today_empty_log_steps'),
               text: AppStrings.actionLogSteps,
               onPressed: onLogSteps,
+              expand: true,
             ),
           ),
         ],
@@ -610,13 +704,36 @@ class _LoadErrorCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return WiseCard(
+    return GlassCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text(AppStrings.dashboardErrorTitle, style: WiseType.sectionTitle),
+          Row(
+            children: <Widget>[
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: WiseColors.negativeSoft,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.error_outline_rounded,
+                  size: 20,
+                  color: WiseColors.negative,
+                ),
+              ),
+              const SizedBox(width: WiseDimens.spaceMd),
+              Expanded(
+                child: Text(
+                  AppStrings.dashboardErrorTitle,
+                  style: WiseType.sectionTitle,
+                ),
+              ),
+            ],
+          ),
           Padding(
-            padding: const EdgeInsets.only(top: WiseDimens.spaceXs),
+            padding: const EdgeInsets.only(top: WiseDimens.spaceMd),
             child: Text(message, style: WiseType.secondary),
           ),
           Padding(
@@ -625,6 +742,7 @@ class _LoadErrorCard extends StatelessWidget {
               key: const ValueKey<String>('today_retry'),
               text: AppStrings.actionRetry,
               onPressed: onRetry,
+              expand: true,
             ),
           ),
         ],
@@ -642,7 +760,10 @@ class _LoadingBox extends StatelessWidget {
       width: double.infinity,
       height: 240,
       child: Center(
-        child: CircularProgressIndicator(color: WiseColors.ink, strokeWidth: 3),
+        child: CircularProgressIndicator(
+          color: WiseColors.accent,
+          strokeWidth: 3,
+        ),
       ),
     );
   }

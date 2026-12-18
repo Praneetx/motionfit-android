@@ -30,7 +30,7 @@ Future<void> _pumpFrame(
   WidgetTester tester, {
   required Widget child,
   required Size size,
-  Color background = WiseColors.canvasSoft,
+  Color background = WiseColors.bg,
 }) async {
   await tester.binding.setSurfaceSize(size);
   addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -54,7 +54,7 @@ void main() {
     await _pumpFrame(
       tester,
       size: const Size(280, 280),
-      background: WiseColors.ink,
+      background: WiseColors.heroSurface,
       child: const StepRing(
         progress: 0.68,
         child: Text(
@@ -63,7 +63,7 @@ void main() {
             fontFamily: wiseFontFamily,
             fontWeight: FontWeight.w900,
             fontSize: 56,
-            color: WiseColors.primary,
+            color: WiseColors.accent,
             fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
           ),
         ),
@@ -170,7 +170,7 @@ void main() {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             WiseCard(
-              containerColor: WiseColors.ink,
+              containerColor: WiseColors.heroSurface,
               child: WiseBarChart(
                 values: <double>[4200, 7800, 3100, 9600, 5400, 8200, 6100],
                 labels: <String>[
@@ -184,7 +184,7 @@ void main() {
                 ],
                 goalValue: 8000,
                 highlightIndex: 5,
-                labelColor: WiseColors.navInactive,
+                labelColor: WiseColors.textSecondary,
               ),
             ),
             SizedBox(height: 8),

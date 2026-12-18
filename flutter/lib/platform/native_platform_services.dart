@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 
+import '../core/utils/date_utils.dart';
 import '../core/utils/result.dart';
 import '../features/running/domain/running_session_controller.dart';
 import '../features/settings/data/settings_repository.dart';
@@ -29,6 +30,11 @@ class NativePlatformServices implements PlatformServices {
       onListen: _subscribeEvents,
       onCancel: _unsubscribeEvents,
     );
+    if (isIos) {
+      _iosStepTimer = Timer.periodic(const Duration(seconds: 5), (_) {
+        unawaited(_syncIosSteps());
+      });
+    }
   }
 
   final SettingsRepository settingsRepository;
@@ -38,11 +44,62 @@ class NativePlatformServices implements PlatformServices {
   final EventChannel _eventChannel;
   late final StreamController<Map<String, dynamic>> _events;
   StreamSubscription<dynamic>? _eventSubscription;
+  Timer? _iosStepTimer;
+  bool _iosStepSyncInFlight = false;
+  String? _lastAppliedStepsDate;
+  int? _lastAppliedStepsCheckpoint;
 
   void dispose() {
+    _iosStepTimer?.cancel();
+    _iosStepTimer = null;
     unawaited(_eventSubscription?.cancel());
     _eventSubscription = null;
     unawaited(_events.close());
+  }
+
+  /// Records today's steps from CMPedometer while iOS is in the foreground.
+  /// iOS has no background step service, so app-open counting happens here.
+  Future<void> _syncIosSteps() async {
+    if (!isIos || _iosStepSyncInFlight || _events.isClosed) {
+      return;
+    }
+    _iosStepSyncInFlight = true;
+    try {
+      final autoEnabled = await settingsRepository.isAutoStepsEnabled();
+      if (!autoEnabled) {
+        return;
+      }
+      final raw = await _invoke<int>('pedometerStepsToday');
+      if (raw == null || raw < 0) {
+        return;
+      }
+      final date = DateUtils.todayIso();
+      final lastDate = _lastAppliedStepsDate;
+      final lastCheckpoint = _lastAppliedStepsCheckpoint;
+      final result =
+          lastDate != null &&
+              lastCheckpoint != null &&
+              date.compareTo(lastDate) > 0
+          ? await stepsRepository.applyContinuousSensorReading(
+              date,
+              raw,
+              lastDate,
+              lastCheckpoint,
+            )
+          : await stepsRepository.applySensorReading(date, raw);
+      if (!result.isSuccess) {
+        return;
+      }
+      _lastAppliedStepsDate = date;
+      _lastAppliedStepsCheckpoint = raw;
+      if (!_events.isClosed) {
+        _events.add(<String, dynamic>{'type': 'steps'});
+      }
+    } catch (_) {
+      // The next poll retries.
+    } finally {
+      _iosStepSyncInFlight = false;
+    }
   }
 
   void _subscribeEvents() {
@@ -101,6 +158,7 @@ class NativePlatformServices implements PlatformServices {
       return info;
     }
     final autoEnabled = await settingsRepository.isAutoStepsEnabled();
+    await _syncIosSteps();
     final lastStart = TrackingStartResult.notAttempted;
     final mode = TrackingModeResolver.resolve(
       autoStepsEnabled: autoEnabled,
@@ -175,6 +233,10 @@ class NativePlatformServices implements PlatformServices {
 
   @override
   Future<void> refreshTracking() async {
+    if (isIos) {
+      await _syncIosSteps();
+      return;
+    }
     await _invoke<Object?>('refreshTracking');
   }
 

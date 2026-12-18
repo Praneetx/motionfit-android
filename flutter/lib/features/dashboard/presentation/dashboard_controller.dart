@@ -42,7 +42,18 @@ class DashboardController extends _$DashboardController {
     final result = await ref
         .read(dashboardRepositoryProvider)
         .loadResult(dateIso);
+    final completed = await ref
+        .read(settingsRepositoryProvider)
+        .isOnboardingCompleted();
     if (!ref.mounted || requestId != _requestId) {
+      return;
+    }
+    if (!completed) {
+      state = DashboardState(
+        loading: false,
+        onboardingCompleted: false,
+        dateIso: dateIso,
+      );
       return;
     }
     final data = result.data;

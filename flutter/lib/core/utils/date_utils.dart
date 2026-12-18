@@ -19,6 +19,7 @@ class DateUtils {
   static final DateFormat _monthLabel = DateFormat('MMMM yyyy', 'en_US');
   static final DateFormat _shortDay = DateFormat('dd MMM', 'en_US');
   static final DateFormat _weekdayShort = DateFormat('EEE', 'en_US');
+  static final DateFormat _weekdayLong = DateFormat('EEEE', 'en_US');
 
   static String todayIso() => formatIso(DateTime.now());
 
@@ -113,6 +114,15 @@ class DateUtils {
   static String weekdayShort(String? isoDate) {
     try {
       return _weekdayShort.format(parseIsoDate(isoDate!));
+    } catch (_) {
+      return '';
+    }
+  }
+
+  /// Weekday label such as `Saturday`.
+  static String weekdayLong(String? isoDate) {
+    try {
+      return _weekdayLong.format(parseIsoDate(isoDate!));
     } catch (_) {
       return '';
     }

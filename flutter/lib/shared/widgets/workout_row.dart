@@ -50,6 +50,18 @@ class WorkoutRow extends StatelessWidget {
     );
   }
 
+  (IconData, Color) _typeStyle(String type) {
+    return switch (type) {
+      'Running' => (Icons.directions_run_rounded, WiseColors.minutes),
+      'Walking' => (Icons.directions_walk_rounded, WiseColors.accent),
+      'Yoga' => (Icons.self_improvement_rounded, WiseColors.positive),
+      'Strength Training' => (Icons.fitness_center_rounded, WiseColors.count),
+      'Stretching' => (Icons.accessibility_new_rounded, WiseColors.positive),
+      'Cycling' => (Icons.pedal_bike_rounded, WiseColors.count),
+      _ => (Icons.bolt_rounded, WiseColors.accent),
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final displayDate = DateUtils.formatForDisplay(workout.workoutDate);
@@ -59,10 +71,11 @@ class WorkoutRow extends StatelessWidget {
     final note = rawNotes != null && rawNotes.trim().isNotEmpty
         ? rawNotes
         : null;
+    final (icon, accent) = _typeStyle(type);
 
     return Material(
-      color: WiseColors.canvas,
-      borderRadius: BorderRadius.circular(WiseDimens.radiusXl),
+      color: WiseColors.surfaceRaised,
+      borderRadius: BorderRadius.circular(WiseDimens.radiusLg),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         key: rowKey,
@@ -71,13 +84,23 @@ class WorkoutRow extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: WiseDimens.rowHeight),
           child: Padding(
             padding: EdgeInsetsDirectional.fromSTEB(
-              WiseDimens.spaceLg,
+              WiseDimens.spaceMd,
               WiseDimens.spaceMd,
               onDelete != null ? WiseDimens.spaceXs : WiseDimens.spaceLg,
               WiseDimens.spaceMd,
             ),
             child: Row(
               children: <Widget>[
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: accent.withValues(alpha: 0.16),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(icon, size: 22, color: accent),
+                ),
+                const SizedBox(width: WiseDimens.spaceMd),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -85,16 +108,17 @@ class WorkoutRow extends StatelessWidget {
                     children: <Widget>[
                       Text(
                         type,
-                        style: WiseType.bodyStrong.copyWith(fontSize: 18),
+                        style: WiseType.bodyStrong,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
+                      const SizedBox(height: WiseDimens.spaceXxs),
                       Text(
                         meta,
                         style: WiseType.caption.copyWith(
-                          color: WiseColors.body,
+                          color: WiseColors.textSecondary,
                         ),
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
                       if (note != null)
@@ -108,34 +132,38 @@ class WorkoutRow extends StatelessWidget {
                   ),
                 ),
                 if (onDelete != null) ...<Widget>[
-                  const SizedBox(width: WiseDimens.spaceSm),
+                  const SizedBox(width: WiseDimens.spaceXs),
                   Semantics(
                     button: true,
                     label: AppStrings.workoutDeleteActionDescription(
                       type,
                       displayDate,
                     ),
-                    child: InkWell(
-                      key: deleteKey,
-                      onTap: onDelete,
-                      borderRadius: BorderRadius.circular(WiseDimens.radiusMd),
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(
-                          minHeight: WiseDimens.touchMin,
-                          minWidth: WiseDimens.touchMin,
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: WiseDimens.spaceMd,
+                    child: Material(
+                      color: WiseColors.negativeSoft,
+                      shape: const StadiumBorder(),
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        key: deleteKey,
+                        onTap: onDelete,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            minHeight: WiseDimens.touchMin,
+                            minWidth: WiseDimens.touchMin,
                           ),
-                          child: Center(
-                            widthFactor: 1,
-                            heightFactor: 1,
-                            child: ExcludeSemantics(
-                              child: Text(
-                                AppStrings.actionDelete,
-                                style: WiseType.label.copyWith(
-                                  color: WiseColors.negative,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: WiseDimens.spaceMd,
+                            ),
+                            child: Center(
+                              widthFactor: 1,
+                              heightFactor: 1,
+                              child: ExcludeSemantics(
+                                child: Text(
+                                  AppStrings.actionDelete,
+                                  style: WiseType.label.copyWith(
+                                    color: WiseColors.negative,
+                                  ),
                                 ),
                               ),
                             ),

@@ -9,6 +9,7 @@ import '../../../core/theme/wise_typography.dart';
 import '../../../core/toast.dart';
 import '../../../shared/navigation/nav_return_notifier.dart';
 import '../../../shared/navigation/top_destination.dart';
+import '../../../shared/widgets/adaptive_layout.dart';
 import '../../../shared/widgets/floating_nav_bar.dart';
 import '../../../shared/widgets/wise_buttons.dart';
 import '../../../shared/widgets/wise_card.dart';
@@ -79,25 +80,32 @@ class _WorkoutsScreenState extends ConsumerState<WorkoutsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (BuildContext dialogContext) => AlertDialog(
-        backgroundColor: WiseColors.canvas,
         title: const Text(AppStrings.workoutDeleteTitle),
         content: const Text(AppStrings.workoutDeleteMessage),
         actions: <Widget>[
           TextButton(
             key: const ValueKey<String>('workouts_delete_cancel'),
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text(
-              AppStrings.actionCancel,
-              style: TextStyle(color: WiseColors.ink),
+            style: TextButton.styleFrom(
+              foregroundColor: WiseColors.textSecondary,
+              minimumSize: const Size(
+                WiseDimens.touchMin,
+                WiseDimens.touchMin,
+              ),
             ),
+            child: const Text(AppStrings.actionCancel),
           ),
           TextButton(
             key: const ValueKey<String>('workouts_delete_confirm'),
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text(
-              AppStrings.actionDelete,
-              style: TextStyle(color: WiseColors.negativeDeep),
+            style: TextButton.styleFrom(
+              foregroundColor: WiseColors.negative,
+              minimumSize: const Size(
+                WiseDimens.touchMin,
+                WiseDimens.touchMin,
+              ),
             ),
+            child: const Text(AppStrings.actionDelete),
           ),
         ],
       ),
@@ -136,17 +144,17 @@ class _WorkoutsScreenState extends ConsumerState<WorkoutsScreen> {
     return ResumeListener(
       onResume: _onResume,
       child: Scaffold(
-        backgroundColor: WiseColors.canvasSoft,
+        backgroundColor: WiseColors.bg,
         body: SafeArea(
           bottom: false,
           child: Stack(
             children: <Widget>[
               Positioned.fill(
                 child: Padding(
-                  padding: const EdgeInsets.only(
-                    left: WiseDimens.screenMargin,
-                    right: WiseDimens.screenMargin,
-                    top: WiseDimens.spaceXl,
+                  padding: wiseScreenPadding(
+                    context,
+                    top: WiseDimens.spaceLg,
+                    bottom: 0,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -154,22 +162,24 @@ class _WorkoutsScreenState extends ConsumerState<WorkoutsScreen> {
                       Row(
                         children: <Widget>[
                           Expanded(
-                            child: Text(
-                              AppStrings.titleWorkouts,
-                              key: const ValueKey<String>('workouts_title'),
-                              style: WiseType.screenTitle,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                            child: Semantics(
+                              header: true,
+                              child: Text(
+                                AppStrings.titleWorkouts,
+                                key: const ValueKey<String>('workouts_title'),
+                                style: WiseType.screenTitle,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ),
                           ),
-                          IconButton(
+                          const SizedBox(width: WiseDimens.spaceMd),
+                          WiseIconButton(
                             key: const ValueKey<String>('workouts_add'),
+                            icon: Icons.add_rounded,
+                            tone: WiseIconButtonTone.accent,
+                            semanticLabel: AppStrings.actionAdd,
                             onPressed: widget.onAddWorkout,
-                            icon: const Icon(
-                              Icons.add,
-                              color: WiseColors.ink,
-                              semanticLabel: AppStrings.actionAdd,
-                            ),
                           ),
                         ],
                       ),
@@ -210,6 +220,7 @@ class _WorkoutsScreenState extends ConsumerState<WorkoutsScreen> {
                 child: FloatingNavBar(
                   selected: TopDestination.workouts,
                   onSelect: widget.onSelectTab,
+                  glass: true,
                 ),
               ),
             ],
@@ -248,9 +259,32 @@ class _WorkoutsBody extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Text(AppStrings.workoutsErrorTitle, style: WiseType.sectionTitle),
+              Row(
+                children: <Widget>[
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: WiseColors.negativeSoft,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.error_outline_rounded,
+                      size: 20,
+                      color: WiseColors.negative,
+                    ),
+                  ),
+                  const SizedBox(width: WiseDimens.spaceMd),
+                  const Expanded(
+                    child: Text(
+                      AppStrings.workoutsErrorTitle,
+                      style: WiseType.sectionTitle,
+                    ),
+                  ),
+                ],
+              ),
               Padding(
-                padding: const EdgeInsets.only(top: WiseDimens.spaceXs),
+                padding: const EdgeInsets.only(top: WiseDimens.spaceMd),
                 child: Text(state.errorMessage!, style: WiseType.secondary),
               ),
               Padding(
@@ -259,6 +293,7 @@ class _WorkoutsBody extends StatelessWidget {
                   key: const ValueKey<String>('workouts_retry'),
                   text: AppStrings.actionRetry,
                   onPressed: onRetry,
+                  expand: true,
                 ),
               ),
             ],
@@ -272,57 +307,68 @@ class _WorkoutsBody extends StatelessWidget {
         height: 240,
         child: Center(
           child: CircularProgressIndicator(
-            color: WiseColors.ink,
+            color: WiseColors.accent,
             strokeWidth: 3,
           ),
         ),
       );
     }
-    return SizedBox.expand(
-      child: WiseCard(
+    if (state.workouts.isEmpty) {
+      return SizedBox.expand(
         key: const ValueKey<String>('workouts_list_card'),
-        child: state.workouts.isEmpty
-            ? Column(
-                key: const ValueKey<String>('workouts_empty'),
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: <Widget>[
-                  Padding(
-                    padding: const EdgeInsets.only(top: WiseDimens.spaceLg),
-                    child: Text(
-                      AppStrings.workoutsEmpty,
-                      style: WiseType.secondary,
-                    ),
+        child: Center(
+          child: SingleChildScrollView(
+            child: Column(
+              key: const ValueKey<String>('workouts_empty'),
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Container(
+                  width: 80,
+                  height: 80,
+                  decoration: const BoxDecoration(
+                    color: WiseColors.surfaceRaised,
+                    shape: BoxShape.circle,
                   ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: WiseDimens.spaceLg,
-                    ),
-                    child: WisePrimaryButton(
-                      key: const ValueKey<String>('workouts_empty_add'),
-                      text: AppStrings.actionAddWorkout,
-                      onPressed: onAddWorkout,
-                    ),
+                  child: const Icon(
+                    Icons.fitness_center_rounded,
+                    size: 34,
+                    color: WiseColors.accent,
                   ),
-                ],
-              )
-            : ListView(
-                padding: EdgeInsets.only(bottom: listBottomPadding),
-                children: <Widget>[
-                  for (final workout in state.workouts) ...<Widget>[
-                    WorkoutRow(
-                      workout: workout,
-                      rowKey: ValueKey<String>('workouts_row_${workout.id}'),
-                      deleteKey: ValueKey<String>(
-                        'workouts_delete_${workout.id}',
-                      ),
-                      onTap: () => onOpenWorkout(workout.id),
-                      onDelete: () => onDeleteWorkout(workout),
-                    ),
-                    const SizedBox(height: WiseDimens.spaceSm),
-                  ],
-                ],
-              ),
-      ),
+                ),
+                const SizedBox(height: WiseDimens.spaceLg),
+                Text(
+                  AppStrings.workoutsEmpty,
+                  style: WiseType.sectionTitle,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: WiseDimens.spaceLg),
+                WisePrimaryButton(
+                  key: const ValueKey<String>('workouts_empty_add'),
+                  text: AppStrings.actionAddWorkout,
+                  onPressed: onAddWorkout,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+    return ListView.separated(
+      key: const ValueKey<String>('workouts_list_card'),
+      padding: EdgeInsets.only(bottom: listBottomPadding),
+      itemCount: state.workouts.length,
+      separatorBuilder: (BuildContext context, int index) =>
+          const SizedBox(height: WiseDimens.spaceMd),
+      itemBuilder: (BuildContext context, int index) {
+        final workout = state.workouts[index];
+        return WorkoutRow(
+          workout: workout,
+          rowKey: ValueKey<String>('workouts_row_${workout.id}'),
+          deleteKey: ValueKey<String>('workouts_delete_${workout.id}'),
+          onTap: () => onOpenWorkout(workout.id),
+          onDelete: () => onDeleteWorkout(workout),
+        );
+      },
     );
   }
 }

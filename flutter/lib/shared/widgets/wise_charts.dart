@@ -7,9 +7,10 @@ import '../../core/theme/wise_dimens.dart';
 import '../../core/theme/wise_typography.dart';
 
 /// Lightweight bar chart drawn with a [CustomPaint] (no chart dependency).
-/// The dashed goal line uses a data accent; [highlightIndex] keeps today's bar
-/// at full strength while the rest dim. Labels sit under the plot as real text
-/// for accessibility instead of painted glyphs.
+/// Bars are thin capsules; the dashed goal line uses a muted accent tint.
+/// [highlightIndex] keeps today's bar at full strength while the rest dim.
+/// Labels sit under the plot as real text for accessibility instead of painted
+/// glyphs.
 class WiseBarChart extends StatelessWidget {
   const WiseBarChart({
     super.key,
@@ -17,10 +18,10 @@ class WiseBarChart extends StatelessWidget {
     this.labels = const <String>[],
     this.goalValue = 0,
     this.highlightIndex = -1,
-    this.barColor = WiseColors.primary,
+    this.barColor = WiseColors.accent,
     this.dimmedBarColor,
-    this.goalLineColor = WiseColors.primaryActive,
-    this.labelColor = WiseColors.mute,
+    this.goalLineColor = WiseColors.accentMuted,
+    this.labelColor = WiseColors.textMuted,
     this.chartHeight = WiseDimens.chartHeight,
     this.contentDescription,
   });
@@ -42,17 +43,19 @@ class WiseBarChart extends StatelessWidget {
       labels: labels,
       labelColor: labelColor,
       contentDescription: contentDescription,
-      child: SizedBox(
-        height: chartHeight,
-        width: double.infinity,
-        child: CustomPaint(
-          painter: _BarChartPainter(
-            values: values,
-            goalValue: goalValue,
-            highlightIndex: highlightIndex,
-            barColor: barColor,
-            dimmedBarColor: dimmedBarColor ?? barColor.withValues(alpha: 0.45),
-            goalLineColor: goalLineColor,
+      child: RepaintBoundary(
+        child: SizedBox(
+          height: chartHeight,
+          width: double.infinity,
+          child: CustomPaint(
+            painter: _BarChartPainter(
+              values: values,
+              goalValue: goalValue,
+              highlightIndex: highlightIndex,
+              barColor: barColor,
+              dimmedBarColor: dimmedBarColor ?? barColor.withValues(alpha: 0.3),
+              goalLineColor: goalLineColor,
+            ),
           ),
         ),
       ),
@@ -68,9 +71,9 @@ class WiseLineChart extends StatelessWidget {
     required this.values,
     this.labels = const <String>[],
     this.goalValue = 0,
-    this.lineColor = WiseColors.accentCyan,
-    this.goalLineColor = WiseColors.primaryActive,
-    this.labelColor = WiseColors.mute,
+    this.lineColor = WiseColors.count,
+    this.goalLineColor = WiseColors.accentMuted,
+    this.labelColor = WiseColors.textMuted,
     this.chartHeight = WiseDimens.chartHeightSmall,
     this.contentDescription,
   });
@@ -90,15 +93,17 @@ class WiseLineChart extends StatelessWidget {
       labels: labels,
       labelColor: labelColor,
       contentDescription: contentDescription,
-      child: SizedBox(
-        height: chartHeight,
-        width: double.infinity,
-        child: CustomPaint(
-          painter: _LineChartPainter(
-            values: values,
-            goalValue: goalValue,
-            lineColor: lineColor,
-            goalLineColor: goalLineColor,
+      child: RepaintBoundary(
+        child: SizedBox(
+          height: chartHeight,
+          width: double.infinity,
+          child: CustomPaint(
+            painter: _LineChartPainter(
+              values: values,
+              goalValue: goalValue,
+              lineColor: lineColor,
+              goalLineColor: goalLineColor,
+            ),
           ),
         ),
       ),
@@ -126,7 +131,7 @@ class _ChartColumn extends StatelessWidget {
       children: <Widget>[
         child,
         if (labels.isNotEmpty) ...<Widget>[
-          const SizedBox(height: WiseDimens.spaceXs),
+          const SizedBox(height: WiseDimens.spaceSm),
           Row(
             children: labels
                 .map(
@@ -182,12 +187,12 @@ class _BarChartPainter extends CustomPainter {
       math.max(values.reduce(math.max), goalValue),
     );
     final slot = size.width / values.length;
-    final barWidth = slot * 0.55;
+    final barWidth = (slot * 0.34).clamp(4.0, 16.0).toDouble();
     for (var index = 0; index < values.length; index++) {
       final value = values[index];
       final barHeight = (value / maxValue) * size.height;
       final left = index * slot + (slot - barWidth) / 2;
-      final radius = math.min(barWidth / 2, barHeight / 2);
+      final radius = math.min(barWidth / 2, 6.0);
       final color = highlightIndex >= 0 && index != highlightIndex
           ? dimmedBarColor
           : barColor;
@@ -255,7 +260,7 @@ class _LineChartPainter extends CustomPainter {
         Paint()
           ..color = lineColor
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 2
+          ..strokeWidth = 2.5
           ..strokeCap = StrokeCap.round
           ..strokeJoin = StrokeJoin.round,
       );

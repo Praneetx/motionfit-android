@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:motionfit/core/utils/date_utils.dart';
 import 'package:motionfit/features/running/domain/running_session_controller.dart';
 import 'package:motionfit/features/settings/data/settings_repository.dart';
 import 'package:motionfit/features/settings/domain/tracking_mode_resolver.dart';
@@ -223,6 +224,39 @@ void main() {
       final info = await services.trackingStatus();
       expect(info.mode, TrackingMode.appOpenOnly);
       expect(info.lastStartResult, TrackingStartResult.notAttempted);
+    });
+
+    test('iOS refresh syncs today pedometer steps into the database', () async {
+      final db = await openTestDatabase();
+      addTearDown(db.close);
+      final settings = SettingsRepository(db.appSettingsDao);
+      await settings.setAutoStepsEnabled(true);
+      final steps = StepsRepository(db, db.dailyStepsDao);
+      var raw = 1000;
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (MethodCall call) async {
+            if (call.method == 'pedometerStepsToday') {
+              return raw;
+            }
+            return null;
+          });
+      final services = NativePlatformServices(
+        settingsRepository: settings,
+        stepsRepository: steps,
+        isIos: true,
+        channel: channel,
+        eventChannel: events,
+      );
+      addTearDown(services.dispose);
+      final today = DateUtils.todayIso();
+
+      await services.refreshTracking();
+      expect((await steps.getForDate(today))?.steps, 0);
+      raw = 1500;
+      await services.refreshTracking();
+      final result = await steps.getForDate(today);
+      expect(result?.steps, 500);
+      expect(result?.lastRawSensor, 1500);
     });
 
     test('events expose navigation, steps and running streams', () async {

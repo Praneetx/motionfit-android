@@ -14,7 +14,10 @@ import '../../../core/utils/format_utils.dart';
 import '../../../platform/platform_services.dart';
 import '../../../shared/navigation/nav_return_notifier.dart';
 import '../../../shared/navigation/top_destination.dart';
+import '../../../shared/widgets/adaptive_layout.dart';
 import '../../../shared/widgets/floating_nav_bar.dart';
+import '../../../shared/widgets/glass_surface.dart';
+import '../../../shared/widgets/status_pill.dart';
 import '../../../shared/widgets/wise_buttons.dart';
 import '../../../shared/widgets/wise_card.dart';
 import '../../../shared/widgets/wise_switch_row.dart';
@@ -25,6 +28,7 @@ import 'settings_controller.dart';
 typedef _SettingsTrackingUi = ({
   String label,
   String detail,
+  Color tone,
   bool showAllowActivity,
   bool showAllowNotifications,
 });
@@ -35,12 +39,15 @@ _SettingsTrackingUi _resolveTrackingUi(
 ) {
   final String label;
   final String detail;
+  final Color tone;
   switch (info.mode) {
     case TrackingMode.active:
       label = AppStrings.trackingStatusActive;
       detail = AppStrings.settingsAutoActiveDetail;
+      tone = WiseColors.positive;
     case TrackingMode.appOpenOnly:
       label = AppStrings.trackingStatusAppOpenOnly;
+      tone = WiseColors.warning;
       if (!info.notificationsAllowed) {
         detail = AppStrings.settingsAutoAppOpenNotifications;
       } else if (info.lastStartResult == TrackingStartResult.rejected) {
@@ -50,6 +57,7 @@ _SettingsTrackingUi _resolveTrackingUi(
       }
     case TrackingMode.unavailable:
       label = AppStrings.trackingStatusUnavailable;
+      tone = WiseColors.negative;
       if (!info.sensorAvailable) {
         detail = AppStrings.settingsAutoUnavailableSensor;
       } else if (!info.activityPermissionGranted) {
@@ -60,10 +68,12 @@ _SettingsTrackingUi _resolveTrackingUi(
     case TrackingMode.off:
       label = AppStrings.trackingStatusOff;
       detail = AppStrings.settingsAutoOffDetail;
+      tone = WiseColors.textSecondary;
   }
   return (
     label: label,
     detail: detail,
+    tone: tone,
     showAllowActivity:
         autoEnabled && info.sensorAvailable && !info.activityPermissionGranted,
     showAllowNotifications:
@@ -362,20 +372,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (BuildContext dialogContext) => AlertDialog(
-        backgroundColor: WiseColors.canvas,
         title: const Text(AppStrings.settingsClearTitle),
         content: const Text(AppStrings.settingsClearMessage),
         actions: <Widget>[
           TextButton(
             key: const ValueKey<String>('settings_clear_cancel'),
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            style: TextButton.styleFrom(foregroundColor: WiseColors.ink),
+            style: TextButton.styleFrom(
+              foregroundColor: WiseColors.textSecondary,
+              minimumSize: const Size(WiseDimens.touchMin, WiseDimens.touchMin),
+            ),
             child: const Text(AppStrings.actionCancel),
           ),
           TextButton(
             key: const ValueKey<String>('settings_clear_confirm'),
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            style: TextButton.styleFrom(foregroundColor: WiseColors.negative),
+            style: TextButton.styleFrom(
+              foregroundColor: WiseColors.negative,
+              minimumSize: const Size(WiseDimens.touchMin, WiseDimens.touchMin),
+            ),
             child: const Text(AppStrings.settingsClearConfirm),
           ),
         ],
@@ -402,18 +417,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     return ResumeListener(
       onResume: _onResume,
       child: Scaffold(
-        backgroundColor: WiseColors.canvasSoft,
+        backgroundColor: WiseColors.bg,
         body: SafeArea(
           bottom: false,
           child: Stack(
             children: <Widget>[
+              const Positioned.fill(child: WiseGlassBackdrop()),
               Positioned.fill(
                 child: SingleChildScrollView(
-                  padding: EdgeInsets.fromLTRB(
-                    WiseDimens.screenMargin,
-                    WiseDimens.spaceXl,
-                    WiseDimens.screenMargin,
-                    WiseDimens.navContentPadding + bottomInset,
+                  padding: wiseScreenPadding(
+                    context,
+                    top: WiseDimens.spaceLg,
+                    bottom: WiseDimens.navContentPadding + bottomInset,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -426,9 +441,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           style: WiseType.screenTitle,
                         ),
                       ),
-                      const SizedBox(height: WiseDimens.spaceXl),
-                      _GoalsCard(onEditGoals: widget.onEditGoals),
                       const SizedBox(height: WiseDimens.spaceLg),
+                      _GoalsCard(onEditGoals: widget.onEditGoals),
+                      const SizedBox(height: WiseDimens.spaceMd),
                       _AutoStepsCard(
                         enabled: settings.isAutoStepsEnabled,
                         status: tracking,
@@ -439,7 +454,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         onAllowNotifications: _onAllowNotifications,
                         onBatterySettings: _onBatterySettings,
                       ),
-                      const SizedBox(height: WiseDimens.spaceLg),
+                      const SizedBox(height: WiseDimens.spaceMd),
                       _ReminderCard(
                         enabled: settings.isReminderEnabled,
                         timeText: FormatUtils.timeText(
@@ -451,7 +466,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         onChangeTime: _showTimePicker,
                         onTestNotification: _sendTestNotification,
                       ),
-                      const SizedBox(height: WiseDimens.spaceLg),
+                      const SizedBox(height: WiseDimens.spaceMd),
                       _DataCard(onClearData: _openClearDialog),
                       const SizedBox(height: WiseDimens.spaceXl),
                       const Text(
@@ -479,6 +494,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 child: FloatingNavBar(
                   selected: TopDestination.settings,
                   onSelect: widget.onSelectTab,
+                  glass: true,
                 ),
               ),
             ],
@@ -552,20 +568,23 @@ class _AutoStepsCard extends StatelessWidget {
             switchKey: const ValueKey<String>('settings_auto_switch'),
           ),
           Padding(
-            padding: const EdgeInsets.only(top: WiseDimens.spaceSm),
-            child: Semantics(
-              liveRegion: true,
-              label: AppStrings.trackingStatusDescription(status.label),
-              excludeSemantics: true,
-              child: Text(
-                status.label,
-                key: const ValueKey<String>('settings_auto_status'),
-                style: WiseType.metric,
+            padding: const EdgeInsets.only(top: WiseDimens.spaceMd),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Semantics(
+                liveRegion: true,
+                label: AppStrings.trackingStatusDescription(status.label),
+                excludeSemantics: true,
+                child: StatusPill(
+                  label: status.label,
+                  color: status.tone,
+                  labelKey: const ValueKey<String>('settings_auto_status'),
+                ),
               ),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.only(top: WiseDimens.spaceXs),
+            padding: const EdgeInsets.only(top: WiseDimens.spaceSm),
             child: Text(
               status.detail,
               key: const ValueKey<String>('settings_auto_detail'),
@@ -594,12 +613,12 @@ class _AutoStepsCard extends StatelessWidget {
             ),
           if (showBattery)
             Padding(
-              padding: const EdgeInsets.only(top: WiseDimens.spaceSm),
+              padding: const EdgeInsets.only(top: WiseDimens.spaceXs),
               child: TextButton(
                 key: const ValueKey<String>('settings_battery'),
                 onPressed: onBatterySettings,
                 style: TextButton.styleFrom(
-                  foregroundColor: WiseColors.ink,
+                  foregroundColor: WiseColors.accent,
                   minimumSize: const Size.fromHeight(WiseDimens.touchMin),
                   padding: const EdgeInsets.symmetric(
                     vertical: WiseDimens.spaceMd,
@@ -607,7 +626,7 @@ class _AutoStepsCard extends StatelessWidget {
                 ),
                 child: Text(
                   AppStrings.settingsAutoBatterySettings,
-                  style: WiseType.label.copyWith(color: WiseColors.ink),
+                  style: WiseType.label.copyWith(color: WiseColors.accent),
                 ),
               ),
             ),
@@ -658,23 +677,23 @@ class _ReminderCard extends StatelessWidget {
               children: <Widget>[
                 const Text(
                   AppStrings.settingsReminderTime,
-                  style: WiseType.secondary,
+                  style: WiseType.overline,
                 ),
                 Padding(
                   padding: const EdgeInsets.only(top: WiseDimens.spaceXs),
                   child: Text(
                     timeText,
                     key: const ValueKey<String>('settings_reminder_time'),
-                    style: WiseType.metric,
+                    style: WiseType.timer.copyWith(color: WiseColors.accent),
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.only(top: WiseDimens.spaceXs),
+                  padding: const EdgeInsets.only(top: WiseDimens.spaceSm),
                   child: TextButton(
                     key: const ValueKey<String>('settings_change_time'),
                     onPressed: onChangeTime,
                     style: TextButton.styleFrom(
-                      foregroundColor: WiseColors.ink,
+                      foregroundColor: WiseColors.accent,
                       minimumSize: const Size(
                         WiseDimens.touchMin,
                         WiseDimens.touchMin,
@@ -686,7 +705,7 @@ class _ReminderCard extends StatelessWidget {
                     ),
                     child: Text(
                       AppStrings.settingsChangeTime,
-                      style: WiseType.label.copyWith(color: WiseColors.ink),
+                      style: WiseType.label.copyWith(color: WiseColors.accent),
                     ),
                   ),
                 ),
@@ -696,10 +715,36 @@ class _ReminderCard extends StatelessWidget {
           if (notificationsBlocked)
             Padding(
               padding: const EdgeInsets.only(top: WiseDimens.spaceSm),
-              child: Text(
-                AppStrings.settingsNotificationsBlocked,
-                key: const ValueKey<String>('settings_notifications_blocked'),
-                style: WiseType.caption.copyWith(color: WiseColors.negative),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: WiseDimens.spaceMd,
+                  vertical: WiseDimens.spaceSm,
+                ),
+                decoration: BoxDecoration(
+                  color: WiseColors.negativeSoft,
+                  borderRadius: BorderRadius.circular(WiseDimens.radiusMd),
+                ),
+                child: Row(
+                  children: <Widget>[
+                    const Icon(
+                      Icons.notifications_off_outlined,
+                      size: 16,
+                      color: WiseColors.negative,
+                    ),
+                    const SizedBox(width: WiseDimens.spaceSm),
+                    Expanded(
+                      child: Text(
+                        AppStrings.settingsNotificationsBlocked,
+                        key: const ValueKey<String>(
+                          'settings_notifications_blocked',
+                        ),
+                        style: WiseType.caption.copyWith(
+                          color: WiseColors.negative,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           Padding(

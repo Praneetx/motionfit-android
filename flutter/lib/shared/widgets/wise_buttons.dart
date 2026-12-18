@@ -7,9 +7,9 @@ import 'wise_motion.dart';
 
 enum _WiseButtonKind { primary, secondary, tertiary, destructive }
 
-/// The Wise button treatments: lime primary, quiet secondary, outlined
-/// tertiary and outlined destructive. Every button keeps a 48dp touch target
-/// and its 24dp rounded shape.
+/// The Motionfit button treatments: amber primary, tonal secondary, hairline
+/// tertiary and tonal destructive. Every button is a pill with a 48dp touch
+/// target.
 class WiseButton extends StatelessWidget {
   const WiseButton({
     super.key,
@@ -54,32 +54,40 @@ class WiseButton extends StatelessWidget {
   Color get _background => switch (_kind) {
     _WiseButtonKind.primary =>
       _isEnabled
-          ? WiseColors.primary
-          : WiseColors.primary.withValues(alpha: 0.4),
-    _WiseButtonKind.secondary => WiseColors.canvasSoft,
-    _WiseButtonKind.tertiary ||
-    _WiseButtonKind.destructive => WiseColors.canvas,
+          ? WiseColors.accent
+          : WiseColors.accent.withValues(alpha: 0.28),
+    _WiseButtonKind.secondary =>
+      _isEnabled
+          ? WiseColors.surfaceTop
+          : WiseColors.surfaceTop.withValues(alpha: 0.5),
+    _WiseButtonKind.tertiary => WiseColors.transparent,
+    _WiseButtonKind.destructive =>
+      _isEnabled
+          ? WiseColors.negativeSoft
+          : WiseColors.negativeSoft.withValues(alpha: 0.45),
   };
 
   Color get _foreground {
     final base = switch (_kind) {
-      _WiseButtonKind.primary => WiseColors.ink,
-      _WiseButtonKind.secondary => WiseColors.ink,
-      _WiseButtonKind.tertiary => WiseColors.ink,
+      _WiseButtonKind.primary => WiseColors.onAccent,
+      _WiseButtonKind.secondary => WiseColors.textPrimary,
+      _WiseButtonKind.tertiary => WiseColors.textPrimary,
       _WiseButtonKind.destructive => WiseColors.negative,
     };
     return _isEnabled ? base : base.withValues(alpha: 0.5);
   }
 
   Color? get _borderColor => switch (_kind) {
-    _WiseButtonKind.tertiary => WiseColors.ink,
-    _WiseButtonKind.destructive => WiseColors.negative,
-    _WiseButtonKind.primary || _WiseButtonKind.secondary => null,
+    _WiseButtonKind.tertiary =>
+      _isEnabled ? WiseColors.hairline : WiseColors.hairline.withValues(alpha: 0.4),
+    _WiseButtonKind.primary ||
+    _WiseButtonKind.secondary ||
+    _WiseButtonKind.destructive => null,
   };
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(WiseDimens.radiusXl);
+    final radius = BorderRadius.circular(WiseDimens.radiusPill);
     final border = _borderColor == null
         ? null
         : Border.all(color: _borderColor!, width: WiseDimens.hairline);
@@ -113,7 +121,7 @@ class WiseButton extends StatelessWidget {
                   child: Text(
                     text,
                     style: WiseType.button.copyWith(color: _foreground),
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
                   ),
@@ -128,6 +136,78 @@ class WiseButton extends StatelessWidget {
       return button;
     }
     return SizedBox(width: double.infinity, child: button);
+  }
+}
+
+/// Visual weight of a circular [WiseIconButton].
+enum WiseIconButtonTone { tonal, accent, ghost }
+
+/// A circular icon button with a 48dp target and a required screen-reader
+/// label. Tonal is the quiet default, accent marks the primary header action.
+class WiseIconButton extends StatelessWidget {
+  const WiseIconButton({
+    super.key,
+    required this.icon,
+    required this.onPressed,
+    required this.semanticLabel,
+    this.tone = WiseIconButtonTone.tonal,
+    this.size = WiseDimens.touchMin,
+    this.iconSize = 22,
+  });
+
+  final IconData icon;
+  final VoidCallback? onPressed;
+  final String semanticLabel;
+  final WiseIconButtonTone tone;
+  final double size;
+  final double iconSize;
+
+  @override
+  Widget build(BuildContext context) {
+    final isEnabled = onPressed != null;
+    final background = switch (tone) {
+      WiseIconButtonTone.tonal => WiseColors.surfaceRaised,
+      WiseIconButtonTone.accent => isEnabled
+          ? WiseColors.accent
+          : WiseColors.accent.withValues(alpha: 0.28),
+      WiseIconButtonTone.ghost => WiseColors.transparent,
+    };
+    final foreground = switch (tone) {
+      WiseIconButtonTone.tonal => WiseColors.textPrimary,
+      WiseIconButtonTone.accent => WiseColors.onAccent,
+      WiseIconButtonTone.ghost => WiseColors.textSecondary,
+    };
+    final side = tone == WiseIconButtonTone.tonal
+        ? const BorderSide(color: WiseColors.hairline, width: WiseDimens.hairline)
+        : BorderSide.none;
+    return WisePressScale(
+      enabled: isEnabled,
+      child: Semantics(
+        button: true,
+        enabled: isEnabled,
+        label: semanticLabel,
+        child: Material(
+          color: background,
+          shape: CircleBorder(side: side),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onPressed,
+            customBorder: const CircleBorder(),
+            child: SizedBox(
+              width: size,
+              height: size,
+              child: Icon(
+                icon,
+                size: iconSize,
+                color: isEnabled
+                    ? foreground
+                    : foreground.withValues(alpha: 0.4),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 

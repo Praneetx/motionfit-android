@@ -40,6 +40,12 @@ LazyDatabase openNativeConnection() {
     } catch (_) {
       // Temp directory is an optimisation only; opening still works without it.
     }
-    return NativeDatabase.createInBackground(file);
+    return NativeDatabase.createInBackground(
+      file,
+      setup: (database) {
+        database.execute('PRAGMA busy_timeout = 5000');
+        database.execute('PRAGMA journal_mode = WAL');
+      },
+    );
   });
 }

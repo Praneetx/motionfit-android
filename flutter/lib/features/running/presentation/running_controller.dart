@@ -82,17 +82,14 @@ class RunningController extends _$RunningController {
   Future<void> _connect() async {
     final tracker = ref.read(runningTrackerProvider);
     try {
-      final snapshot = await tracker.getSnapshot();
       final environment = await tracker.environment();
+      final snapshot = await tracker.getSnapshot();
       if (!_active || !ref.mounted) {
         return;
       }
       _applySnapshot(snapshot);
       state = state.copyWith(environment: environment, connected: true);
-      if (_pendingStopRequest) {
-        _pendingStopRequest = false;
-        await _showStopConfirmation();
-      }
+      await _consumePendingStop();
     } catch (_) {
       if (_active && ref.mounted) {
         _enterError();
@@ -112,8 +109,8 @@ class RunningController extends _$RunningController {
       return;
     }
     try {
-      final snapshot = await tracker.getSnapshot();
       final environment = await tracker.environment();
+      final snapshot = await tracker.getSnapshot();
       if (!ref.mounted) {
         return;
       }
@@ -133,20 +130,20 @@ class RunningController extends _$RunningController {
 
   /// Re-evaluates the tracker and snapshot after a permission result.
   Future<void> onPermissionsChanged() async {
-    await ref.read(runningTrackerProvider).refresh();
+    final tracker = ref.read(runningTrackerProvider);
+    await tracker.refresh();
     final current = state;
     if (current.finishing || current.summary != null || current.error != null) {
       return;
     }
-    await _renderSnapshot();
     try {
-      final environment = await ref.read(runningTrackerProvider).environment();
-      if (!ref.mounted) {
-        return;
+      final environment = await tracker.environment();
+      await _renderSnapshot();
+      if (ref.mounted) {
+        state = state.copyWith(environment: environment);
       }
-      state = state.copyWith(environment: environment);
     } catch (_) {
-      // Keep the previous environment facts.
+      await _renderSnapshot();
     }
   }
 
@@ -156,6 +153,14 @@ class RunningController extends _$RunningController {
       _pendingStopRequest = true;
       return;
     }
+    await _showStopConfirmation();
+  }
+
+  Future<void> _consumePendingStop() async {
+    if (!_pendingStopRequest) {
+      return;
+    }
+    _pendingStopRequest = false;
     await _showStopConfirmation();
   }
 
@@ -280,8 +285,8 @@ class RunningController extends _$RunningController {
     final tracker = ref.read(runningTrackerProvider);
     if (!state.connected) {
       try {
-        final snapshot = await tracker.getSnapshot();
         final environment = await tracker.environment();
+        final snapshot = await tracker.getSnapshot();
         if (!ref.mounted) {
           return;
         }
@@ -291,6 +296,7 @@ class RunningController extends _$RunningController {
           environment: environment,
           connected: true,
         );
+        await _consumePendingStop();
       } catch (_) {
         if (ref.mounted) {
           _enterError();

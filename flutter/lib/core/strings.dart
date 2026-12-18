@@ -25,6 +25,7 @@ class AppStrings {
   static const String titleProgress = 'Progress';
   static const String titleSettings = 'Settings';
   static const String titleToday = 'Today';
+  static const String titleYesterday = 'Yesterday';
   static const String titleRun = 'Run';
 
   // Actions
@@ -205,6 +206,7 @@ class AppStrings {
       'Notes are too long (maximum 500 characters).';
   static const String workoutSaved = 'Workout saved.';
   static const String workoutUpdated = 'Workout updated.';
+  static const String workoutDeleted = 'Workout deleted.';
   static const String workoutDeleteWorkout = 'Delete workout';
 
   static String workoutAdded(String timestamp) => 'Added $timestamp';
@@ -273,6 +275,7 @@ class AppStrings {
   static const String progressNext = 'Next period';
   static const String progressStepsThisPeriod = 'Steps this period';
   static const String progressAverage = 'Average per day';
+  static String progressGoalLegend(String goal) => 'Goal $goal';
   static const String progressStepHistoryTitle = 'Step history';
   static const String progressStepHistoryEmpty =
       'Log today’s steps to start your history.';
@@ -314,6 +317,8 @@ class AppStrings {
   static const String settingsAutoDisabled = 'Automatic counting turned off.';
   static const String settingsAutoSaveFailed =
       'Could not save the automatic counting setting.';
+  static const String onboardingSaveFailed =
+      'Could not save onboarding. Please try again.';
   static const String settingsAutoPermissionDenied =
       'Permission denied. Automatic counting stays limited; manual entry still works.';
   static const String settingsAutoSettingsUnavailable =

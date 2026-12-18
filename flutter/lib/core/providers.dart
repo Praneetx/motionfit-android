@@ -103,6 +103,14 @@ final runningTrackerProvider = Provider<RunningTracker>((Ref ref) {
       final tracker = LocalRunningTracker(
         repository: repository,
         stepSource: PedometerStepSource(platform.channel),
+        environmentSource: () async {
+          final info = await platform.trackingStatus();
+          return RunningEnvironment(
+            sensorAvailable: info.sensorAvailable,
+            activityPermissionGranted: info.activityPermissionGranted,
+            notificationsAllowed: info.notificationsAllowed,
+          );
+        },
       );
       ref.onDispose(tracker.dispose);
       return tracker;

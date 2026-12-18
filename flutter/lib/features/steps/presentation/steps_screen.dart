@@ -14,6 +14,8 @@ import '../../../core/utils/date_utils.dart';
 import '../../../core/utils/format_utils.dart';
 import '../../../core/utils/validation_utils.dart';
 import '../../../platform/platform_services.dart';
+import '../../../shared/widgets/adaptive_layout.dart';
+import '../../../shared/widgets/status_pill.dart';
 import '../../../shared/widgets/step_history_row.dart';
 import '../../../shared/widgets/wise_buttons.dart';
 import '../../../shared/widgets/wise_card.dart';
@@ -22,7 +24,7 @@ import '../../settings/domain/tracking_mode_resolver.dart';
 import '../domain/daily_steps.dart';
 import 'steps_controller.dart';
 
-typedef _StepsTrackingStatus = ({String label, String detail});
+typedef _StepsTrackingStatus = ({String label, String detail, Color tone});
 
 _StepsTrackingStatus _resolveTrackingStatus(TrackingStatusInfo info) {
   switch (info.mode) {
@@ -30,6 +32,7 @@ _StepsTrackingStatus _resolveTrackingStatus(TrackingStatusInfo info) {
       return (
         label: AppStrings.trackingStatusActive,
         detail: AppStrings.stepsTrackingActiveDetail,
+        tone: WiseColors.positive,
       );
     case TrackingMode.appOpenOnly:
       return (
@@ -37,6 +40,7 @@ _StepsTrackingStatus _resolveTrackingStatus(TrackingStatusInfo info) {
         detail: info.notificationsAllowed
             ? AppStrings.stepsTrackingAppOpenFallback
             : AppStrings.stepsTrackingAppOpenNotifications,
+        tone: WiseColors.warning,
       );
     case TrackingMode.unavailable:
       return (
@@ -44,11 +48,13 @@ _StepsTrackingStatus _resolveTrackingStatus(TrackingStatusInfo info) {
         detail: !info.sensorAvailable
             ? AppStrings.stepsTrackingUnavailableSensor
             : AppStrings.stepsTrackingUnavailablePermission,
+        tone: WiseColors.negative,
       );
     case TrackingMode.off:
       return (
         label: AppStrings.trackingStatusOff,
         detail: AppStrings.stepsTrackingOffDetail,
+        tone: WiseColors.textSecondary,
       );
   }
 }
@@ -210,15 +216,14 @@ class _StepsScreenState extends ConsumerState<StepsScreen> {
     return ResumeListener(
       onResume: _onResume,
       child: Scaffold(
-        backgroundColor: WiseColors.canvasSoft,
+        backgroundColor: WiseColors.bg,
         body: SafeArea(
           bottom: false,
           child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(
-              WiseDimens.screenMargin,
-              WiseDimens.spaceXl,
-              WiseDimens.screenMargin,
-              WiseDimens.spaceXxl + bottomInset,
+            padding: wiseScreenPadding(
+              context,
+              top: WiseDimens.spaceLg,
+              bottom: WiseDimens.spaceXxl + bottomInset,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -233,6 +238,7 @@ class _StepsScreenState extends ConsumerState<StepsScreen> {
                 Padding(
                   padding: const EdgeInsets.only(top: WiseDimens.spaceXl),
                   child: WiseCard(
+                    containerColor: WiseColors.heroSurface,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
@@ -249,7 +255,7 @@ class _StepsScreenState extends ConsumerState<StepsScreen> {
                         ),
                         Padding(
                           padding: const EdgeInsets.only(
-                            top: WiseDimens.spaceXs,
+                            top: WiseDimens.spaceSm,
                           ),
                           child: SizedBox(
                             width: double.infinity,
@@ -265,7 +271,9 @@ class _StepsScreenState extends ConsumerState<StepsScreen> {
                                 child: Text(
                                   stepsText,
                                   key: const ValueKey<String>('steps_value'),
-                                  style: WiseType.hero,
+                                  style: WiseType.metricHero.copyWith(
+                                    color: WiseColors.accent,
+                                  ),
                                   maxLines: 1,
                                   overflow: TextOverflow.clip,
                                 ),
@@ -275,11 +283,22 @@ class _StepsScreenState extends ConsumerState<StepsScreen> {
                         ),
                         Padding(
                           padding: const EdgeInsets.only(
-                            top: WiseDimens.spaceSm,
+                            top: WiseDimens.spaceXs,
                           ),
                           child: Text(
                             AppStrings.stepsGoHint,
                             style: WiseType.caption,
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.only(
+                            top: WiseDimens.spaceLg,
+                          ),
+                          child: WisePrimaryButton(
+                            key: const ValueKey<String>('steps_log_steps'),
+                            text: AppStrings.actionLogSteps,
+                            expand: true,
+                            onPressed: _openStepDialog,
                           ),
                         ),
                       ],
@@ -293,31 +312,34 @@ class _StepsScreenState extends ConsumerState<StepsScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        Text(
-                          AppStrings.stepsTrackingTitle,
-                          style: WiseType.sectionTitle,
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.only(
-                            top: WiseDimens.spaceSm,
-                          ),
-                          child: Semantics(
-                            label: AppStrings.trackingStatusDescription(
-                              tracking.label,
-                            ),
-                            excludeSemantics: true,
-                            child: Text(
-                              tracking.label,
-                              key: const ValueKey<String>(
-                                'steps_tracking_status',
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: <Widget>[
+                            Expanded(
+                              child: Text(
+                                AppStrings.stepsTrackingTitle,
+                                style: WiseType.sectionTitle,
                               ),
-                              style: WiseType.metric,
                             ),
-                          ),
+                            const SizedBox(width: WiseDimens.spaceSm),
+                            Semantics(
+                              label: AppStrings.trackingStatusDescription(
+                                tracking.label,
+                              ),
+                              excludeSemantics: true,
+                              child: StatusPill(
+                                label: tracking.label,
+                                color: tracking.tone,
+                                labelKey: const ValueKey<String>(
+                                  'steps_tracking_status',
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                         Padding(
                           padding: const EdgeInsets.only(
-                            top: WiseDimens.spaceXs,
+                            top: WiseDimens.spaceMd,
                           ),
                           child: Text(
                             tracking.detail,
@@ -348,17 +370,29 @@ class _StepsScreenState extends ConsumerState<StepsScreen> {
                   padding: const EdgeInsets.only(top: WiseDimens.spaceLg),
                   child: WiseCard(
                     key: const ValueKey<String>('steps_history_card'),
+                    padding: const EdgeInsets.all(WiseDimens.spaceSm),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: <Widget>[
-                        Text(
-                          AppStrings.stepsHistoryTitle,
-                          style: WiseType.sectionTitle,
+                        Padding(
+                          padding: const EdgeInsetsDirectional.fromSTEB(
+                            WiseDimens.spaceMd,
+                            WiseDimens.spaceMd,
+                            WiseDimens.spaceMd,
+                            WiseDimens.spaceSm,
+                          ),
+                          child: Text(
+                            AppStrings.stepsHistoryTitle,
+                            style: WiseType.sectionTitle,
+                          ),
                         ),
                         if (state.history.isEmpty)
                           Padding(
-                            padding: const EdgeInsets.only(
-                              top: WiseDimens.spaceSm,
+                            padding: const EdgeInsetsDirectional.fromSTEB(
+                              WiseDimens.spaceMd,
+                              WiseDimens.spaceXs,
+                              WiseDimens.spaceMd,
+                              WiseDimens.spaceMd,
                             ),
                             child: Text(
                               AppStrings.stepsHistoryEmpty,
@@ -369,33 +403,36 @@ class _StepsScreenState extends ConsumerState<StepsScreen> {
                             ),
                           )
                         else
-                          Padding(
-                            padding: const EdgeInsets.only(
-                              top: WiseDimens.spaceSm,
-                            ),
-                            child: Column(
-                              key: const ValueKey<String>('steps_history_list'),
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: <Widget>[
-                                for (
-                                  var index = 0;
-                                  index < state.history.length;
-                                  index++
-                                ) ...<Widget>[
-                                  StepHistoryRow(
-                                    record: state.history[index],
-                                    onTap: () =>
-                                        _selectRecord(state.history[index]),
-                                  ),
-                                  if (index != state.history.length - 1)
-                                    Container(
+                          Column(
+                            key: const ValueKey<String>('steps_history_list'),
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: <Widget>[
+                              for (
+                                var index = 0;
+                                index < state.history.length;
+                                index++
+                              ) ...<Widget>[
+                                StepHistoryRow(
+                                  record: state.history[index],
+                                  selected:
+                                      state.history[index].activityDate ==
+                                      _selectedDate,
+                                  onTap: () =>
+                                      _selectRecord(state.history[index]),
+                                ),
+                                if (index != state.history.length - 1)
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: WiseDimens.spaceMd,
+                                    ),
+                                    child: Container(
                                       width: double.infinity,
                                       height: WiseDimens.hairline,
-                                      color: WiseColors.canvasSoft,
+                                      color: WiseColors.hairline,
                                     ),
-                                ],
+                                  ),
                               ],
-                            ),
+                            ],
                           ),
                       ],
                     ),
@@ -425,37 +462,36 @@ class _StepHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: <Widget>[
-        IconButton(
+        WiseIconButton(
           key: const ValueKey<String>('steps_back'),
+          icon: Icons.arrow_back_rounded,
+          semanticLabel: AppStrings.actionBack,
           onPressed: onBack,
-          icon: const Icon(
-            Icons.arrow_back,
-            color: WiseColors.ink,
-            semanticLabel: AppStrings.actionBack,
-          ),
         ),
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: WiseDimens.spaceXs),
+            padding: const EdgeInsets.symmetric(horizontal: WiseDimens.spaceMd),
             child: Semantics(
               header: true,
-              child: Text(
-                AppStrings.titleSteps,
-                style: WiseType.screenTitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  AppStrings.titleSteps,
+                  style: WiseType.screenTitle,
+                  maxLines: 1,
+                  softWrap: false,
+                ),
               ),
             ),
           ),
         ),
-        IconButton(
+        WiseIconButton(
           key: const ValueKey<String>('steps_add'),
+          icon: Icons.add_rounded,
+          tone: WiseIconButtonTone.accent,
+          semanticLabel: addDescription,
           onPressed: onAddSteps,
-          icon: Icon(
-            Icons.add,
-            color: WiseColors.ink,
-            semanticLabel: addDescription,
-          ),
         ),
       ],
     );
@@ -517,7 +553,7 @@ class _StepEntryDialogState extends State<_StepEntryDialog> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text(widget.dateLabel, style: WiseType.sectionTitle),
+          Text(widget.dateLabel, style: WiseType.cardTitle),
           Padding(
             padding: const EdgeInsets.only(top: WiseDimens.spaceXs),
             child: Text(widget.helperText, style: WiseType.secondary),
@@ -543,11 +579,26 @@ class _StepEntryDialogState extends State<_StepEntryDialog> {
         TextButton(
           key: const ValueKey<String>('steps_dialog_cancel'),
           onPressed: () => Navigator.of(context).pop(),
+          style: TextButton.styleFrom(
+            foregroundColor: WiseColors.textSecondary,
+            minimumSize: const Size(
+              WiseDimens.touchMin,
+              WiseDimens.touchMin,
+            ),
+          ),
           child: const Text(AppStrings.actionCancel),
         ),
         TextButton(
           key: const ValueKey<String>('steps_dialog_save'),
           onPressed: _saving ? null : _save,
+          style: TextButton.styleFrom(
+            foregroundColor: WiseColors.accent,
+            disabledForegroundColor: WiseColors.textMuted,
+            minimumSize: const Size(
+              WiseDimens.touchMin,
+              WiseDimens.touchMin,
+            ),
+          ),
           child: const Text(AppStrings.actionSave),
         ),
       ],

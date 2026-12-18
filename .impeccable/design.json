@@ -1,0 +1,696 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-16T18:18:11Z",
+  "title": "Design System: Motionfit",
+  "extensions": {
+    "colorMeta": {
+      "track-lamp-amber": {
+        "role": "primary",
+        "displayName": "Track Lamp Amber",
+        "canonical": "#FFB454",
+        "tonalRamp": [
+          "#150700",
+          "#321C00",
+          "#533200",
+          "#774A00",
+          "#9D6300",
+          "#C98935",
+          "#EDB97D",
+          "#FFEBD5"
+        ]
+      },
+      "lamp-ink": {
+        "role": "primary",
+        "displayName": "Lamp Ink",
+        "canonical": "#1A1206",
+        "tonalRamp": [
+          "#0E0B06",
+          "#272118",
+          "#41392D",
+          "#5D5445",
+          "#7A7061",
+          "#A09789",
+          "#CBC3B7",
+          "#F3EEE6"
+        ]
+      },
+      "lamp-glow": {
+        "role": "primary",
+        "displayName": "Lamp Glow",
+        "canonical": "#FFD08A",
+        "tonalRamp": [
+          "#140800",
+          "#301D00",
+          "#503400",
+          "#724D00",
+          "#936921",
+          "#B89155",
+          "#DFBF90",
+          "#FFEBD0"
+        ]
+      },
+      "amber-shade": {
+        "role": "primary",
+        "displayName": "Amber Shade",
+        "canonical": "#3B2B15",
+        "tonalRamp": [
+          "#0F0A06",
+          "#282016",
+          "#43392B",
+          "#5F5343",
+          "#7C6F5F",
+          "#A29687",
+          "#CCC2B6",
+          "#F4EDE5"
+        ]
+      },
+      "amber-track": {
+        "role": "primary",
+        "displayName": "Amber Track",
+        "canonical": "#8A6B3C",
+        "tonalRamp": [
+          "#120C05",
+          "#2E2214",
+          "#4D3A22",
+          "#6C5331",
+          "#8A6B3C",
+          "#A98D5F",
+          "#CCB389",
+          "#F5EBD9"
+        ]
+      },
+      "amber-veil": {
+        "role": "primary",
+        "displayName": "Amber Veil",
+        "canonical": "rgba(255, 180, 84, 0.5)",
+        "tonalRamp": [
+          "#150700",
+          "#321C00",
+          "#533200",
+          "#774A00",
+          "#9D6300",
+          "#C98935",
+          "#EDB97D",
+          "#FFEBD5"
+        ]
+      },
+      "ember-coral": {
+        "role": "secondary",
+        "displayName": "Ember Coral",
+        "canonical": "#FF7F6E",
+        "tonalRamp": [
+          "#210000",
+          "#480000",
+          "#730302",
+          "#9A2219",
+          "#BC4437",
+          "#E27364",
+          "#FFAB9E",
+          "#FFE9E5"
+        ]
+      },
+      "lane-periwinkle": {
+        "role": "secondary",
+        "displayName": "Lane Periwinkle",
+        "canonical": "#93A9FF",
+        "tonalRamp": [
+          "#050723",
+          "#141B4B",
+          "#283374",
+          "#3E4D9A",
+          "#596BBA",
+          "#8093DE",
+          "#B0C1FE",
+          "#E9EEFF"
+        ]
+      },
+      "signal-mint": {
+        "role": "secondary",
+        "displayName": "Signal Mint",
+        "canonical": "#3ED8B5",
+        "tonalRamp": [
+          "#000F0A",
+          "#002920",
+          "#004638",
+          "#006451",
+          "#00856D",
+          "#28B092",
+          "#7ED8BF",
+          "#C5FDEB"
+        ]
+      },
+      "mint-shade": {
+        "role": "secondary",
+        "displayName": "Mint Shade",
+        "canonical": "#12332E",
+        "tonalRamp": [
+          "#050D0C",
+          "#162522",
+          "#2B3F3C",
+          "#435B56",
+          "#5F7873",
+          "#879E99",
+          "#B6C9C5",
+          "#E5F2EF"
+        ]
+      },
+      "caution-yellow": {
+        "role": "tertiary",
+        "displayName": "Caution Yellow",
+        "canonical": "#FFD166",
+        "tonalRamp": [
+          "#120900",
+          "#2D1F00",
+          "#4B3700",
+          "#6C5100",
+          "#8F6C00",
+          "#B99233",
+          "#DFC07C",
+          "#FFEDC5"
+        ]
+      },
+      "false-start-red": {
+        "role": "tertiary",
+        "displayName": "False Start Red",
+        "canonical": "#FF6B81",
+        "tonalRamp": [
+          "#200004",
+          "#460012",
+          "#720023",
+          "#991D3A",
+          "#BB4055",
+          "#E1707E",
+          "#FFA9B0",
+          "#FFE8E9"
+        ]
+      },
+      "red-shade": {
+        "role": "tertiary",
+        "displayName": "Red Shade",
+        "canonical": "#3A1A22",
+        "tonalRamp": [
+          "#13070A",
+          "#301A1F",
+          "#4F3037",
+          "#6E4951",
+          "#8C656D",
+          "#B28D94",
+          "#DABBC1",
+          "#FDE8EC"
+        ]
+      },
+      "midnight-ink": {
+        "role": "neutral",
+        "displayName": "Midnight Ink",
+        "canonical": "#0A0E13",
+        "tonalRamp": [
+          "#0A0B0E",
+          "#1F2226",
+          "#373B40",
+          "#51565C",
+          "#6D7279",
+          "#94999F",
+          "#C0C4CA",
+          "#ECEFF2"
+        ]
+      },
+      "slate-shadow": {
+        "role": "neutral",
+        "displayName": "Slate Shadow",
+        "canonical": "#131A22",
+        "tonalRamp": [
+          "#090B0F",
+          "#1D2228",
+          "#343B43",
+          "#4E5660",
+          "#6A737D",
+          "#9199A3",
+          "#BEC5CD",
+          "#EAEFF4"
+        ]
+      },
+      "slate-raised": {
+        "role": "neutral",
+        "displayName": "Slate Raised",
+        "canonical": "#1A232E",
+        "tonalRamp": [
+          "#080B10",
+          "#1C222A",
+          "#333B46",
+          "#4C5663",
+          "#687380",
+          "#8F99A6",
+          "#BDC5CF",
+          "#E9EFF6"
+        ]
+      },
+      "slate-top": {
+        "role": "neutral",
+        "displayName": "Slate Top",
+        "canonical": "#232F3D",
+        "tonalRamp": [
+          "#070C11",
+          "#1B222C",
+          "#313C48",
+          "#4A5766",
+          "#667383",
+          "#8D9AA9",
+          "#BBC5D2",
+          "#E8EFF8"
+        ]
+      },
+      "hero-navy": {
+        "role": "neutral",
+        "displayName": "Hero Navy",
+        "canonical": "#182230",
+        "tonalRamp": [
+          "#080B11",
+          "#1B222C",
+          "#323B48",
+          "#4B5666",
+          "#677383",
+          "#8E99A9",
+          "#BCC5D2",
+          "#E9EFF8"
+        ]
+      },
+      "hairline-slate": {
+        "role": "neutral",
+        "displayName": "Hairline Slate",
+        "canonical": "#2A3644",
+        "tonalRamp": [
+          "#070C11",
+          "#1B222B",
+          "#313C48",
+          "#4A5766",
+          "#667383",
+          "#8D9AA9",
+          "#BBC5D2",
+          "#E8EFF8"
+        ]
+      },
+      "chalk-white": {
+        "role": "neutral",
+        "displayName": "Chalk White",
+        "canonical": "#F3F6FA",
+        "tonalRamp": [
+          "#0A0B0C",
+          "#202224",
+          "#393B3D",
+          "#535559",
+          "#6F7275",
+          "#96989C",
+          "#C2C4C7",
+          "#EDEEF0"
+        ]
+      },
+      "mist-gray": {
+        "role": "neutral",
+        "displayName": "Mist Gray",
+        "canonical": "#A9B4C4",
+        "tonalRamp": [
+          "#080B10",
+          "#1C222A",
+          "#333B47",
+          "#4C5664",
+          "#687281",
+          "#9099A7",
+          "#BDC5D0",
+          "#EAEFF7"
+        ]
+      },
+      "dusk-gray": {
+        "role": "neutral",
+        "displayName": "Dusk Gray",
+        "canonical": "#8795A8",
+        "tonalRamp": [
+          "#080B11",
+          "#1B222C",
+          "#323B48",
+          "#4B5666",
+          "#667383",
+          "#8E99A9",
+          "#BCC5D2",
+          "#E9EFF8"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "hero": {
+        "displayName": "Hero",
+        "purpose": "The single giant figure on a hero surface; Inter 900, tabular, tight tracking (68px)."
+      },
+      "metric-hero": {
+        "displayName": "Metric Hero",
+        "purpose": "Giant steps figure on the Today hero card and the Progress steps-this-period card (64px / 900, tabular, scaled down via FittedBox)."
+      },
+      "screen-title": {
+        "displayName": "Screen Title",
+        "purpose": "Large top-left title of each root screen (34px / 900)."
+      },
+      "section-title": {
+        "displayName": "Section Title",
+        "purpose": "Section headings within a screen and empty-state titles (20px / 600)."
+      },
+      "section-title-compact": {
+        "displayName": "Section Title Compact",
+        "purpose": "Period label between the chevrons on Progress and compact group headings (18px / 600)."
+      },
+      "timer": {
+        "displayName": "Timer",
+        "purpose": "Elapsed-time clock on the Run screen, Inter 900 tabular (38px)."
+      },
+      "card-title": {
+        "displayName": "Card Title",
+        "purpose": "Titles inside cards and switch-row labels (16px / 600)."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Paragraph copy in Mist Gray (16px / 400)."
+      },
+      "body-strong": {
+        "displayName": "Body Strong",
+        "purpose": "Input text, dropdown values, and row titles (16px / 600)."
+      },
+      "secondary": {
+        "displayName": "Secondary",
+        "purpose": "Supporting sentences and helper copy (14px / 400)."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Metadata, notes, and floating field labels (12px / 500)."
+      },
+      "overline": {
+        "displayName": "Overline",
+        "purpose": "Small headings such as stat-card labels in Dusk Gray (12px / 600)."
+      },
+      "metric-large": {
+        "displayName": "Metric Large",
+        "purpose": "Card scoreboard numbers in Inter 900 with tabular figures (30px)."
+      },
+      "stat-metric": {
+        "displayName": "Stat Metric",
+        "purpose": "StatCard value in Inter 900 tabular (34px)."
+      },
+      "metric-compact": {
+        "displayName": "Metric Compact",
+        "purpose": "Workout minutes and workout count pair on Today and the two-up workout chart cards on Progress (28px / 900)."
+      },
+      "metric-small": {
+        "displayName": "Metric Small",
+        "purpose": "Secondary numeric figures in tight two-up cards and the running-screen step/cadence readouts (24px / 900)."
+      },
+      "ring-percent": {
+        "displayName": "Ring Percent",
+        "purpose": "Percentage centred inside the 220px step ring, Inter 900 tabular (18px)."
+      },
+      "metric": {
+        "displayName": "Metric",
+        "purpose": "Inline numeric figures that need tabular alignment (16px / 600)."
+      },
+      "unit": {
+        "displayName": "Unit",
+        "purpose": "Unit labels beside large numerals, in Dusk Gray (13px / 600)."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Control-adjacent labels and inline emphasis (14px / 600)."
+      },
+      "pill-label": {
+        "displayName": "Pill Label",
+        "purpose": "Single-line status-pill label tinted to the status hue (12px / 600)."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "All button labels (16px / 600)."
+      },
+      "nav-label": {
+        "displayName": "Nav Label",
+        "purpose": "Floating navigation labels, clamped to a 1.15x text-scale ceiling (11px / 600)."
+      },
+      "bare-number-input": {
+        "displayName": "Bare Number Input",
+        "purpose": "Large editable numerals in numeric entry fields (32px / 900)."
+      }
+    },
+    "shadows": [
+      {
+        "name": "ambient-glass-lift",
+        "value": "0 12px 28px rgba(0, 0, 0, 0.30)",
+        "purpose": "The only shadow in the system; lifts glass hero panels and the floating navigation pill off the ground (Flutter blurRadius 28, offsetY 12, shadow #4D000000)."
+      },
+      {
+        "name": "flat-tonal-step",
+        "value": "none",
+        "purpose": "Standard surfaces (cards, rows, inputs, dialogs) separate by tone steps only: #0A0E13 -> #131A22 -> #1A232E -> #232F3D."
+      }
+    ],
+    "motion": [
+      {
+        "name": "press",
+        "value": "90ms cubic-bezier(0, 0, 0.58, 1), scale 1 -> 0.97",
+        "purpose": "Tactile press-down feedback on every button, nav item, and tappable pill (WisePressScale)."
+      },
+      {
+        "name": "nav-highlight",
+        "value": "220ms",
+        "purpose": "Sliding amber pill highlight between floating-nav destinations."
+      },
+      {
+        "name": "progress-fill",
+        "value": "600ms cubic-bezier(0, 0, 0.58, 1)",
+        "purpose": "GoalProgressBar fill grows from 0 to the clamped target fraction."
+      },
+      {
+        "name": "ring-fill",
+        "value": "800ms cubic-bezier(0.215, 0.61, 0.355, 1)",
+        "purpose": "StepRing progress arc sweeps to the day's step fraction."
+      },
+      {
+        "name": "screen-fade",
+        "value": "250ms",
+        "purpose": "Cross-fade between routes/screens."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "0ms when MediaQuery.maybeDisableAnimationsOf is true",
+        "purpose": "All of the above durations collapse to zero; loading spinners are hidden."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone-min",
+        "value": "360px"
+      },
+      {
+        "name": "content-max",
+        "value": "640px"
+      },
+      {
+        "name": "nav-max",
+        "value": "560px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The single amber lamp action on a surface: Track Lamp Amber fill, Lamp Ink label, pill radius, 48px minimum height, 0.97 press-scale.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">Start run</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 24px; box-sizing: border-box; border: none; border-radius: 999px; background: #FFB454; color: #1A1206; font-family: Inter, system-ui, sans-serif; font-size: 16px; font-weight: 600; letter-spacing: 0.1px; line-height: 1.2; cursor: pointer; transition: background 120ms ease-out, transform 90ms cubic-bezier(0, 0, 0.58, 1); }\n.ds-btn-primary:hover {{ background: #FFD08A; }}\n.ds-btn-primary:focus-visible {{ outline: 2px solid #FFD08A; outline-offset: 2px; }}\n.ds-btn-primary:active {{ background: #F2A544; transform: scale(0.97); }}\n.ds-btn-primary:disabled {{ background: rgba(255, 180, 84, 0.28); color: rgba(26, 18, 6, 0.5); cursor: not-allowed; transform: none; }}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Supporting action on the highest flat tonal surface: Slate Top fill, Chalk White label, same pill shape and press-scale as primary.",
+      "html": "<button class=\"ds-btn-secondary\" type=\"button\">Log steps</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 24px; box-sizing: border-box; border: none; border-radius: 999px; background: #232F3D; color: #F3F6FA; font-family: Inter, system-ui, sans-serif; font-size: 16px; font-weight: 600; letter-spacing: 0.1px; line-height: 1.2; cursor: pointer; transition: background 120ms ease-out, transform 90ms cubic-bezier(0, 0, 0.58, 1); }\n.ds-btn-secondary:hover {{ background: #2C3A4A; }}\n.ds-btn-secondary:focus-visible {{ outline: 2px solid #FFB454; outline-offset: 2px; }}\n.ds-btn-secondary:active {{ background: #1D2833; transform: scale(0.97); }}\n.ds-btn-secondary:disabled {{ background: rgba(35, 47, 61, 0.5); color: rgba(243, 246, 250, 0.5); cursor: not-allowed; transform: none; }}"
+    },
+    {
+      "name": "Destructive Button",
+      "kind": "button",
+      "refersTo": "button-destructive",
+      "description": "Confirmed-destructive action (delete, reset): Red Shade fill, False Start Red label, always gated behind a confirmation dialog.",
+      "html": "<button class=\"ds-btn-destructive\" type=\"button\">Delete workout</button>",
+      "css": ".ds-btn-destructive { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 24px; box-sizing: border-box; border: none; border-radius: 999px; background: #3A1A22; color: #FF6B81; font-family: Inter, system-ui, sans-serif; font-size: 16px; font-weight: 600; letter-spacing: 0.1px; line-height: 1.2; cursor: pointer; transition: background 120ms ease-out, transform 90ms cubic-bezier(0, 0, 0.58, 1); }\n.ds-btn-destructive:hover {{ background: #4A212C; }}\n.ds-btn-destructive:focus-visible {{ outline: 2px solid #FF6B81; outline-offset: 2px; }}\n.ds-btn-destructive:active {{ background: #30151C; transform: scale(0.97); }}\n.ds-btn-destructive:disabled {{ background: rgba(58, 26, 34, 0.45); color: rgba(255, 107, 129, 0.5); cursor: not-allowed; transform: none; }}"
+    },
+    {
+      "name": "Icon Button (Accent)",
+      "kind": "button",
+      "refersTo": "icon-button-accent",
+      "description": "48x48 circular accent control for the focal action on a card or app bar: Track Lamp Amber fill with a 24px Lamp Ink glyph and a required semantic label.",
+      "html": "<button class=\"ds-icon-btn-accent\" type=\"button\" aria-label=\"Start run\"><svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M13 2 4 14h6l-1 8 9-12h-6l1-8z\"/></svg></button>",
+      "css": ".ds-icon-btn-accent { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; padding: 0; box-sizing: border-box; border: none; border-radius: 999px; background: #FFB454; color: #1A1206; cursor: pointer; transition: background 120ms ease-out, transform 90ms cubic-bezier(0, 0, 0.58, 1); }\n.ds-icon-btn-accent:hover {{ background: #FFD08A; }}\n.ds-icon-btn-accent:focus-visible {{ outline: 2px solid #FFD08A; outline-offset: 2px; }}\n.ds-icon-btn-accent:active {{ transform: scale(0.97); }}\n.ds-icon-btn-accent:disabled {{ background: rgba(255, 180, 84, 0.28); color: rgba(26, 18, 6, 0.5); cursor: not-allowed; }}"
+    },
+    {
+      "name": "Status Pill",
+      "kind": "chip",
+      "refersTo": "status-pill",
+      "description": "Single-line status chip: 16% tint fill, 30% tint 1px border, 8px dot plus a 12px/600 label in the status hue so colour is never the only signal.",
+      "html": "<span class=\"ds-status-pill\"><span class=\"ds-status-pill-dot\" aria-hidden=\"true\"></span>Goal met</span>",
+      "css": ".ds-status-pill { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; box-sizing: border-box; border-radius: 999px; background: rgba(62, 216, 181, 0.16); border: 1px solid rgba(62, 216, 181, 0.30); color: #3ED8B5; font-family: Inter, system-ui, sans-serif; font-size: 12px; font-weight: 600; line-height: 1.2; letter-spacing: 0.2px; white-space: nowrap; max-width: 240px; overflow: hidden; text-overflow: ellipsis; transition: background 120ms ease-out, transform 90ms cubic-bezier(0, 0, 0.58, 1); }\n.ds-status-pill-dot { width: 8px; height: 8px; flex: none; border-radius: 999px; background: #3ED8B5; }\n.ds-status-pill:hover { background: rgba(62, 216, 181, 0.22); }\n.ds-status-pill:focus-visible { outline: 2px solid #3ED8B5; outline-offset: 2px; }\n.ds-status-pill:active { transform: scale(0.97); }"
+    },
+    {
+      "name": "Stat Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Flat tonal card (Slate Shadow, 28px radius, 20px padding, no border, no shadow): overline label, 34px Inter 900 tabular value in the metric hue, optional caption.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-card-label\">STEPS TODAY</div><div class=\"ds-card-value\">8,240</div><div class=\"ds-card-caption\">Goal 10,000 steps</div></div>",
+      "css": ".ds-card { display: flex; flex-direction: column; box-sizing: border-box; width: 100%; max-width: 300px; padding: 20px; border-radius: 28px; background: #131A22; border: none; box-shadow: none; font-family: Inter, system-ui, sans-serif; }\n.ds-card-label { font-size: 12px; font-weight: 600; letter-spacing: 0.8px; color: #8795A8; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.ds-card-value { margin-top: 8px; font-size: 34px; font-weight: 900; letter-spacing: -0.6px; line-height: 1.05; color: #FFB454; font-feature-settings: \"tnum\"; font-variant-numeric: tabular-nums; }\n.ds-card-caption { margin-top: 4px; font-size: 12px; font-weight: 500; letter-spacing: 0.2px; color: #8795A8; line-height: 1.3; }"
+    },
+    {
+      "name": "Input Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Filled tonal text field: Slate Raised fill, 14px radius, 1px Hairline Slate border, caption label above 16px/600 value, amber 1.6px focus border and amber caret.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Workout name</span><input class=\"ds-field-input\" type=\"text\" value=\"Morning run\" aria-label=\"Workout name\" /></label>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 2px; box-sizing: border-box; width: 100%; max-width: 320px; padding: 8px 16px 12px; border-radius: 14px; background: #1A232E; border: 1px solid #2A3644; transition: border-color 120ms ease-out, box-shadow 120ms ease-out; }\n.ds-field:hover { border-color: #3A4A5C; }\n.ds-field:focus-within { border-color: #FFB454; box-shadow: inset 0 0 0 0.6px #FFB454; }\n.ds-field:active { border-color: #FFB454; }\n.ds-field-label { font-family: Inter, system-ui, sans-serif; font-size: 12px; font-weight: 500; letter-spacing: 0.2px; color: #A9B4C4; }\n.ds-field-input { border: none; outline: none; background: transparent; padding: 0; width: 100%; color: #F3F6FA; font-family: Inter, system-ui, sans-serif; font-size: 16px; font-weight: 600; line-height: 1.3; caret-color: #FFB454; }\n.ds-field-input::selection { background: rgba(255, 180, 84, 0.30); }\n.ds-field-input:disabled { color: #8795A8; cursor: not-allowed; }"
+    },
+    {
+      "name": "Floating Nav Bar",
+      "kind": "nav",
+      "description": "Signature floating glass pill: 72px tall, nav glass gradient with 30px backdrop blur, hairline border and 1px highlight, inset 16px sides / 14px bottom; five 24px-icon destinations, the active one on a Track Lamp Amber pill.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Primary\"><button class=\"ds-nav-item ds-nav-item-active\" type=\"button\" aria-current=\"page\"><svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18\"/><path d=\"M12 7v5l3 2\"/></svg><span class=\"ds-nav-label\">Today</span></button><button class=\"ds-nav-item\" type=\"button\"><svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M13 2 4 14h6l-1 8 9-12h-6l1-8z\"/></svg><span class=\"ds-nav-label\">Run</span></button><button class=\"ds-nav-item\" type=\"button\"><svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 7v10\"/><path d=\"M18 7v10\"/><path d=\"M3 9v6\"/><path d=\"M21 9v6\"/><path d=\"M6 12h12\"/></svg><span class=\"ds-nav-label\">Workouts</span></button><button class=\"ds-nav-item\" type=\"button\"><svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 20V10\"/><path d=\"M12 20V4\"/><path d=\"M19 20V14\"/></svg><span class=\"ds-nav-label\">Progress</span></button><button class=\"ds-nav-item\" type=\"button\"><svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 6h16\"/><path d=\"M4 12h16\"/><path d=\"M4 18h16\"/><path d=\"M9 4v4\"/><path d=\"M15 10v4\"/><path d=\"M7 16v4\"/></svg><span class=\"ds-nav-label\">Settings</span></button></nav>",
+      "css": ".ds-nav { display: flex; align-items: center; gap: 2px; box-sizing: border-box; width: 100%; max-width: 392px; height: 72px; padding: 4px; border-radius: 999px; background: linear-gradient(180deg, rgba(24, 33, 45, 0.95), rgba(12, 18, 26, 0.92)); border: 1px solid rgba(255, 255, 255, 0.15); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.12); backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px); }\n.ds-nav-item { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 48px; min-height: 48px; height: 64px; padding: 0 4px; box-sizing: border-box; border: none; border-radius: 999px; background: transparent; color: #A9B4C4; font-family: Inter, system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 0.1px; line-height: 1.1; cursor: pointer; transition: background 220ms ease, color 220ms ease, transform 90ms cubic-bezier(0, 0, 0.58, 1); }\n.ds-nav-item:hover { color: #F3F6FA; }\n.ds-nav-item:focus-visible { outline: 2px solid #FFB454; outline-offset: 2px; }\n.ds-nav-item:active { transform: scale(0.97); }\n.ds-nav-item-active { background: #FFB454; color: #1A1206; }\n.ds-nav-item-active:hover { color: #1A1206; }\n.ds-nav-label { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }"
+    },
+    {
+      "name": "Step Ring",
+      "kind": "custom",
+      "description": "Hero data visualisation: 220px ring, 14px stroke, rounded caps, Track Lamp Amber progress on Amber Track (#8A6B3C, >= 3:1 on card surfaces), arc-tip marker dot until 99.9%, 800ms easeOutCubic sweep; centred metric inside 20% padding.",
+      "html": "<div class=\"ds-ring\" tabindex=\"0\" role=\"img\" aria-label=\"Step progress, 8,240 of 10,000 steps, 82 percent\"><div class=\"ds-ring-arc\" aria-hidden=\"true\"></div><div class=\"ds-ring-tip\" aria-hidden=\"true\"></div><div class=\"ds-ring-center\"><span class=\"ds-ring-value\">8,240</span><span class=\"ds-ring-unit\">steps</span><span class=\"ds-ring-goal\">of 10,000</span></div></div>",
+      "css": ".ds-ring { position: relative; width: 220px; height: 220px; border-radius: 999px; font-family: Inter, system-ui, sans-serif; transition: transform 90ms cubic-bezier(0, 0, 0.58, 1); }\n.ds-ring:hover { transform: scale(0.99); }\n.ds-ring:focus-visible { outline: 2px solid #FFD08A; outline-offset: 4px; }\n.ds-ring:active { transform: scale(0.97); }\n.ds-ring-arc { position: absolute; inset: 0; border-radius: 999px; background: conic-gradient(from 0deg, #FFB454 0deg 295.2deg, #8A6B3C 295.2deg 360deg); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 14px), #000 calc(100% - 13.5px)); mask: radial-gradient(farthest-side, transparent calc(100% - 14px), #000 calc(100% - 13.5px)); }\n.ds-ring-tip { position: absolute; left: 14.7px; top: 64px; width: 4px; height: 4px; border-radius: 999px; background: #FFE1BB; }\n.ds-ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 20%; box-sizing: border-box; }\n.ds-ring-value { font-size: 44px; font-weight: 900; letter-spacing: -1.3px; line-height: 1; color: #F3F6FA; font-feature-settings: \"tnum\"; font-variant-numeric: tabular-nums; }\n.ds-ring-unit { margin-top: 4px; font-size: 13px; font-weight: 600; color: #8795A8; line-height: 1.2; }\n.ds-ring-goal { margin-top: 2px; font-size: 12px; font-weight: 500; letter-spacing: 0.2px; color: #8795A8; line-height: 1.2; }"
+    },
+    {
+      "name": "Hero Glass Panel",
+      "kind": "card",
+      "refersTo": "card-hero",
+      "description": "Focal glass panel (hero preset: gradient #F2253447 to #EB111925 over 20px blur, hairline border, 1px top highlight, ambient lift) carrying the hero metric, a 10px capsule goal bar and its caption.",
+      "html": "<section class=\"ds-hero\"><div class=\"ds-hero-overline\">TODAY</div><div class=\"ds-hero-metric\">8,240 <span class=\"ds-hero-unit\">steps</span></div><div class=\"ds-hero-bar\" role=\"progressbar\" aria-valuenow=\"82\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-label=\"Step goal progress\"><span class=\"ds-hero-bar-fill\"></span></div><div class=\"ds-hero-caption\">82% of 10,000 goal</div></section>",
+      "css": ".ds-hero { display: flex; flex-direction: column; box-sizing: border-box; width: 100%; max-width: 320px; padding: 20px; border-radius: 28px; background: linear-gradient(180deg, rgba(37, 52, 71, 0.95), rgba(17, 25, 37, 0.92)); border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.12); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); font-family: Inter, system-ui, sans-serif; transition: box-shadow 120ms ease-out, transform 90ms cubic-bezier(0, 0, 0.58, 1); }\n.ds-hero:hover { box-shadow: 0 14px 32px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.16); }\n.ds-hero:focus-visible { outline: 2px solid #FFD08A; outline-offset: 2px; }\n.ds-hero:active { transform: scale(0.99); }\n.ds-hero-overline { font-size: 12px; font-weight: 600; letter-spacing: 0.8px; color: #A9B4C4; line-height: 1.2; }\n.ds-hero-metric { margin-top: 8px; font-size: 44px; font-weight: 900; letter-spacing: -1.2px; line-height: 1; color: #F3F6FA; font-feature-settings: \"tnum\"; font-variant-numeric: tabular-nums; }\n.ds-hero-unit { font-size: 13px; font-weight: 600; letter-spacing: 0; color: #8795A8; }\n.ds-hero-bar { margin-top: 16px; width: 100%; height: 10px; border-radius: 999px; background: #232F3D; overflow: hidden; }\n.ds-hero-bar-fill { display: block; width: 82%; height: 100%; border-radius: 999px; background: #FFB454; transition: width 600ms cubic-bezier(0, 0, 0.58, 1); }\n.ds-hero-caption { margin-top: 8px; font-size: 12px; font-weight: 500; letter-spacing: 0.2px; color: #8795A8; line-height: 1.3; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Night Track",
+    "overview": "Motionfit is a running track at night: an almost-black blue-charcoal ground, a few stepped slate surfaces that separate content by tone alone, and a small number of lamps that actually mean something. The amber lamp marks where to act and how far the day's steps have come; coral times the minutes; periwinkle counts the workouts; mint confirms; red stops a mistake. Everything else stays quiet.\n\nThe voice is calm, precise, and quietly confident. The interface is an honest ledger, not a cheerleader: every number is set in tabular figures, unavailable data prints an em dash, and progress never visually overshoots its goal even when the underlying value does. Surfaces are soft and pill-leaning, corners are generous, and touch is acknowledged with a small, quick press-scale rather than a ripple.\n\nThe explicit anti-reference is the legacy light lime/sage theme from the old Compose app — pale canvas, lime primary, ink text. It must not return in any form, including as an alternate theme. Motionfit ships one dark theme for every screen and every platform; platform conventions (Material 3 on Android, iOS back gestures and safe areas) are honoured through behaviour and spacing, not by adopting a second look.",
+    "keyCharacteristics": [
+      "Single dark theme on a deep blue-charcoal ground (Midnight Ink #0A0E13) with a four-step tonal surface ladder and zero decorative shadows.",
+      "One warm amber accent (Track Lamp Amber #FFB454) reserved for primary action and step progress; metric hues are semantic, never decorative.",
+      "Inter in exactly three weights (400 / 600 / 900), bundled offline, with tabular figures and negative tracking on every scoreboard number.",
+      "Card surfaces are flat, tonal, and generously rounded (28px), with selection and state carried by pills (999px) and 14–20px control radii.",
+      "Selective frosted glass is used only for focal hero panels and the floating pill navigation bar.",
+      "Every control is at least 48×48dp, every gap derives from a 4dp grid, and colour is always paired with a number, icon, or label."
+    ],
+    "rules": [
+      {
+        "name": "The One Lamp Rule",
+        "body": "Track Lamp Amber (#FFB454) is reserved for the single primary action on a surface and for step-progress figures; never use amber for decoration, body text, a second competing button, or as a substitute for Caution Yellow (#FFD166).",
+        "section": "colors"
+      },
+      {
+        "name": "The One Meaning Rule",
+        "body": "Each saturated hue carries exactly one meaning app-wide: Ember Coral (#FF7F6E) is workout minutes, Lane Periwinkle (#93A9FF) is workout count, Signal Mint (#3ED8B5) is positive/confirmed, False Start Red (#FF6B81) is error/destructive. Never repurpose a metric hue as decoration or as a generic highlight.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ink-First Rule",
+        "body": "Colour never carries meaning alone: every progress fill, status pill, chart series, and workout-type icon is paired with a number, text label, or glyph, and every coloured pairing clears the AA floor (measured: primary text 16.2:1, secondary 8.35:1, muted 5.2–5.75:1, amber-on-slate 9.94:1, ink-on-amber 10.5:1, coral 7.1:1, periwinkle 7.8:1, mint 9.8:1, red-on-raised 5.8:1, Amber Track non-text on card surfaces 3.24–3.55:1). Chart goal lines are always dashed Amber Veil and always carry a visible \"Goal N\" legend beside a dashed swatch, so the reference line is never colour- or context-only.",
+        "section": "colors"
+      },
+      {
+        "name": "The Scoreboard Rule",
+        "body": "Any number that is the point of a card is set at weight 900 with tabular figures and negative tracking (`metric-large`, `hero`, or `bare-number-input`); its unit sits beside it in `unit` (13px / 600) Dusk Gray, and its context (time range, target) stays in `caption` or `overline`.",
+        "section": "typography"
+      },
+      {
+        "name": "The Three-Weight Rule",
+        "body": "Inter appears in exactly three weights: 400 for reading text, 600 for labels, titles, and inline metrics, 900 for heroes and screen titles. Never request or synthesize any other weight.",
+        "section": "typography"
+      },
+      {
+        "name": "The Ellipsis Rule",
+        "body": "Labels and metadata on compressed rows use single-line ellipsis (`maxLines: 1`, `TextOverflow.ellipsis`) and may never wrap into a layout that pushes a 48dp target off-screen; body sentences may wrap, numbers may not.",
+        "section": "typography"
+      },
+      {
+        "name": "The 4dp Rhythm Rule",
+        "body": "Every padding, gap, and margin derives from the 4dp scale (2 / 4 / 8 / 12 / 16 / 24 / 32 / 48px) with a 20px screen gutter and 20px card padding; never introduce arbitrary spacing values.",
+        "section": "layout"
+      },
+      {
+        "name": "The Thumb-First Rule",
+        "body": "No tap target is smaller than 48×48dp, including icon buttons, chevrons, delete actions, and switch rows; grow the padding or wrap the control rather than shrinking the hit area.",
+        "section": "layout"
+      },
+      {
+        "name": "The Air-Above-The-Bar Rule",
+        "body": "Every scrollable tab surface reserves 112px of bottom padding so no card, row, or button can hide beneath the 72px floating navigation pill.",
+        "section": "layout"
+      },
+      {
+        "name": "The Centered-Column Rule",
+        "body": "On expanded widths the phone composition is never stretched: `wiseScreenPadding` widens the side gutters to hold the content column at 640px (`maxContentWidth`) and the floating nav caps at 560px (`navMaxWidth`), both centred; text sizing and card proportions stay those of the phone layout.",
+        "section": "layout"
+      },
+      {
+        "name": "The Glass-Is-For-Focal Rule",
+        "body": "Glass (blur, gradient fill, hairline border, ambient lift) is reserved for hero focal panels and the floating navigation pill; standard cards, list rows, form fields, and dialogs stay flat tonal, and a whole-screen glass background is never allowed.",
+        "section": "elevation"
+      },
+      {
+        "name": "The No-Line Rule",
+        "body": "Group and separate content with tonal surface steps and generous corners, not divider lines or outlined boxes; 1px hairlines exist only on control boundaries (inputs, dropdowns, tonal icon buttons, status pills).",
+        "section": "elevation"
+      },
+      {
+        "name": "The No-Shadow Rule",
+        "body": "Never add drop shadows to standard cards, buttons, or text to fake hierarchy; if two surfaces need to separate, move one step up the tonal ladder or increase the gap on the 4dp scale.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Flat-By-Default Rule",
+        "body": "Standard components are flat tonal; the only elevation in the component set is the ambient lift on `GlassSurface` and the floating nav. If a component seems to need a shadow, it actually needs a tonal step or more spacing.",
+        "section": "components"
+      },
+      {
+        "name": "The Confirm-Destructive Rule",
+        "body": "False Start Red (#FF6B81) is used only for true errors and destructive actions, and every destructive action (deleting a workout, resetting data) asks for confirmation in a dialog before it runs.",
+        "section": "components"
+      },
+      {
+        "name": "The Honest-State Rule",
+        "body": "Each control designs default, focused, pressed, disabled, loading, empty, and error: pressed = 0.97 scale in 90ms; focused = 1.6px amber border; disabled = reduced-alpha fill, never hidden; unavailable data shows \"—\" rather than a zero; loading is a quiet inline indicator, hidden entirely under reduced motion.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "**Do** use Track Lamp Amber (#FFB454) with Lamp Ink (#1A1206) for at most one primary action per surface and for step-progress figures.",
+      "**Do** derive every padding, gap, and margin from the 4dp scale (2 / 4 / 8 / 12 / 16 / 24 / 32 / 48px), with 20px screen gutters and 20px card padding.",
+      "**Do** make every tappable control at least 48×48dp, and every list row at least 64px tall.",
+      "**Do** set scoreboard numbers in Inter 900 with tabular figures (`metric-large` 30px, `hero` 68px, `bare-number-input` 32px) and place the unit beside them in `unit` (13px / 600) Dusk Gray.",
+      "**Do** pair every colour-coded state with a text label, number, or icon — status pills carry both a dot/icon and a label.",
+      "**Do** use 28px corners on cards, sheets, and dialogs; 20px on list rows; 14px on inputs and inline controls; 999px pills on buttons, chips, progress bars, and the floating nav.",
+      "**Do** keep cards flat tonal (Slate Shadow #131A22 over Midnight Ink #0A0E13) and reserve glass for focal hero panels and the floating nav pill.",
+      "**Do** print \"—\" when a value is unavailable or not measured (for example a timer-only run's steps), never a fabricated zero.",
+      "**Do** clamp progress fills to 100% while keeping the printed percentage truthful when a goal is exceeded.",
+      "**Do** honour reduced motion: read `MediaQuery.maybeDisableAnimationsOf` and set animation durations to zero when it is true.",
+      "**Do** read every colour, text style, radius, and spacing from `WiseColors`, `WiseType`, `WiseDimens`, `WiseTokens`, and `WiseGlassTokens` — never literals inside feature widgets.",
+      "**Do** keep the app fully offline: Inter 400/600/900 and all imagery are bundled assets, with no network, analytics, or ad dependencies."
+    ],
+    "donts": [
+      "**Don't** reintroduce the legacy light lime/sage theme (#9FE870 primary, #E8EBE6 canvas, #0E0F0C ink) from the old Compose app in any screen, theme variant, or placeholder.",
+      "**Don't** use amber, coral, periwinkle, mint, or red for decoration, gradients, or large filled backgrounds beyond the defined soft surfaces (Amber Shade #3B2B15, Mint Shade #12332E, Red Shade #3A1A22).",
+      "**Don't** put drop shadows, borders, or glass blur on standard cards, list rows, or form fields.",
+      "**Don't** add a light theme or per-screen colour overrides; Motionfit ships one dark theme.",
+      "**Don't** use pure white (#FFFFFF) for text; primary text is Chalk White (#F3F6FA).",
+      "**Don't** substitute Caution Yellow (#FFD166) for Track Lamp Amber (#FFB454), or repurpose False Start Red (#FF6B81) for anything other than errors and destructive actions.",
+      "**Don't** wrap buttons in a second competing accent, or place two primary buttons on the same surface.",
+      "**Don't** request or synthesize Inter weights other than 400, 600, and 900.",
+      "**Don't** rely on colour alone to indicate progress, selection, or status, and don't use opacity to dim required text below the AA contrast floor.",
+      "**Don't** let text clip or collide at large scale: scale down or ellipsize labels, and allow cards to grow instead of fixing heights.",
+      "**Don't** add network calls, remote fonts, analytics, or ad SDKs to achieve a visual effect."
+    ]
+  }
+}

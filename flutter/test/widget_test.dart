@@ -1,11 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide DateUtils;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:motionfit/app.dart';
 import 'package:motionfit/core/providers.dart';
 import 'package:motionfit/core/strings.dart';
+import 'package:motionfit/core/utils/date_utils.dart';
 import 'package:motionfit/features/settings/data/settings_repository.dart';
 import 'package:motionfit/features/steps/data/steps_repository.dart';
 import 'package:motionfit/platform/local_platform_services.dart';
@@ -42,6 +43,42 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(AppStrings.onboardingWelcomeTitle), findsOneWidget);
     expect(find.text(AppStrings.onboardingPrivacyTitle), findsOneWidget);
+  });
+
+  testWidgets('today heading follows the selected day', (tester) async {
+    final db = await openTestDatabase();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [databaseProvider.overrideWithValue(db)],
+        child: const MotionfitApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey<String>('onboarding_skip')));
+    await tester.pumpAndSettle();
+    String heading() => tester
+        .widget<Text>(find.byKey(const ValueKey<String>('today_title')))
+        .data!;
+    expect(heading(), AppStrings.titleToday);
+
+    final previous = find.byIcon(Icons.chevron_left_rounded).first;
+    await tester.tap(previous);
+    await tester.pumpAndSettle();
+    expect(heading(), AppStrings.titleYesterday);
+
+    final twoDaysAgo = DateUtils.weekdayLong(
+      DateUtils.formatIso(DateTime.now().subtract(const Duration(days: 2))),
+    );
+    await tester.tap(previous);
+    await tester.pumpAndSettle();
+    expect(heading(), twoDaysAgo);
+
+    final next = find.byIcon(Icons.chevron_right_rounded).first;
+    await tester.tap(next);
+    await tester.pumpAndSettle();
+    await tester.tap(next);
+    await tester.pumpAndSettle();
+    expect(heading(), AppStrings.titleToday);
   });
 
   testWidgets('launch requests route to the requested destination', (

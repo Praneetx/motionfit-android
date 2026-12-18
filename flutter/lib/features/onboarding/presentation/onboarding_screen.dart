@@ -8,6 +8,8 @@ import '../../../core/theme/wise_dimens.dart';
 import '../../../core/theme/wise_typography.dart';
 import '../../../core/toast.dart';
 import '../../../core/utils/validation_utils.dart';
+import '../../../shared/widgets/adaptive_layout.dart';
+import '../../../shared/widgets/glass_surface.dart';
 import '../../../shared/widgets/wise_buttons.dart';
 import '../../../shared/widgets/wise_card.dart';
 import '../../../shared/widgets/wise_form_fields.dart';
@@ -139,12 +141,24 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       showToast(context, AppStrings.settingsAutoSaveFailed, long: true);
       return;
     }
+    if (outcome.stage == OnboardingStage.onboarding &&
+        !outcome.result.isSuccess) {
+      showToast(context, AppStrings.onboardingSaveFailed, long: true);
+      return;
+    }
     await _complete();
   }
 
   Future<void> _skip() async {
     _pendingAutoEnabled = false;
-    await ref.read(onboardingControllerProvider.notifier).skip();
+    final outcome = await ref.read(onboardingControllerProvider.notifier).skip();
+    if (!mounted) {
+      return;
+    }
+    if (!outcome.result.isSuccess) {
+      showToast(context, AppStrings.onboardingSaveFailed, long: true);
+      return;
+    }
     await _complete();
   }
 
@@ -162,16 +176,18 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     return Scaffold(
-      backgroundColor: WiseColors.canvasSoft,
-      body: Column(
+      backgroundColor: WiseColors.bg,
+      body: Stack(
+        children: <Widget>[
+          const Positioned.fill(child: WiseGlassBackdrop()),
+          Column(
         children: <Widget>[
           Expanded(
             child: SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(
-                WiseDimens.screenMargin,
-                WiseDimens.spaceXl + MediaQuery.paddingOf(context).top,
-                WiseDimens.screenMargin,
-                WiseDimens.spaceLg,
+              padding: wiseScreenPadding(
+                context,
+                top: WiseDimens.spaceXl + MediaQuery.paddingOf(context).top,
+                bottom: WiseDimens.spaceLg,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -188,32 +204,50 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     padding: const EdgeInsets.only(top: WiseDimens.spaceSm),
                     child: Text(
                       AppStrings.onboardingWelcomeBody,
-                      style: WiseType.secondary,
+                      style: WiseType.body,
                     ),
                   ),
                   Padding(
                     padding: const EdgeInsets.only(top: WiseDimens.spaceXl),
                     child: WiseCard(
-                      containerColor: WiseColors.ink,
+                      containerColor: WiseColors.heroSurface,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
-                          Text(
-                            AppStrings.onboardingPrivacyTitle,
-                            style: WiseType.sectionTitle.copyWith(
-                              color: WiseColors.primary,
-                            ),
+                          Row(
+                            children: <Widget>[
+                              Container(
+                                width: 40,
+                                height: 40,
+                                decoration: const BoxDecoration(
+                                  color: WiseColors.positiveSoft,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.lock_outline_rounded,
+                                  size: 20,
+                                  color: WiseColors.positive,
+                                ),
+                              ),
+                              const SizedBox(width: WiseDimens.spaceMd),
+                              Expanded(
+                                child: Text(
+                                  AppStrings.onboardingPrivacyTitle,
+                                  style: WiseType.sectionTitleCompact.copyWith(
+                                    color: WiseColors.positive,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                           Padding(
                             padding: const EdgeInsets.only(
-                              top: WiseDimens.spaceSm,
+                              top: WiseDimens.spaceMd,
                             ),
                             child: Text(
                               AppStrings.onboardingPrivacyBody,
                               key: const ValueKey<String>('onboarding_privacy'),
-                              style: WiseType.caption.copyWith(
-                                color: WiseColors.canvas,
-                              ),
+                              style: WiseType.secondary,
                             ),
                           ),
                         ],
@@ -221,7 +255,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.only(top: WiseDimens.spaceLg),
+                    padding: const EdgeInsets.only(top: WiseDimens.spaceMd),
                     child: WiseCard(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -278,7 +312,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.only(top: WiseDimens.spaceLg),
+                    padding: const EdgeInsets.only(top: WiseDimens.spaceMd),
                     child: WiseCard(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -322,11 +356,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             ),
           ),
           Padding(
-            padding: EdgeInsets.fromLTRB(
-              WiseDimens.screenMargin,
-              WiseDimens.spaceMd,
-              WiseDimens.screenMargin,
-              WiseDimens.spaceLg + bottomInset,
+            padding: wiseScreenPadding(
+              context,
+              top: WiseDimens.spaceMd,
+              bottom: WiseDimens.spaceLg + bottomInset,
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -344,18 +377,22 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     key: const ValueKey<String>('onboarding_skip'),
                     onPressed: _skip,
                     style: TextButton.styleFrom(
-                      foregroundColor: WiseColors.ink,
+                      foregroundColor: WiseColors.textSecondary,
                       minimumSize: const Size.fromHeight(WiseDimens.touchMin),
                     ),
                     child: Text(
                       AppStrings.onboardingSkip,
-                      style: WiseType.label.copyWith(color: WiseColors.ink),
+                      style: WiseType.label.copyWith(
+                        color: WiseColors.textSecondary,
+                      ),
                     ),
                   ),
                 ),
               ],
             ),
           ),
+        ],
+      ),
         ],
       ),
     );

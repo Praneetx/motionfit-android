@@ -14,6 +14,7 @@ import 'package:motionfit/shared/widgets/empty_state.dart';
 import 'package:motionfit/shared/widgets/floating_nav_bar.dart';
 import 'package:motionfit/shared/widgets/goal_progress_bar.dart';
 import 'package:motionfit/shared/widgets/section_header.dart';
+import 'package:motionfit/shared/widgets/status_pill.dart';
 import 'package:motionfit/shared/widgets/step_history_row.dart';
 import 'package:motionfit/shared/widgets/step_ring.dart';
 import 'package:motionfit/shared/widgets/wise_buttons.dart';
@@ -35,44 +36,51 @@ Widget _host(Widget child, {bool disableAnimations = false}) {
 
 void main() {
   group('Wise theme', () {
-    test('palette mirrors the native WiseColors values', () {
-      expect(WiseColors.primary, const Color(0xFF9FE870));
-      expect(WiseColors.onPrimary, const Color(0xFF0E0F0C));
-      expect(WiseColors.primaryActive, const Color(0xFFCDFFAD));
-      expect(WiseColors.primaryPale, const Color(0xFFE2F6D5));
-      expect(WiseColors.canvas, const Color(0xFFFFFFFF));
-      expect(WiseColors.canvasSoft, const Color(0xFFE8EBE6));
-      expect(WiseColors.ink, const Color(0xFF0E0F0C));
-      expect(WiseColors.inkDeep, const Color(0xFF163300));
-      expect(WiseColors.body, const Color(0xFF454745));
-      expect(WiseColors.mute, const Color(0xFF5F615F));
-      expect(WiseColors.positive, const Color(0xFF2EAD4B));
-      expect(WiseColors.negative, const Color(0xFFD03238));
-      expect(WiseColors.accentOrange, const Color(0xFFB85F14));
-      expect(WiseColors.accentCyan, const Color(0xFF0B7FA6));
-      expect(WiseColors.ringTrack, const Color(0xFF5A7046));
-      expect(WiseColors.navInactive, const Color(0xB3FFFFFF));
+    test('palette exposes the Motionfit dark roles', () {
+      expect(WiseColors.bg, const Color(0xFF0A0E13));
+      expect(WiseColors.surface, const Color(0xFF131A22));
+      expect(WiseColors.surfaceRaised, const Color(0xFF1A232E));
+      expect(WiseColors.surfaceTop, const Color(0xFF232F3D));
+      expect(WiseColors.heroSurface, const Color(0xFF182230));
+      expect(WiseColors.hairline, const Color(0xFF2A3644));
+      expect(WiseColors.textPrimary, const Color(0xFFF3F6FA));
+      expect(WiseColors.textSecondary, const Color(0xFFA9B4C4));
+      expect(WiseColors.textMuted, const Color(0xFF8795A8));
+      expect(WiseColors.accent, const Color(0xFFFFB454));
+      expect(WiseColors.onAccent, const Color(0xFF1A1206));
+      expect(WiseColors.accentStrong, const Color(0xFFFFD08A));
+      expect(WiseColors.accentSoft, const Color(0xFF3B2B15));
+      expect(WiseColors.accentTrack, const Color(0xFF8A6B3C));
+      expect(WiseColors.minutes, const Color(0xFFFF7F6E));
+      expect(WiseColors.count, const Color(0xFF93A9FF));
+      expect(WiseColors.positive, const Color(0xFF3ED8B5));
+      expect(WiseColors.positiveSoft, const Color(0xFF12332E));
+      expect(WiseColors.warning, const Color(0xFFFFD166));
+      expect(WiseColors.negative, const Color(0xFFFF6B81));
+      expect(WiseColors.negativeSoft, const Color(0xFF3A1A22));
     });
 
     test('theme registers WiseTokens extension and maps type roles', () {
       final theme = motionfitTheme();
       final tokens = theme.extension<WiseTokens>();
       expect(tokens, isNotNull);
-      expect(tokens!.primary, WiseColors.primary);
-      expect(theme.scaffoldBackgroundColor, WiseColors.canvasSoft);
+      expect(tokens!.accent, WiseColors.accent);
+      expect(tokens.minutes, WiseColors.minutes);
+      expect(tokens.count, WiseColors.count);
+      expect(theme.scaffoldBackgroundColor, WiseColors.bg);
       expect(theme.textTheme.displayLarge?.fontFamily, 'Inter');
       expect(theme.textTheme.displayLarge?.fontWeight, FontWeight.w900);
-      expect(theme.textTheme.displayLarge?.fontSize, 64);
-      expect(theme.textTheme.headlineMedium?.fontSize, 24);
+      expect(theme.textTheme.displayLarge?.fontSize, 68);
+      expect(theme.textTheme.headlineMedium?.fontSize, 20);
       expect(theme.textTheme.headlineMedium?.fontWeight, FontWeight.w600);
       expect(theme.textTheme.bodyLarge?.fontSize, 16);
       expect(theme.textTheme.bodyMedium?.fontSize, 14);
       expect(theme.textTheme.bodySmall?.fontSize, 12);
       expect(theme.textTheme.labelLarge?.fontSize, 16);
-      expect(WiseDimens.screenMargin, 16);
-      expect(WiseDimens.cardPadding, 24);
+      expect(WiseDimens.screenMargin, 20);
+      expect(WiseDimens.cardPadding, 20);
       expect(WiseDimens.touchMin, 48);
-      expect(WiseDimens.navHeight, 64);
+      expect(WiseDimens.navHeight, 72);
     });
 
     testWidgets('tokens can be read through context', (tester) async {
@@ -88,7 +96,7 @@ void main() {
           ),
         ),
       );
-      expect(tokens.accentCyan, WiseColors.accentCyan);
+      expect(tokens.count, WiseColors.count);
     });
   });
 
@@ -149,6 +157,50 @@ void main() {
       expect(find.text('Secondary'), findsOneWidget);
       expect(find.text('Tertiary'), findsOneWidget);
       expect(find.text('Destructive'), findsOneWidget);
+    });
+
+    testWidgets('icon button keeps a 48dp target and semantic label', (
+      tester,
+    ) async {
+      var taps = 0;
+      await tester.pumpWidget(
+        _host(
+          Center(
+            child: WiseIconButton(
+              icon: Icons.add_rounded,
+              tone: WiseIconButtonTone.accent,
+              semanticLabel: 'Add workout',
+              onPressed: () => taps++,
+            ),
+          ),
+        ),
+      );
+      final size = tester.getSize(find.byType(WiseIconButton));
+      expect(size.width, greaterThanOrEqualTo(WiseDimens.touchMin));
+      expect(size.height, greaterThanOrEqualTo(WiseDimens.touchMin));
+      expect(find.bySemanticsLabel('Add workout'), findsOneWidget);
+      await tester.tap(find.byType(WiseIconButton));
+      expect(taps, 1);
+    });
+  });
+
+  group('Status pill', () {
+    testWidgets('pairs its colour with a text label', (tester) async {
+      await tester.pumpWidget(
+        _host(
+          const Center(
+            child: StatusPill(
+              label: 'Active',
+              color: WiseColors.positive,
+              icon: Icons.check_rounded,
+              labelKey: ValueKey<String>('pill_label'),
+            ),
+          ),
+        ),
+      );
+      expect(find.text('Active'), findsOneWidget);
+      expect(find.byKey(const ValueKey<String>('pill_label')), findsOneWidget);
+      expect(find.byIcon(Icons.check_rounded), findsOneWidget);
     });
   });
 

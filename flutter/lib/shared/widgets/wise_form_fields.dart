@@ -1,12 +1,10 @@
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/wise_colors.dart';
 import '../../core/theme/wise_dimens.dart';
 import '../../core/theme/wise_typography.dart';
 
-/// Ink-on-canvas text field treatment shared by every form.
+/// Tonal dark text field treatment shared by every form.
 class WiseTextField extends StatelessWidget {
   const WiseTextField({
     super.key,
@@ -66,7 +64,7 @@ class WiseTextField extends StatelessWidget {
       textCapitalization: textCapitalization,
       autofocus: autofocus,
       style: WiseType.bodyStrong,
-      cursorColor: WiseColors.ink,
+      cursorColor: WiseColors.accent,
       decoration: InputDecoration(
         labelText: label,
         hintText: hintText,
@@ -75,23 +73,25 @@ class WiseTextField extends StatelessWidget {
         helperMaxLines: 3,
         errorMaxLines: 3,
         filled: true,
-        fillColor: WiseColors.canvas,
+        fillColor: WiseColors.surfaceRaised,
         counterText: '',
-        hintStyle: WiseType.body.copyWith(color: WiseColors.mute),
-        labelStyle: WiseType.secondary.copyWith(color: WiseColors.mute),
-        floatingLabelStyle: WiseType.caption.copyWith(color: WiseColors.mute),
-        helperStyle: WiseType.caption.copyWith(color: WiseColors.mute),
+        hintStyle: WiseType.body.copyWith(color: WiseColors.textMuted),
+        labelStyle: WiseType.secondary.copyWith(color: WiseColors.textSecondary),
+        floatingLabelStyle: WiseType.caption.copyWith(
+          color: WiseColors.textSecondary,
+        ),
+        helperStyle: WiseType.caption.copyWith(color: WiseColors.textMuted),
         errorStyle: WiseType.caption.copyWith(color: WiseColors.negative),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: WiseDimens.spaceLg,
           vertical: WiseDimens.spaceMd,
         ),
-        enabledBorder: _border(WiseColors.ink, WiseDimens.hairline),
+        enabledBorder: _border(WiseColors.hairline, WiseDimens.hairline),
         disabledBorder: _border(
-          WiseColors.ink.withValues(alpha: 0.4),
+          WiseColors.hairline.withValues(alpha: 0.4),
           WiseDimens.hairline,
         ),
-        focusedBorder: _border(WiseColors.ink, WiseDimens.inputFocusStroke),
+        focusedBorder: _border(WiseColors.accent, WiseDimens.inputFocusStroke),
         errorBorder: _border(WiseColors.negative, WiseDimens.hairline),
         focusedErrorBorder: _border(
           WiseColors.negative,
@@ -102,8 +102,8 @@ class WiseTextField extends StatelessWidget {
   }
 }
 
-/// A text-input shaped dropdown: the Wise input field with a caption on top
-/// and the selected value below it. Replaces the platform spinner while
+/// A text-input shaped dropdown: the tonal input surface with a caption on
+/// top and the selected value below it. Replaces the platform spinner while
 /// keeping the same look and 48dp touch target.
 class WiseDropdownField extends StatelessWidget {
   const WiseDropdownField({
@@ -131,18 +131,21 @@ class WiseDropdownField extends StatelessWidget {
           .map(
             (String option) => PopupMenuItem<String>(
               value: option,
-              child: Text(option, style: WiseType.body),
+              child: Text(
+                option,
+                style: WiseType.bodyStrong.copyWith(fontWeight: FontWeight.w400),
+              ),
             ),
           )
           .toList(),
       child: Container(
         key: fieldKey,
         width: double.infinity,
-        constraints: const BoxConstraints(minHeight: WiseDimens.touchMin),
+        constraints: const BoxConstraints(minHeight: 56),
         decoration: BoxDecoration(
-          color: WiseColors.canvas,
+          color: WiseColors.surfaceRaised,
           borderRadius: BorderRadius.circular(WiseDimens.radiusMd),
-          border: Border.all(color: WiseColors.ink, width: WiseDimens.hairline),
+          border: Border.all(color: WiseColors.hairline, width: WiseDimens.hairline),
         ),
         padding: const EdgeInsets.symmetric(
           horizontal: WiseDimens.spaceLg,
@@ -153,6 +156,7 @@ class WiseDropdownField extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             Text(label, style: WiseType.caption),
+            const SizedBox(height: WiseDimens.spaceXxs),
             Row(
               children: <Widget>[
                 Expanded(
@@ -163,12 +167,18 @@ class WiseDropdownField extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                Transform.rotate(
-                  angle: math.pi / 2,
+                const SizedBox(width: WiseDimens.spaceSm),
+                Container(
+                  width: 28,
+                  height: 28,
+                  decoration: const BoxDecoration(
+                    color: WiseColors.surfaceTop,
+                    shape: BoxShape.circle,
+                  ),
                   child: const Icon(
-                    Icons.chevron_right,
-                    size: WiseDimens.navIcon,
-                    color: WiseColors.ink,
+                    Icons.expand_more_rounded,
+                    size: 20,
+                    color: WiseColors.textPrimary,
                   ),
                 ),
               ],

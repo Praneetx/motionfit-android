@@ -127,6 +127,7 @@ class ActivityTrackingService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        suppressPersistence = false
         val action = intent?.action
 
         if (ACTION_STOP == action) {
@@ -573,6 +574,19 @@ class ActivityTrackingService : Service() {
         }
     }
 
+    private fun scheduleRunClockPersistence() {
+        if (testMode || suppressPersistence) {
+            return
+        }
+        handler.removeCallbacks(scheduledPersist)
+        handler.postDelayed(scheduledPersist, PERSIST_INTERVAL_MS)
+    }
+
+    private fun isRunClockActive(): Boolean {
+        val session = runningSession ?: return false
+        return !session.isInterrupted && session.status == RunningStatus.ACTIVE
+    }
+
     @Synchronized
     private fun persistPendingState() {
         handler.removeCallbacks(scheduledPersist)
@@ -580,6 +594,10 @@ class ActivityTrackingService : Service() {
             return
         }
         val now = nowElapsed()
+        val runActive = isRunClockActive()
+        if (pendingRaw == null && !runPersistPending && !runActive) {
+            return
+        }
         var retry = false
         var dailyChanged = false
 
@@ -611,6 +629,19 @@ class ActivityTrackingService : Service() {
                 Log.w(TAG, "Running snapshot persistence failed; will retry")
                 retry = true
             }
+        } else if (runActive) {
+            // The clock must advance on disk even when no step reading arrives
+            // (timer-only runs or a user standing still), otherwise a process
+            // death would freeze the recovered duration at the last step event.
+            val result = runningSessionRepository.update(
+                now,
+                if (runningStartRaw == null) 0 else runningStepCount,
+                runningLastRaw,
+            )
+            if (!result.isSuccess()) {
+                Log.w(TAG, "Running clock persistence failed; will retry")
+                retry = true
+            }
         }
 
         lastPersistElapsedMs = now
@@ -620,6 +651,8 @@ class ActivityTrackingService : Service() {
         maybeRefreshNotification(now)
         if (retry) {
             handler.postDelayed(scheduledPersist, RETRY_INTERVAL_MS)
+        } else if (runActive) {
+            scheduleRunClockPersistence()
         }
     }
 
@@ -707,6 +740,7 @@ class ActivityTrackingService : Service() {
     /** Starts the single durable session. Timer-only is always legal. */
     @Synchronized
     fun startRun(): OperationResult {
+        suppressPersistence = false
         ensureRunningSessionLoaded()
         val validation = RunningSessionController.validate(
             RunningCommand.START, currentRunningState())
@@ -770,6 +804,7 @@ class ActivityTrackingService : Service() {
     /** Resumes after a pause or an interrupted-recovery screen. */
     @Synchronized
     fun resumeRun(): OperationResult {
+        suppressPersistence = false
         ensureRunningSessionLoaded()
         val validation = RunningSessionController.validate(
             RunningCommand.RESUME, currentRunningState())
@@ -985,6 +1020,9 @@ class ActivityTrackingService : Service() {
         runningEpochLost = false
         runPersistPending = false
         runningCadence.reset()
+        if (isRunClockActive()) {
+            scheduleRunClockPersistence()
+        }
     }
 
     private fun ensureRunningSessionLoaded() {

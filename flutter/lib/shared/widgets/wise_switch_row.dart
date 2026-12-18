@@ -41,7 +41,17 @@ class WiseSwitchRow extends StatelessWidget {
             children: <Widget>[
               Expanded(
                 child: ExcludeSemantics(
-                  child: Text(label, style: WiseType.sectionTitle),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Text(label, style: WiseType.cardTitle),
+                      if (subtitle != null) ...<Widget>[
+                        const SizedBox(height: WiseDimens.spaceXxs),
+                        Text(subtitle!, style: WiseType.caption),
+                      ],
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(width: WiseDimens.spaceMd),
@@ -51,10 +61,10 @@ class WiseSwitchRow extends StatelessWidget {
                   child: Switch(
                     value: checked,
                     onChanged: (_) {},
-                    activeThumbColor: WiseColors.ink,
-                    activeTrackColor: WiseColors.primary,
-                    inactiveThumbColor: WiseColors.canvas,
-                    inactiveTrackColor: WiseColors.mute,
+                    activeThumbColor: WiseColors.onAccent,
+                    activeTrackColor: WiseColors.accent,
+                    inactiveThumbColor: WiseColors.textSecondary,
+                    inactiveTrackColor: WiseColors.surfaceTop,
                     trackOutlineColor: const WidgetStatePropertyAll<Color>(
                       WiseColors.transparent,
                     ),

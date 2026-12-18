@@ -4,11 +4,14 @@ import 'package:material_ui/material_ui.dart' hide DateUtils;
 
 import '../../../core/strings.dart';
 import '../../../core/theme/wise_colors.dart';
+import '../../../core/theme/wise_dimens.dart';
 import '../../../core/theme/wise_typography.dart';
 import '../../../core/toast.dart';
 import '../../../core/utils/date_utils.dart';
 import '../../../core/utils/format_utils.dart';
+import '../../../core/utils/result.dart';
 import '../../../core/utils/validation_utils.dart';
+import '../../../shared/widgets/adaptive_layout.dart';
 import '../../../shared/widgets/wise_buttons.dart';
 import '../../../shared/widgets/wise_card.dart';
 import '../../../shared/widgets/wise_form_fields.dart';
@@ -79,6 +82,7 @@ class _WorkoutEditScreenState extends ConsumerState<WorkoutEditScreen> {
   bool _durationError = false;
   bool _notesError = false;
   bool _missingHandled = false;
+  bool _saving = false;
 
   @override
   void initState() {
@@ -132,6 +136,9 @@ class _WorkoutEditScreenState extends ConsumerState<WorkoutEditScreen> {
   }
 
   Future<void> _save() async {
+    if (_saving) {
+      return;
+    }
     final controller = ref.read(workoutEditControllerProvider.notifier);
     final existing = ref.read(workoutEditControllerProvider).workout;
     if (widget.workoutId > 0 && existing == null) {
@@ -182,7 +189,15 @@ class _WorkoutEditScreenState extends ConsumerState<WorkoutEditScreen> {
       );
     }
     final hadExisting = existing != null;
-    final result = await controller.save(workout);
+    setState(() => _saving = true);
+    final OperationResult result;
+    try {
+      result = await controller.save(workout);
+    } finally {
+      if (mounted) {
+        setState(() => _saving = false);
+      }
+    }
     if (!mounted) {
       return;
     }
@@ -201,21 +216,24 @@ class _WorkoutEditScreenState extends ConsumerState<WorkoutEditScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (BuildContext dialogContext) => AlertDialog(
-        backgroundColor: WiseColors.canvas,
         title: const Text(AppStrings.workoutDeleteTitle),
         content: const Text(AppStrings.workoutDeleteMessage),
         actions: <Widget>[
           TextButton(
             key: const ValueKey('workout_edit_delete_cancel'),
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            style: TextButton.styleFrom(foregroundColor: WiseColors.ink),
+            style: TextButton.styleFrom(
+              foregroundColor: WiseColors.textSecondary,
+              minimumSize: const Size(WiseDimens.touchMin, WiseDimens.touchMin),
+            ),
             child: const Text(AppStrings.actionCancel),
           ),
           TextButton(
             key: const ValueKey('workout_edit_delete_confirm'),
             onPressed: () => Navigator.of(dialogContext).pop(true),
             style: TextButton.styleFrom(
-              foregroundColor: WiseColors.negativeDeep,
+              foregroundColor: WiseColors.negative,
+              minimumSize: const Size(WiseDimens.touchMin, WiseDimens.touchMin),
             ),
             child: const Text(AppStrings.actionDelete),
           ),
@@ -232,7 +250,7 @@ class _WorkoutEditScreenState extends ConsumerState<WorkoutEditScreen> {
       return;
     }
     if (result.isSuccess) {
-      showToast(context, AppStrings.workoutUpdated);
+      showToast(context, AppStrings.workoutDeleted);
       widget.onDone();
     } else {
       showToast(context, result.message ?? AppStrings.genericError, long: true);
@@ -270,41 +288,40 @@ class _WorkoutEditScreenState extends ConsumerState<WorkoutEditScreen> {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
 
     return Scaffold(
-      backgroundColor: WiseColors.canvasSoft,
+      backgroundColor: WiseColors.bg,
       body: SafeArea(
         bottom: false,
         child: Column(
           children: <Widget>[
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
+                padding: wiseScreenPadding(
+                  context,
+                  top: WiseDimens.spaceLg,
+                  bottom: WiseDimens.spaceXl,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
                     Row(
                       children: <Widget>[
-                        IconButton(
+                        WiseIconButton(
                           key: const ValueKey('workout_edit_back'),
-                          icon: const Icon(
-                            Icons.arrow_back,
-                            color: WiseColors.ink,
-                            semanticLabel: AppStrings.actionBack,
-                          ),
+                          icon: Icons.arrow_back_rounded,
+                          semanticLabel: AppStrings.actionBack,
                           onPressed: widget.onDone,
                         ),
+                        const SizedBox(width: WiseDimens.spaceMd),
                         Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.only(left: 4),
-                            child: Semantics(
-                              header: true,
-                              child: Text(
-                                existing != null
-                                    ? AppStrings.titleEditWorkout
-                                    : AppStrings.titleAddWorkout,
-                                style: WiseType.screenTitle,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
+                          child: Semantics(
+                            header: true,
+                            child: Text(
+                              existing != null
+                                  ? AppStrings.titleEditWorkout
+                                  : AppStrings.titleAddWorkout,
+                              style: WiseType.screenTitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                         ),
@@ -312,7 +329,7 @@ class _WorkoutEditScreenState extends ConsumerState<WorkoutEditScreen> {
                     ),
                     if (metaCaption != null)
                       Padding(
-                        padding: const EdgeInsets.only(top: 8),
+                        padding: const EdgeInsets.only(top: WiseDimens.spaceSm),
                         child: Text(
                           metaCaption,
                           key: const ValueKey('workout_edit_meta'),
@@ -321,26 +338,42 @@ class _WorkoutEditScreenState extends ConsumerState<WorkoutEditScreen> {
                       ),
                     if (recordedDuration != null)
                       Padding(
-                        padding: const EdgeInsets.only(top: 16),
+                        padding: const EdgeInsets.only(top: WiseDimens.spaceLg),
                         child: WiseCard(
                           key: const ValueKey('workout_edit_recorded_card'),
-                          containerColor: WiseColors.primaryPale,
+                          containerColor: WiseColors.heroSurface,
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
-                              const Text(
-                                AppStrings.workoutRunningMetricsTitle,
-                                style: WiseType.sectionTitle,
+                              const Row(
+                                children: <Widget>[
+                                  Icon(
+                                    Icons.directions_run_rounded,
+                                    size: 18,
+                                    color: WiseColors.positive,
+                                  ),
+                                  SizedBox(width: WiseDimens.spaceSm),
+                                  Expanded(
+                                    child: Text(
+                                      AppStrings.workoutRunningMetricsTitle,
+                                      style: WiseType.cardTitle,
+                                    ),
+                                  ),
+                                ],
                               ),
                               Padding(
-                                padding: const EdgeInsets.only(top: 4),
+                                padding: const EdgeInsets.only(
+                                  top: WiseDimens.spaceXs,
+                                ),
                                 child: Text(
                                   AppStrings.workoutRunningMetricsCaption,
                                   style: WiseType.secondary,
                                 ),
                               ),
                               Padding(
-                                padding: const EdgeInsets.only(top: 12),
+                                padding: const EdgeInsets.only(
+                                  top: WiseDimens.spaceMd,
+                                ),
                                 child: Row(
                                   children: <Widget>[
                                     const Expanded(
@@ -354,13 +387,15 @@ class _WorkoutEditScreenState extends ConsumerState<WorkoutEditScreen> {
                                       key: const ValueKey(
                                         'workout_edit_recorded_duration',
                                       ),
-                                      style: WiseType.metric,
+                                      style: WiseType.metricSmall,
                                     ),
                                   ],
                                 ),
                               ),
                               Padding(
-                                padding: const EdgeInsets.only(top: 8),
+                                padding: const EdgeInsets.only(
+                                  top: WiseDimens.spaceSm,
+                                ),
                                 child: Row(
                                   children: <Widget>[
                                     const Expanded(
@@ -374,7 +409,9 @@ class _WorkoutEditScreenState extends ConsumerState<WorkoutEditScreen> {
                                       key: const ValueKey(
                                         'workout_edit_recorded_steps',
                                       ),
-                                      style: WiseType.metric,
+                                      style: WiseType.metricSmall.copyWith(
+                                        color: WiseColors.positive,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -384,7 +421,7 @@ class _WorkoutEditScreenState extends ConsumerState<WorkoutEditScreen> {
                         ),
                       ),
                     Padding(
-                      padding: const EdgeInsets.only(top: 24),
+                      padding: const EdgeInsets.only(top: WiseDimens.spaceXl),
                       child: WiseDropdownField(
                         label: AppStrings.workoutTypeLabel,
                         value: _typeName,
@@ -398,14 +435,14 @@ class _WorkoutEditScreenState extends ConsumerState<WorkoutEditScreen> {
                       ),
                     ),
                     const Padding(
-                      padding: EdgeInsets.only(top: 16),
+                      padding: EdgeInsets.only(top: WiseDimens.spaceLg),
                       child: Text(
                         AppStrings.labelDate,
-                        style: WiseType.secondary,
+                        style: WiseType.overline,
                       ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.only(top: 8),
+                      padding: const EdgeInsets.only(top: WiseDimens.spaceSm),
                       child: WiseTertiaryButton(
                         key: const ValueKey('workout_edit_date'),
                         text: DateUtils.formatForDisplay(_selectedDate),
@@ -414,7 +451,7 @@ class _WorkoutEditScreenState extends ConsumerState<WorkoutEditScreen> {
                       ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.only(top: 16),
+                      padding: const EdgeInsets.only(top: WiseDimens.spaceLg),
                       child: WiseTextField(
                         key: const ValueKey('workout_edit_duration'),
                         controller: _durationController,
@@ -448,7 +485,7 @@ class _WorkoutEditScreenState extends ConsumerState<WorkoutEditScreen> {
                       ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.only(top: 16),
+                      padding: const EdgeInsets.only(top: WiseDimens.spaceLg),
                       child: WiseTextField(
                         key: const ValueKey('workout_edit_notes'),
                         controller: _notesController,
@@ -478,7 +515,7 @@ class _WorkoutEditScreenState extends ConsumerState<WorkoutEditScreen> {
                     ),
                     if (existing != null)
                       Padding(
-                        padding: const EdgeInsets.only(top: 24),
+                        padding: const EdgeInsets.only(top: WiseDimens.spaceXl),
                         child: WiseDestructiveButton(
                           key: const ValueKey('workout_edit_delete'),
                           text: AppStrings.workoutDeleteWorkout,
@@ -491,12 +528,16 @@ class _WorkoutEditScreenState extends ConsumerState<WorkoutEditScreen> {
               ),
             ),
             Padding(
-              padding: EdgeInsets.fromLTRB(16, 12, 16, 16 + bottomInset),
+              padding: wiseScreenPadding(
+                context,
+                top: WiseDimens.spaceMd,
+                bottom: WiseDimens.spaceLg + bottomInset,
+              ),
               child: WisePrimaryButton(
                 key: const ValueKey('workout_edit_save'),
                 text: AppStrings.workoutBtnSave,
                 expand: true,
-                onPressed: _save,
+                onPressed: _saving ? null : _save,
               ),
             ),
           ],

@@ -10,6 +10,7 @@ import '../../../core/utils/date_utils.dart';
 import '../../../core/utils/format_utils.dart';
 import '../../../shared/navigation/nav_return_notifier.dart';
 import '../../../shared/navigation/top_destination.dart';
+import '../../../shared/widgets/adaptive_layout.dart';
 import '../../../shared/widgets/floating_nav_bar.dart';
 import '../../../shared/widgets/step_history_row.dart';
 import '../../../shared/widgets/wise_buttons.dart';
@@ -183,18 +184,17 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     return ResumeListener(
       onResume: _onResume,
       child: Scaffold(
-        backgroundColor: WiseColors.canvasSoft,
+        backgroundColor: WiseColors.bg,
         body: SafeArea(
           bottom: false,
           child: Stack(
             children: <Widget>[
               Positioned.fill(
                 child: SingleChildScrollView(
-                  padding: EdgeInsets.fromLTRB(
-                    WiseDimens.screenMargin,
-                    WiseDimens.spaceXl,
-                    WiseDimens.screenMargin,
-                    WiseDimens.navContentPadding + bottomInset,
+                  padding: wiseScreenPadding(
+                    context,
+                    top: WiseDimens.spaceLg,
+                    bottom: WiseDimens.navContentPadding + bottomInset,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -226,6 +226,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                 child: FloatingNavBar(
                   selected: TopDestination.progress,
                   onSelect: widget.onSelectTab,
+                  glass: true,
                 ),
               ),
             ],
@@ -291,7 +292,7 @@ class _ModeToggle extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(WiseDimens.radiusPill),
       child: ColoredBox(
-        color: WiseColors.canvas,
+        color: WiseColors.surfaceRaised,
         child: Padding(
           padding: const EdgeInsets.all(WiseDimens.spaceXs),
           child: Row(
@@ -329,8 +330,8 @@ class _ModeToggleItem extends StatelessWidget {
       selected: selected,
       button: true,
       child: Material(
-        color: selected ? WiseColors.ink : WiseColors.transparent,
-        borderRadius: BorderRadius.circular(WiseDimens.radiusXl),
+        color: selected ? WiseColors.accent : WiseColors.transparent,
+        borderRadius: BorderRadius.circular(WiseDimens.radiusPill),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           key: ValueKey<String>('progress_mode_${mode.name}'),
@@ -341,8 +342,9 @@ class _ModeToggleItem extends StatelessWidget {
               child: Text(
                 mode.label,
                 style: WiseType.label.copyWith(
-                  fontSize: 14,
-                  color: selected ? WiseColors.canvas : WiseColors.ink,
+                  color: selected
+                      ? WiseColors.onAccent
+                      : WiseColors.textSecondary,
                 ),
                 maxLines: 1,
               ),
@@ -364,38 +366,35 @@ class _PeriodNav extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: <Widget>[
-        IconButton(
+        WiseIconButton(
+          icon: Icons.chevron_left_rounded,
+          semanticLabel: AppStrings.progressPrev,
           onPressed: () => onShiftPeriod(-1),
-          icon: const Icon(
-            Icons.chevron_left,
-            color: WiseColors.ink,
-            semanticLabel: AppStrings.progressPrev,
-          ),
         ),
         Expanded(
-          child: Semantics(
-            label: AppStrings.progressPeriodDescription(periodLabel),
-            excludeSemantics: true,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                periodLabel,
-                key: const ValueKey<String>('progress_period_label'),
-                style: WiseType.sectionTitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: WiseDimens.spaceSm),
+            child: Semantics(
+              label: AppStrings.progressPeriodDescription(periodLabel),
+              excludeSemantics: true,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  periodLabel,
+                  key: const ValueKey<String>('progress_period_label'),
+                  style: WiseType.sectionTitleCompact,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                ),
               ),
             ),
           ),
         ),
-        IconButton(
+        WiseIconButton(
+          icon: Icons.chevron_right_rounded,
+          semanticLabel: AppStrings.progressNext,
           onPressed: () => onShiftPeriod(1),
-          icon: const Icon(
-            Icons.chevron_right,
-            color: WiseColors.ink,
-            semanticLabel: AppStrings.progressNext,
-          ),
         ),
       ],
     );
@@ -433,16 +432,16 @@ class _StepsHeroCard extends StatelessWidget {
             periodLabel,
           )
         : AppStrings.chartStepsAccessibilitySummaryEmpty(periodLabel);
-    final onInkCaption = WiseType.caption.copyWith(
-      color: WiseColors.canvasSoft.withValues(alpha: 0.8),
-    );
     return WiseCard(
       key: const ValueKey<String>('progress_hero_card'),
-      containerColor: WiseColors.ink,
+      containerColor: WiseColors.heroSurface,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text(AppStrings.progressStepsThisPeriod, style: onInkCaption),
+          Text(
+            AppStrings.progressStepsThisPeriod,
+            style: WiseType.secondary,
+          ),
           Padding(
             padding: const EdgeInsets.only(top: WiseDimens.spaceXs),
             child: SizedBox(
@@ -453,7 +452,9 @@ class _StepsHeroCard extends StatelessWidget {
                 child: Text(
                   FormatUtils.intText(steps),
                   key: const ValueKey<String>('progress_total_steps'),
-                  style: WiseType.hero.copyWith(color: WiseColors.primary),
+                  style: WiseType.metricHero.copyWith(
+                    color: WiseColors.accent,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -462,14 +463,39 @@ class _StepsHeroCard extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsets.only(top: WiseDimens.spaceXs),
-            child: Row(
+            child: Wrap(
+              spacing: WiseDimens.spaceLg,
+              runSpacing: WiseDimens.spaceXs,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: <Widget>[
-                Text(AppStrings.progressAverage, style: onInkCaption),
-                Padding(
-                  padding: const EdgeInsets.only(left: WiseDimens.spaceSm),
-                  child: Text(
-                    FormatUtils.intText(average),
-                    style: WiseType.caption.copyWith(color: WiseColors.primary),
+                if (series.length > 1)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Text(
+                        AppStrings.progressAverage,
+                        style: WiseType.caption.copyWith(
+                          color: WiseColors.textSecondary,
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(
+                          left: WiseDimens.spaceSm,
+                        ),
+                        child: Text(
+                          FormatUtils.intText(average),
+                          style: WiseType.caption.copyWith(
+                            color: WiseColors.accent,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                _GoalLegend(
+                  color: WiseColors.accentMuted,
+                  text: AppStrings.progressGoalLegend(
+                    FormatUtils.intText(goal.dailyStepGoal),
                   ),
                 ),
               ],
@@ -483,16 +509,52 @@ class _StepsHeroCard extends StatelessWidget {
               labels: labels,
               goalValue: goal.dailyStepGoal.toDouble(),
               highlightIndex: _indexOfToday(series),
-              barColor: WiseColors.primary,
-              dimmedBarColor: WiseColors.primary.withValues(alpha: 0.5),
-              goalLineColor: WiseColors.primaryActive,
-              labelColor: WiseColors.canvasSoft,
+              barColor: WiseColors.accent,
+              dimmedBarColor: WiseColors.accent.withValues(alpha: 0.28),
+              goalLineColor: WiseColors.accentMuted,
+              labelColor: WiseColors.textSecondary,
               chartHeight: WiseDimens.chartHeight,
               contentDescription: summary,
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+class _GoalLegend extends StatelessWidget {
+  const _GoalLegend({required this.color, required this.text});
+
+  final Color color;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        ExcludeSemantics(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              for (int i = 0; i < 3; i++) ...<Widget>[
+                if (i > 0) const SizedBox(width: WiseDimens.spaceXxs),
+                SizedBox(
+                  width: WiseDimens.spaceXs,
+                  height: WiseDimens.spaceXxs,
+                  child: ColoredBox(color: color),
+                ),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(width: WiseDimens.spaceSm),
+        Text(
+          text,
+          style: WiseType.caption.copyWith(color: WiseColors.textSecondary),
+        ),
+      ],
     );
   }
 }
@@ -534,16 +596,24 @@ class _WorkoutChartsRow extends StatelessWidget {
               children: <Widget>[
                 Text(
                   AppStrings.chartMinutesTitle,
-                  style: WiseType.caption,
-                  maxLines: 1,
+                  style: WiseType.caption.copyWith(
+                    color: WiseColors.textSecondary,
+                  ),
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
                 Padding(
                   padding: const EdgeInsets.only(top: WiseDimens.spaceXs),
-                  child: Text(
-                    FormatUtils.intText(minutes),
-                    key: const ValueKey<String>('progress_total_minutes'),
-                    style: WiseType.metricLarge,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      FormatUtils.intText(minutes),
+                      key: const ValueKey<String>('progress_total_minutes'),
+                      style: WiseType.metricCompact.copyWith(
+                        color: WiseColors.minutes,
+                      ),
+                    ),
                   ),
                 ),
                 Padding(
@@ -554,8 +624,8 @@ class _WorkoutChartsRow extends StatelessWidget {
                       for (final day in series) day.workoutMinutes.toDouble(),
                     ],
                     labels: labels,
-                    barColor: WiseColors.accentCyan,
-                    labelColor: WiseColors.mute,
+                    barColor: WiseColors.minutes,
+                    labelColor: WiseColors.textMuted,
                     chartHeight: WiseDimens.chartHeightSmall,
                     contentDescription: minutesSummary,
                   ),
@@ -564,7 +634,7 @@ class _WorkoutChartsRow extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: WiseDimens.spaceSm),
+        const SizedBox(width: WiseDimens.spaceMd),
         Expanded(
           child: WiseCard(
             padding: const EdgeInsets.all(WiseDimens.spaceLg),
@@ -573,16 +643,24 @@ class _WorkoutChartsRow extends StatelessWidget {
               children: <Widget>[
                 Text(
                   AppStrings.chartWorkoutsTitle,
-                  style: WiseType.caption,
-                  maxLines: 1,
+                  style: WiseType.caption.copyWith(
+                    color: WiseColors.textSecondary,
+                  ),
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
                 Padding(
                   padding: const EdgeInsets.only(top: WiseDimens.spaceXs),
-                  child: Text(
-                    FormatUtils.intText(workouts),
-                    key: const ValueKey<String>('progress_total_workouts'),
-                    style: WiseType.metricLarge,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      FormatUtils.intText(workouts),
+                      key: const ValueKey<String>('progress_total_workouts'),
+                      style: WiseType.metricCompact.copyWith(
+                        color: WiseColors.count,
+                      ),
+                    ),
                   ),
                 ),
                 Padding(
@@ -593,8 +671,8 @@ class _WorkoutChartsRow extends StatelessWidget {
                       for (final day in series) day.workoutCount.toDouble(),
                     ],
                     labels: labels,
-                    barColor: WiseColors.accentOrange,
-                    labelColor: WiseColors.mute,
+                    barColor: WiseColors.count,
+                    labelColor: WiseColors.textMuted,
                     chartHeight: WiseDimens.chartHeightSmall,
                     contentDescription: workoutsSummary,
                   ),
@@ -631,11 +709,11 @@ class _DetailsCard extends StatelessWidget {
             valueKey: const ValueKey<String>('progress_best_day'),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: WiseDimens.spaceXs),
+            padding: const EdgeInsets.symmetric(vertical: WiseDimens.spaceMd),
             child: Container(
               width: double.infinity,
               height: WiseDimens.hairline,
-              color: WiseColors.canvasSoft,
+              color: WiseColors.hairline,
             ),
           ),
           _DetailRow(
@@ -662,14 +740,21 @@ class _DetailRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: WiseDimens.spaceXs),
-      child: Row(
-        children: <Widget>[
-          Expanded(child: Text(label, style: WiseType.secondary)),
-          Text(value, key: valueKey, style: WiseType.metric),
-        ],
-      ),
+    return Row(
+      children: <Widget>[
+        Expanded(child: Text(label, style: WiseType.secondary)),
+        const SizedBox(width: WiseDimens.spaceMd),
+        Flexible(
+          child: Text(
+            value,
+            key: valueKey,
+            style: WiseType.metric,
+            textAlign: TextAlign.end,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ],
     );
   }
 }
@@ -689,37 +774,51 @@ class _HistoryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return WiseCard(
       key: const ValueKey<String>('progress_history_card'),
+      padding: const EdgeInsets.all(WiseDimens.spaceSm),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Row(
-            children: <Widget>[
-              const Expanded(
-                child: Text(
-                  AppStrings.progressStepHistoryTitle,
-                  style: WiseType.sectionTitle,
-                ),
-              ),
-              TextButton(
-                key: const ValueKey<String>('progress_history_view_all'),
-                onPressed: onOpenHistory,
-                style: TextButton.styleFrom(
-                  foregroundColor: WiseColors.ink,
-                  minimumSize: const Size(
-                    WiseDimens.touchMin,
-                    WiseDimens.touchMin,
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(
+              WiseDimens.spaceMd,
+              WiseDimens.spaceSm,
+              WiseDimens.spaceSm,
+              0,
+            ),
+            child: Row(
+              children: <Widget>[
+                const Expanded(
+                  child: Text(
+                    AppStrings.progressStepHistoryTitle,
+                    style: WiseType.sectionTitle,
                   ),
                 ),
-                child: Text(
-                  AppStrings.progressStepHistoryAction,
-                  style: WiseType.label.copyWith(color: WiseColors.ink),
+                TextButton(
+                  key: const ValueKey<String>('progress_history_view_all'),
+                  onPressed: onOpenHistory,
+                  style: TextButton.styleFrom(
+                    foregroundColor: WiseColors.accent,
+                    minimumSize: const Size(
+                      WiseDimens.touchMin,
+                      WiseDimens.touchMin,
+                    ),
+                  ),
+                  child: Text(
+                    AppStrings.progressStepHistoryAction,
+                    style: WiseType.label.copyWith(color: WiseColors.accent),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           if (stepHistory.isEmpty)
             Padding(
-              padding: const EdgeInsets.only(top: WiseDimens.spaceMd),
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                WiseDimens.spaceMd,
+                WiseDimens.spaceXs,
+                WiseDimens.spaceMd,
+                WiseDimens.spaceMd,
+              ),
               child: Text(
                 AppStrings.progressStepHistoryEmpty,
                 key: const ValueKey<String>('progress_history_empty'),
@@ -743,10 +842,15 @@ class _HistoryCard extends StatelessWidget {
                         onOpenStep(stepHistory[index].activityDate ?? ''),
                   ),
                   if (index != stepHistory.length - 1)
-                    Container(
-                      width: double.infinity,
-                      height: WiseDimens.hairline,
-                      color: WiseColors.canvasSoft,
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: WiseDimens.spaceMd,
+                      ),
+                      child: Container(
+                        width: double.infinity,
+                        height: WiseDimens.hairline,
+                        color: WiseColors.hairline,
+                      ),
                     ),
                 ],
               ],
@@ -769,12 +873,32 @@ class _EmptyCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          const Text(
-            AppStrings.progressEmptyTitle,
-            style: WiseType.sectionTitle,
+          Row(
+            children: <Widget>[
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: WiseColors.accentSoft,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.insights_rounded,
+                  size: 20,
+                  color: WiseColors.accent,
+                ),
+              ),
+              const SizedBox(width: WiseDimens.spaceMd),
+              const Expanded(
+                child: Text(
+                  AppStrings.progressEmptyTitle,
+                  style: WiseType.sectionTitle,
+                ),
+              ),
+            ],
           ),
           Padding(
-            padding: const EdgeInsets.only(top: WiseDimens.spaceXs),
+            padding: const EdgeInsets.only(top: WiseDimens.spaceMd),
             child: Text(AppStrings.progressEmpty, style: WiseType.secondary),
           ),
           Padding(
@@ -783,6 +907,7 @@ class _EmptyCard extends StatelessWidget {
               key: const ValueKey<String>('progress_empty_steps'),
               text: AppStrings.actionLogSteps,
               onPressed: onLogSteps,
+              expand: true,
             ),
           ),
         ],
@@ -803,12 +928,32 @@ class _ErrorCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          const Text(
-            AppStrings.progressErrorTitle,
-            style: WiseType.sectionTitle,
+          Row(
+            children: <Widget>[
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: WiseColors.negativeSoft,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.error_outline_rounded,
+                  size: 20,
+                  color: WiseColors.negative,
+                ),
+              ),
+              const SizedBox(width: WiseDimens.spaceMd),
+              const Expanded(
+                child: Text(
+                  AppStrings.progressErrorTitle,
+                  style: WiseType.sectionTitle,
+                ),
+              ),
+            ],
           ),
           Padding(
-            padding: const EdgeInsets.only(top: WiseDimens.spaceXs),
+            padding: const EdgeInsets.only(top: WiseDimens.spaceMd),
             child: Text(AppStrings.progressError, style: WiseType.secondary),
           ),
           Padding(
@@ -817,6 +962,7 @@ class _ErrorCard extends StatelessWidget {
               key: const ValueKey<String>('progress_retry'),
               text: AppStrings.actionRetry,
               onPressed: onRetry,
+              expand: true,
             ),
           ),
         ],
@@ -834,7 +980,7 @@ class _LoadingBox extends StatelessWidget {
       width: double.infinity,
       height: 240,
       child: Center(
-        child: CircularProgressIndicator(color: WiseColors.ink, strokeWidth: 3),
+        child: CircularProgressIndicator(color: WiseColors.accent, strokeWidth: 3),
       ),
     );
   }

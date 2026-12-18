@@ -33,8 +33,14 @@ void showToast(BuildContext context, String message, {bool long = false}) {
         child: IgnorePointer(
           child: Center(
             child: Material(
-              color: WiseColors.ink,
-              borderRadius: BorderRadius.circular(WiseDimens.radiusMd),
+              color: WiseColors.surfaceTop,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(WiseDimens.radiusLg),
+                side: const BorderSide(
+                  color: WiseColors.hairline,
+                  width: WiseDimens.hairline,
+                ),
+              ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: WiseDimens.spaceLg,
@@ -45,7 +51,10 @@ void showToast(BuildContext context, String message, {bool long = false}) {
                   child: Text(
                     message,
                     textAlign: TextAlign.center,
-                    style: WiseType.body.copyWith(color: WiseColors.canvas),
+                    style: WiseType.secondary.copyWith(
+                      color: WiseColors.textPrimary,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),

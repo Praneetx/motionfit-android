@@ -3,68 +3,64 @@ import 'package:material_ui/material_ui.dart';
 import 'wise_colors.dart';
 import 'wise_dimens.dart';
 
-/// Wise design tokens as a [ThemeExtension].
+/// Motionfit design tokens as a [ThemeExtension].
 ///
-/// Values mirror the native `colors.xml` / `WiseColors` palette so screens read
-/// them from `Theme.of(context).extension<WiseTokens>()` (or [WiseTokens.of]).
+/// Values mirror [WiseColors] so screens can read them from
+/// `Theme.of(context).extension<WiseTokens>()` (or [WiseTokens.of]).
 @immutable
 class WiseTokens extends ThemeExtension<WiseTokens> {
   const WiseTokens({
-    this.primary = WiseColors.primary,
-    this.onPrimary = WiseColors.onPrimary,
-    this.primaryActive = WiseColors.primaryActive,
-    this.primaryNeutral = WiseColors.primaryNeutral,
-    this.primaryPale = WiseColors.primaryPale,
-    this.canvas = WiseColors.canvas,
-    this.canvasSoft = WiseColors.canvasSoft,
-    this.ink = WiseColors.ink,
-    this.inkDeep = WiseColors.inkDeep,
-    this.body = WiseColors.body,
-    this.mute = WiseColors.mute,
+    this.bg = WiseColors.bg,
+    this.surface = WiseColors.surface,
+    this.surfaceRaised = WiseColors.surfaceRaised,
+    this.surfaceTop = WiseColors.surfaceTop,
+    this.heroSurface = WiseColors.heroSurface,
+    this.hairline = WiseColors.hairline,
+    this.textPrimary = WiseColors.textPrimary,
+    this.textSecondary = WiseColors.textSecondary,
+    this.textMuted = WiseColors.textMuted,
+    this.accent = WiseColors.accent,
+    this.onAccent = WiseColors.onAccent,
+    this.accentStrong = WiseColors.accentStrong,
+    this.accentSoft = WiseColors.accentSoft,
+    this.accentTrack = WiseColors.accentTrack,
+    this.accentMuted = WiseColors.accentMuted,
+    this.minutes = WiseColors.minutes,
+    this.count = WiseColors.count,
     this.positive = WiseColors.positive,
-    this.positiveDeep = WiseColors.positiveDeep,
+    this.positiveSoft = WiseColors.positiveSoft,
     this.warning = WiseColors.warning,
-    this.warningDeep = WiseColors.warningDeep,
-    this.warningContent = WiseColors.warningContent,
     this.negative = WiseColors.negative,
-    this.negativeDeep = WiseColors.negativeDeep,
-    this.negativeDarkest = WiseColors.negativeDarkest,
-    this.negativeBg = WiseColors.negativeBg,
-    this.accentOrange = WiseColors.accentOrange,
-    this.accentCyan = WiseColors.accentCyan,
-    this.ringTrack = WiseColors.ringTrack,
-    this.navInactive = WiseColors.navInactive,
+    this.negativeSoft = WiseColors.negativeSoft,
   });
 
-  static const WiseTokens light = WiseTokens();
+  static const WiseTokens dark = WiseTokens();
 
-  final Color primary;
-  final Color onPrimary;
-  final Color primaryActive;
-  final Color primaryNeutral;
-  final Color primaryPale;
-  final Color canvas;
-  final Color canvasSoft;
-  final Color ink;
-  final Color inkDeep;
-  final Color body;
-  final Color mute;
+  final Color bg;
+  final Color surface;
+  final Color surfaceRaised;
+  final Color surfaceTop;
+  final Color heroSurface;
+  final Color hairline;
+  final Color textPrimary;
+  final Color textSecondary;
+  final Color textMuted;
+  final Color accent;
+  final Color onAccent;
+  final Color accentStrong;
+  final Color accentSoft;
+  final Color accentTrack;
+  final Color accentMuted;
+  final Color minutes;
+  final Color count;
   final Color positive;
-  final Color positiveDeep;
+  final Color positiveSoft;
   final Color warning;
-  final Color warningDeep;
-  final Color warningContent;
   final Color negative;
-  final Color negativeDeep;
-  final Color negativeDarkest;
-  final Color negativeBg;
-  final Color accentOrange;
-  final Color accentCyan;
-  final Color ringTrack;
-  final Color navInactive;
+  final Color negativeSoft;
 
   static WiseTokens of(BuildContext context) =>
-      Theme.of(context).extension<WiseTokens>() ?? light;
+      Theme.of(context).extension<WiseTokens>() ?? dark;
 
   static const double spaceXxs = WiseDimens.spaceXxs;
   static const double spaceXs = WiseDimens.spaceXs;
@@ -77,56 +73,52 @@ class WiseTokens extends ThemeExtension<WiseTokens> {
 
   @override
   WiseTokens copyWith({
-    Color? primary,
-    Color? onPrimary,
-    Color? primaryActive,
-    Color? primaryNeutral,
-    Color? primaryPale,
-    Color? canvas,
-    Color? canvasSoft,
-    Color? ink,
-    Color? inkDeep,
-    Color? body,
-    Color? mute,
+    Color? bg,
+    Color? surface,
+    Color? surfaceRaised,
+    Color? surfaceTop,
+    Color? heroSurface,
+    Color? hairline,
+    Color? textPrimary,
+    Color? textSecondary,
+    Color? textMuted,
+    Color? accent,
+    Color? onAccent,
+    Color? accentStrong,
+    Color? accentSoft,
+    Color? accentTrack,
+    Color? accentMuted,
+    Color? minutes,
+    Color? count,
     Color? positive,
-    Color? positiveDeep,
+    Color? positiveSoft,
     Color? warning,
-    Color? warningDeep,
-    Color? warningContent,
     Color? negative,
-    Color? negativeDeep,
-    Color? negativeDarkest,
-    Color? negativeBg,
-    Color? accentOrange,
-    Color? accentCyan,
-    Color? ringTrack,
-    Color? navInactive,
+    Color? negativeSoft,
   }) {
     return WiseTokens(
-      primary: primary ?? this.primary,
-      onPrimary: onPrimary ?? this.onPrimary,
-      primaryActive: primaryActive ?? this.primaryActive,
-      primaryNeutral: primaryNeutral ?? this.primaryNeutral,
-      primaryPale: primaryPale ?? this.primaryPale,
-      canvas: canvas ?? this.canvas,
-      canvasSoft: canvasSoft ?? this.canvasSoft,
-      ink: ink ?? this.ink,
-      inkDeep: inkDeep ?? this.inkDeep,
-      body: body ?? this.body,
-      mute: mute ?? this.mute,
+      bg: bg ?? this.bg,
+      surface: surface ?? this.surface,
+      surfaceRaised: surfaceRaised ?? this.surfaceRaised,
+      surfaceTop: surfaceTop ?? this.surfaceTop,
+      heroSurface: heroSurface ?? this.heroSurface,
+      hairline: hairline ?? this.hairline,
+      textPrimary: textPrimary ?? this.textPrimary,
+      textSecondary: textSecondary ?? this.textSecondary,
+      textMuted: textMuted ?? this.textMuted,
+      accent: accent ?? this.accent,
+      onAccent: onAccent ?? this.onAccent,
+      accentStrong: accentStrong ?? this.accentStrong,
+      accentSoft: accentSoft ?? this.accentSoft,
+      accentTrack: accentTrack ?? this.accentTrack,
+      accentMuted: accentMuted ?? this.accentMuted,
+      minutes: minutes ?? this.minutes,
+      count: count ?? this.count,
       positive: positive ?? this.positive,
-      positiveDeep: positiveDeep ?? this.positiveDeep,
+      positiveSoft: positiveSoft ?? this.positiveSoft,
       warning: warning ?? this.warning,
-      warningDeep: warningDeep ?? this.warningDeep,
-      warningContent: warningContent ?? this.warningContent,
       negative: negative ?? this.negative,
-      negativeDeep: negativeDeep ?? this.negativeDeep,
-      negativeDarkest: negativeDarkest ?? this.negativeDarkest,
-      negativeBg: negativeBg ?? this.negativeBg,
-      accentOrange: accentOrange ?? this.accentOrange,
-      accentCyan: accentCyan ?? this.accentCyan,
-      ringTrack: ringTrack ?? this.ringTrack,
-      navInactive: navInactive ?? this.navInactive,
+      negativeSoft: negativeSoft ?? this.negativeSoft,
     );
   }
 
@@ -136,30 +128,28 @@ class WiseTokens extends ThemeExtension<WiseTokens> {
       return this;
     }
     return WiseTokens(
-      primary: Color.lerp(primary, other.primary, t)!,
-      onPrimary: Color.lerp(onPrimary, other.onPrimary, t)!,
-      primaryActive: Color.lerp(primaryActive, other.primaryActive, t)!,
-      primaryNeutral: Color.lerp(primaryNeutral, other.primaryNeutral, t)!,
-      primaryPale: Color.lerp(primaryPale, other.primaryPale, t)!,
-      canvas: Color.lerp(canvas, other.canvas, t)!,
-      canvasSoft: Color.lerp(canvasSoft, other.canvasSoft, t)!,
-      ink: Color.lerp(ink, other.ink, t)!,
-      inkDeep: Color.lerp(inkDeep, other.inkDeep, t)!,
-      body: Color.lerp(body, other.body, t)!,
-      mute: Color.lerp(mute, other.mute, t)!,
+      bg: Color.lerp(bg, other.bg, t)!,
+      surface: Color.lerp(surface, other.surface, t)!,
+      surfaceRaised: Color.lerp(surfaceRaised, other.surfaceRaised, t)!,
+      surfaceTop: Color.lerp(surfaceTop, other.surfaceTop, t)!,
+      heroSurface: Color.lerp(heroSurface, other.heroSurface, t)!,
+      hairline: Color.lerp(hairline, other.hairline, t)!,
+      textPrimary: Color.lerp(textPrimary, other.textPrimary, t)!,
+      textSecondary: Color.lerp(textSecondary, other.textSecondary, t)!,
+      textMuted: Color.lerp(textMuted, other.textMuted, t)!,
+      accent: Color.lerp(accent, other.accent, t)!,
+      onAccent: Color.lerp(onAccent, other.onAccent, t)!,
+      accentStrong: Color.lerp(accentStrong, other.accentStrong, t)!,
+      accentSoft: Color.lerp(accentSoft, other.accentSoft, t)!,
+      accentTrack: Color.lerp(accentTrack, other.accentTrack, t)!,
+      accentMuted: Color.lerp(accentMuted, other.accentMuted, t)!,
+      minutes: Color.lerp(minutes, other.minutes, t)!,
+      count: Color.lerp(count, other.count, t)!,
       positive: Color.lerp(positive, other.positive, t)!,
-      positiveDeep: Color.lerp(positiveDeep, other.positiveDeep, t)!,
+      positiveSoft: Color.lerp(positiveSoft, other.positiveSoft, t)!,
       warning: Color.lerp(warning, other.warning, t)!,
-      warningDeep: Color.lerp(warningDeep, other.warningDeep, t)!,
-      warningContent: Color.lerp(warningContent, other.warningContent, t)!,
       negative: Color.lerp(negative, other.negative, t)!,
-      negativeDeep: Color.lerp(negativeDeep, other.negativeDeep, t)!,
-      negativeDarkest: Color.lerp(negativeDarkest, other.negativeDarkest, t)!,
-      negativeBg: Color.lerp(negativeBg, other.negativeBg, t)!,
-      accentOrange: Color.lerp(accentOrange, other.accentOrange, t)!,
-      accentCyan: Color.lerp(accentCyan, other.accentCyan, t)!,
-      ringTrack: Color.lerp(ringTrack, other.ringTrack, t)!,
-      navInactive: Color.lerp(navInactive, other.navInactive, t)!,
+      negativeSoft: Color.lerp(negativeSoft, other.negativeSoft, t)!,
     );
   }
 }

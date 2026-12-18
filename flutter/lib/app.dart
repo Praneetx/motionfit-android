@@ -1,13 +1,16 @@
 import 'dart:async';
 
 import 'package:flutter/scheduler.dart' show SchedulerPhase;
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_router.dart';
 import 'core/providers.dart';
 import 'core/strings.dart';
+import 'core/theme/wise_colors.dart';
 import 'core/theme/wise_theme.dart';
+import 'features/running/presentation/running_controller.dart';
 import 'platform/platform_services.dart';
 
 class MotionfitApp extends ConsumerStatefulWidget {
@@ -52,9 +55,19 @@ class _MotionfitAppState extends ConsumerState<MotionfitApp> {
     if (!mounted) {
       return;
     }
+    final router = ref.read(routerProvider);
     final String location;
     switch (request.target) {
       case LaunchTarget.run:
+        if (request.confirmStop &&
+            router.routerDelegate.currentConfiguration.uri.path == '/run') {
+          unawaited(
+            ref
+                .read(runningControllerProvider.notifier)
+                .requestStopWhenConnected(),
+          );
+          return;
+        }
         location = request.confirmStop ? '/run?confirmStop=true' : '/run';
       case LaunchTarget.workouts:
         location = '/workouts';
@@ -66,7 +79,7 @@ class _MotionfitAppState extends ConsumerState<MotionfitApp> {
             ? '/workout?workoutId=$id'
             : '/workouts';
     }
-    ref.read(routerProvider).go(location);
+    router.go(location);
   }
 
   @override
@@ -76,6 +89,16 @@ class _MotionfitAppState extends ConsumerState<MotionfitApp> {
       debugShowCheckedModeBanner: false,
       theme: motionfitTheme(),
       routerConfig: ref.watch(routerProvider),
+      builder: (BuildContext context, Widget? child) {
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: SystemUiOverlayStyle.light.copyWith(
+            statusBarColor: WiseColors.transparent,
+            systemNavigationBarColor: WiseColors.bg,
+            systemNavigationBarIconBrightness: Brightness.light,
+          ),
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
     );
   }
 }

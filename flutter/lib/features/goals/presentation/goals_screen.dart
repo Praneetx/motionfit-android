@@ -13,6 +13,7 @@ import '../../../core/theme/wise_typography.dart';
 import '../../../core/toast.dart';
 import '../../../core/utils/result.dart';
 import '../../../core/utils/validation_utils.dart';
+import '../../../shared/widgets/adaptive_layout.dart';
 import '../../../shared/widgets/goal_progress_bar.dart';
 import '../../../shared/widgets/wise_buttons.dart';
 import '../../../shared/widgets/wise_card.dart';
@@ -161,57 +162,45 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
     final stepGoal = _readValue(_stepController);
     final minuteGoal = _readValue(_minutesController);
     return Scaffold(
-      backgroundColor: WiseColors.canvasSoft,
+      backgroundColor: WiseColors.bg,
       body: SafeArea(
         bottom: false,
         child: Column(
           children: <Widget>[
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(
-                  WiseDimens.screenMargin,
-                  WiseDimens.spaceXl,
-                  WiseDimens.screenMargin,
-                  WiseDimens.spaceXl,
+                padding: wiseScreenPadding(
+                  context,
+                  top: WiseDimens.spaceLg,
+                  bottom: WiseDimens.spaceXl,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
                     Row(
                       children: <Widget>[
-                        IconButton(
+                        WiseIconButton(
                           key: const ValueKey<String>('goals_back'),
                           onPressed: widget.onBack,
-                          icon: const Icon(
-                            Icons.arrow_back,
-                            color: WiseColors.ink,
-                            semanticLabel: AppStrings.actionBack,
-                          ),
-                          style: IconButton.styleFrom(
-                            backgroundColor: WiseColors.canvas,
-                            foregroundColor: WiseColors.ink,
-                            fixedSize: const Size(
-                              WiseDimens.touchMin,
-                              WiseDimens.touchMin,
-                            ),
-                            padding: const EdgeInsets.all(WiseDimens.spaceMd),
-                            shape: const CircleBorder(),
-                          ),
+                          icon: Icons.arrow_back_rounded,
+                          semanticLabel: AppStrings.actionBack,
                         ),
-                        const SizedBox(width: WiseDimens.spaceLg),
+                        const SizedBox(width: WiseDimens.spaceMd),
                         Expanded(
                           child: Semantics(
                             header: true,
                             child: Text(
                               AppStrings.titleGoals,
                               style: WiseType.screenTitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                         ),
                       ],
                     ),
                     Padding(
-                      padding: const EdgeInsets.only(top: WiseDimens.spaceXl),
+                      padding: const EdgeInsets.only(top: WiseDimens.spaceLg),
                       child: _GoalCard(
                         label: AppStrings.goalsStepLabel,
                         inputKey: const ValueKey<String>('step_goal_input'),
@@ -239,7 +228,7 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
                           today.steps,
                           stepGoal,
                         ),
-                        progressColor: WiseColors.primary,
+                        progressColor: WiseColors.accent,
                         percentKey: const ValueKey<String>('step_goal_percent'),
                         percent: AppStrings.goalTodayPercent(
                           GoalProgressCalculator.formatPercent(
@@ -250,7 +239,7 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
                       ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.only(top: WiseDimens.spaceLg),
+                      padding: const EdgeInsets.only(top: WiseDimens.spaceMd),
                       child: _GoalCard(
                         label: AppStrings.goalsMinutesLabel,
                         inputKey: const ValueKey<String>('minutes_goal_input'),
@@ -280,7 +269,7 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
                           today.workoutMinutes,
                           minuteGoal,
                         ),
-                        progressColor: WiseColors.accentCyan,
+                        progressColor: WiseColors.minutes,
                         percentKey: const ValueKey<String>(
                           'minutes_goal_percent',
                         ),
@@ -293,7 +282,7 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
                       ),
                     ),
                     const Padding(
-                      padding: EdgeInsets.only(top: WiseDimens.spaceLg),
+                      padding: EdgeInsets.only(top: WiseDimens.spaceMd),
                       child: Text(
                         AppStrings.goalsCaption,
                         style: WiseType.caption,
@@ -305,7 +294,11 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
             ),
             SafeArea(
               top: false,
-              minimum: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+              minimum: wiseScreenPadding(
+                context,
+                top: WiseDimens.spaceMd,
+                bottom: WiseDimens.spaceLg,
+              ),
               child: WisePrimaryButton(
                 key: const ValueKey<String>('goals_save'),
                 text: AppStrings.actionSaveGoals,
@@ -363,15 +356,16 @@ class _GoalCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Text(label, style: WiseType.secondary),
+          Text(label, style: WiseType.overline),
           Padding(
-            padding: const EdgeInsets.only(top: WiseDimens.spaceSm),
+            padding: const EdgeInsets.only(top: WiseDimens.spaceMd),
             child: Row(
               children: <Widget>[
-                _CircleIconButton(
+                WiseIconButton(
                   key: minusKey,
+                  tone: WiseIconButtonTone.tonal,
                   semanticLabel: minusSemanticLabel,
-                  icon: Icons.remove,
+                  icon: Icons.remove_rounded,
                   onPressed: onMinus,
                 ),
                 Expanded(
@@ -380,8 +374,10 @@ class _GoalCard extends StatelessWidget {
                     controller: controller,
                     keyboardType: TextInputType.number,
                     textAlign: TextAlign.center,
-                    style: WiseType.bareNumberInput,
-                    cursorColor: WiseColors.ink,
+                    style: WiseType.bareNumberInput.copyWith(
+                      color: progressColor,
+                    ),
+                    cursorColor: WiseColors.accent,
                     inputFormatters: <TextInputFormatter>[
                       FilteringTextInputFormatter.digitsOnly,
                       LengthLimitingTextInputFormatter(maxLength),
@@ -394,10 +390,11 @@ class _GoalCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                _CircleIconButton(
+                WiseIconButton(
                   key: plusKey,
+                  tone: WiseIconButtonTone.accent,
                   semanticLabel: plusSemanticLabel,
-                  icon: Icons.add,
+                  icon: Icons.add_rounded,
                   onPressed: onPlus,
                 ),
               ],
@@ -424,34 +421,6 @@ class _GoalCard extends StatelessWidget {
             child: Text(percent, key: percentKey, style: WiseType.caption),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _CircleIconButton extends StatelessWidget {
-  const _CircleIconButton({
-    super.key,
-    required this.semanticLabel,
-    required this.icon,
-    required this.onPressed,
-  });
-
-  final String semanticLabel;
-  final IconData icon;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return IconButton(
-      onPressed: onPressed,
-      icon: Icon(icon, color: WiseColors.ink, semanticLabel: semanticLabel),
-      style: IconButton.styleFrom(
-        backgroundColor: WiseColors.canvasSoft,
-        foregroundColor: WiseColors.ink,
-        fixedSize: const Size(WiseDimens.touchMin, WiseDimens.touchMin),
-        padding: const EdgeInsets.all(WiseDimens.spaceMd),
-        shape: const CircleBorder(),
       ),
     );
   }

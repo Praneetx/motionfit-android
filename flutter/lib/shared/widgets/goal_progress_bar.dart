@@ -11,8 +11,8 @@ class GoalProgressBar extends StatelessWidget {
   const GoalProgressBar({
     super.key,
     required this.progress,
-    this.color = WiseColors.accentCyan,
-    this.trackColor = WiseColors.canvasSoft,
+    this.color = WiseColors.accent,
+    this.trackColor = WiseColors.surfaceTop,
     this.height = WiseDimens.progressBarHeight,
     this.contentDescription,
   });
