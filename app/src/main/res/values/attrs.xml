@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="RoundedProgressBar">
+        <attr name="barColor" format="color" />
+        <attr name="trackColor" format="color" />
+    </declare-styleable>
+</resources>

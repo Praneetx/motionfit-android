@@ -1,12 +1,18 @@
 package io.github.praneetx.motionfit.adapters;
 
+import android.content.Context;
+import android.graphics.drawable.GradientDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageButton;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
+import androidx.core.graphics.ColorUtils;
 import androidx.recyclerview.widget.RecyclerView;
 
 import io.github.praneetx.motionfit.R;
@@ -16,12 +22,12 @@ import io.github.praneetx.motionfit.utils.FormatUtils;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
- * RecyclerView adapter for workout history rows.
- *
- * <p>The row actions (edit / delete) can be hidden for the dashboard "Recent"
- * list, which only needs to show type, day and duration.</p>
+ * RecyclerView adapter for workout rows (Night Track): a tinted type badge,
+ * type + meta + optional notes, and an optional red Delete pill. The row itself
+ * opens the editor; the dashboard "Recent" list hides the Delete pill.
  */
 public class WorkoutAdapter extends RecyclerView.Adapter<WorkoutAdapter.WorkoutViewHolder> {
 
@@ -50,7 +56,7 @@ public class WorkoutAdapter extends RecyclerView.Adapter<WorkoutAdapter.WorkoutV
         notifyDataSetChanged();
     }
 
-    /** Hides the per-row edit/delete icons when {@code false} (dashboard Recent). */
+    /** Shows or hides the per-row Delete pill (hidden on the dashboard Recent list). */
     public void setShowActions(boolean showActions) {
         this.showActions = showActions;
         notifyDataSetChanged();
@@ -74,25 +80,76 @@ public class WorkoutAdapter extends RecyclerView.Adapter<WorkoutAdapter.WorkoutV
         return items.size();
     }
 
+    private static int iconForType(String type) {
+        String key = type == null ? "" : type.trim().toLowerCase(Locale.ROOT);
+        switch (key) {
+            case "running":
+                return R.drawable.ic_run;
+            case "walking":
+                return R.drawable.ic_walk;
+            case "yoga":
+                return R.drawable.ic_yoga;
+            case "strength training":
+                return R.drawable.ic_dumbbell;
+            case "stretching":
+                return R.drawable.ic_stretching;
+            case "cycling":
+                return R.drawable.ic_cycling;
+            default:
+                return R.drawable.ic_bolt;
+        }
+    }
+
+    @ColorInt
+    private static int colorForType(Context context, String type) {
+        String key = type == null ? "" : type.trim().toLowerCase(Locale.ROOT);
+        switch (key) {
+            case "running":
+                return ContextCompat.getColor(context, R.color.ember_coral);
+            case "yoga":
+            case "stretching":
+                return ContextCompat.getColor(context, R.color.signal_mint);
+            case "strength training":
+            case "cycling":
+                return ContextCompat.getColor(context, R.color.lane_periwinkle);
+            case "walking":
+            default:
+                return ContextCompat.getColor(context, R.color.accent);
+        }
+    }
+
     final class WorkoutViewHolder extends RecyclerView.ViewHolder {
 
+        private final LinearLayout row;
+        private final View badge;
+        private final ImageView iconView;
         private final TextView typeView;
         private final TextView metaView;
         private final TextView notesView;
-        private final ImageButton editButton;
-        private final ImageButton deleteButton;
+        private final TextView deleteButton;
 
         WorkoutViewHolder(@NonNull View itemView) {
             super(itemView);
+            row = itemView.findViewById(R.id.itemWorkoutRow);
+            badge = itemView.findViewById(R.id.itemWorkoutBadge);
+            iconView = itemView.findViewById(R.id.itemWorkoutIcon);
             typeView = itemView.findViewById(R.id.itemWorkoutType);
             metaView = itemView.findViewById(R.id.itemWorkoutMeta);
             notesView = itemView.findViewById(R.id.itemWorkoutNotes);
-            editButton = itemView.findViewById(R.id.itemEdit);
             deleteButton = itemView.findViewById(R.id.itemDelete);
         }
 
         void bind(final Workout workout) {
+            Context context = itemView.getContext();
             typeView.setText(workout.getWorkoutType());
+
+            int tone = colorForType(context, workout.getWorkoutType());
+            GradientDrawable badgeBg = new GradientDrawable();
+            badgeBg.setShape(GradientDrawable.OVAL);
+            badgeBg.setColor(ColorUtils.setAlphaComponent(tone, 0x29));
+            badge.setBackground(badgeBg);
+            iconView.setImageResource(iconForType(workout.getWorkoutType()));
+            iconView.setImageTintList(android.content.res.ColorStateList.valueOf(tone));
 
             String displayDate = DateUtils.formatForDisplay(workout.getWorkoutDate());
             Integer exactSeconds = workout.getDurationSeconds();
@@ -100,28 +157,25 @@ public class WorkoutAdapter extends RecyclerView.Adapter<WorkoutAdapter.WorkoutV
                 String exactDuration = FormatUtils.clockText(exactSeconds * 1000L);
                 Integer stepCount = workout.getStepCount();
                 if (stepCount != null) {
-                    metaView.setText(itemView.getContext().getString(
+                    metaView.setText(context.getString(
                             R.string.workout_row_meta_running,
                             displayDate,
                             exactDuration,
                             FormatUtils.intText(stepCount)));
                 } else {
-                    metaView.setText(itemView.getContext().getString(
+                    metaView.setText(context.getString(
                             R.string.workout_row_meta_running_no_steps,
                             displayDate,
                             exactDuration));
                 }
             } else {
-                String duration = itemView.getContext().getString(
+                String duration = context.getString(
                         R.string.workout_duration_value, workout.getDurationMinutes());
-                metaView.setText(itemView.getContext().getString(
+                metaView.setText(context.getString(
                         R.string.workout_row_meta, displayDate, duration));
             }
 
-            editButton.setContentDescription(itemView.getContext().getString(
-                    R.string.workout_edit_action_description,
-                    workout.getWorkoutType(), displayDate));
-            deleteButton.setContentDescription(itemView.getContext().getString(
+            deleteButton.setContentDescription(context.getString(
                     R.string.workout_delete_action_description,
                     workout.getWorkoutType(), displayDate));
 
@@ -133,18 +187,15 @@ public class WorkoutAdapter extends RecyclerView.Adapter<WorkoutAdapter.WorkoutV
                 notesView.setVisibility(View.VISIBLE);
             }
 
-            int actionVisibility = showActions ? View.VISIBLE : View.GONE;
-            editButton.setVisibility(actionVisibility);
-            deleteButton.setVisibility(actionVisibility);
+            deleteButton.setVisibility(showActions ? View.VISIBLE : View.GONE);
+            float density = context.getResources().getDisplayMetrics().density;
+            int padEnd = Math.round((showActions ? 4 : 16) * density);
+            int padSide = Math.round(12 * density);
+            row.setPaddingRelative(padSide, padSide, padEnd, padSide);
 
-            itemView.setOnClickListener(v -> {
+            row.setOnClickListener(v -> {
                 if (listener != null) {
                     listener.onWorkoutSelected(workout);
-                }
-            });
-            editButton.setOnClickListener(v -> {
-                if (listener != null) {
-                    listener.onWorkoutEdit(workout);
                 }
             });
             deleteButton.setOnClickListener(v -> {

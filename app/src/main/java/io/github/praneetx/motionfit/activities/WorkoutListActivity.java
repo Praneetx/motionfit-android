@@ -35,6 +35,7 @@ public class WorkoutListActivity extends AppCompatActivity implements WorkoutAda
     private WorkoutRepository workoutRepository;
     private WorkoutAdapter adapter;
     private Spinner typeFilter;
+    private View emptyGroup;
     private TextView emptyView;
     private View emptyAddButton;
     private RecyclerView listView;
@@ -52,6 +53,7 @@ public class WorkoutListActivity extends AppCompatActivity implements WorkoutAda
         workoutRepository = new WorkoutRepository(this);
 
         typeFilter = findViewById(R.id.typeFilter);
+        emptyGroup = findViewById(R.id.workoutsEmptyGroup);
         emptyView = findViewById(R.id.workoutsEmpty);
         emptyAddButton = findViewById(R.id.btnEmptyAddWorkout);
         listView = findViewById(R.id.workoutList);
@@ -85,8 +87,8 @@ public class WorkoutListActivity extends AppCompatActivity implements WorkoutAda
         }
 
         ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<>(
-                this, android.R.layout.simple_spinner_item, entries);
-        spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                this, R.layout.item_spinner, entries);
+        spinnerAdapter.setDropDownViewResource(R.layout.item_spinner_dropdown);
         typeFilter.setAdapter(spinnerAdapter);
 
         typeFilter.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
@@ -119,6 +121,7 @@ public class WorkoutListActivity extends AppCompatActivity implements WorkoutAda
         List<Workout> workouts = result.getData();
         adapter.setItems(workouts);
         boolean isEmpty = workouts == null || workouts.isEmpty();
+        emptyGroup.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
         emptyView.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
         emptyAddButton.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
         listView.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
@@ -148,7 +151,7 @@ public class WorkoutListActivity extends AppCompatActivity implements WorkoutAda
 
     @Override
     public void onWorkoutDelete(Workout workout) {
-        new MaterialAlertDialogBuilder(this)
+        new MaterialAlertDialogBuilder(this, R.style.Theme_Motionfit_Dialog_Destructive)
                 .setTitle(R.string.workout_delete_title)
                 .setMessage(R.string.workout_delete_message)
                 .setNegativeButton(R.string.action_cancel, null)

@@ -1,41 +1,73 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- ============================================================
-         Wise palette — values taken from DESIGN-wise.md (source of truth)
+         Night Track palette — values taken from the v2.1 design system
+         (DESIGN.md / wise_colors.dart).
          ============================================================ -->
 
-    <!-- Brand & accent -->
-    <color name="primary">#9FE870</color>
-    <color name="on_primary">#0E0F0C</color>
-    <color name="primary_active">#CDFFAD</color>
-    <color name="primary_neutral">#C5EDAB</color>
-    <color name="primary_pale">#E2F6D5</color>
+    <!-- Base surfaces -->
+    <color name="midnight_ink">#0A0E13</color>
+    <color name="slate_shadow">#131A22</color>
+    <color name="slate_raised">#1A232E</color>
+    <color name="slate_top">#232F3D</color>
+    <color name="hero_navy">#182230</color>
+    <color name="hairline_slate">#2A3644</color>
 
-    <!-- Surface -->
-    <color name="canvas">#FFFFFF</color>
-    <color name="canvas_soft">#E8EBE6</color>
+    <!-- Text tiers -->
+    <color name="chalk">#F3F6FA</color>
+    <color name="mist">#A9B4C4</color>
+    <color name="dusk">#8795A8</color>
 
-    <!-- Text -->
-    <color name="ink">#0E0F0C</color>
-    <color name="ink_deep">#163300</color>
-    <color name="body">#454745</color>
-    <!-- 6.3:1 on white and 5.2:1 on sage; normal-size captions need 4.5:1. -->
-    <color name="mute">#5F615F</color>
+    <!-- Accent — amber for steps progress and primary actions -->
+    <color name="accent">#FFB454</color>
+    <color name="lamp_ink">#1A1206</color>
+    <color name="accent_glow">#FFD08A</color>
+    <color name="accent_soft">#3B2B15</color>
+    <color name="accent_track">#8A6B3C</color>
+    <color name="accent_muted">#80FFB454</color>
 
-    <!-- Semantic -->
-    <color name="positive">#2EAD4B</color>
-    <color name="positive_deep">#054D28</color>
-    <color name="warning">#FFD11A</color>
-    <color name="warning_deep">#B86700</color>
-    <color name="warning_content">#4A3B1C</color>
-    <color name="negative">#D03238</color>
-    <color name="negative_deep">#A72027</color>
-    <color name="negative_darkest">#A7000D</color>
-    <color name="negative_bg">#320707</color>
+    <!-- Data / semantic accents -->
+    <color name="ember_coral">#FF7F6E</color>
+    <color name="lane_periwinkle">#93A9FF</color>
+    <color name="signal_mint">#3ED8B5</color>
+    <color name="mint_shade">#12332E</color>
+    <color name="caution_yellow">#FFD166</color>
+    <color name="false_start_red">#FF6B81</color>
+    <color name="red_shade">#3A1A22</color>
 
-    <!-- Illustrative accents (charts / progress only, never buttons or nav) -->
-    <color name="accent_orange">#FFC091</color>
-    <color name="accent_cyan">#38C8FF</color>
+    <!-- Status pill tones (16% fill, 30% border) -->
+    <color name="mint_veil">#293ED8B5</color>
+    <color name="mint_border">#4D3ED8B5</color>
+    <color name="amber_veil">#29FFB454</color>
+    <color name="amber_border">#4DFFB454</color>
+    <color name="yellow_veil">#29FFD166</color>
+    <color name="yellow_border">#4DFFD166</color>
+    <color name="red_veil">#29FF6B81</color>
+    <color name="red_border">#4DFF6B81</color>
+    <color name="mist_veil">#1FA9B4C4</color>
+    <color name="mist_border">#4DA9B4C4</color>
+
+    <!-- Glass tokens -->
+    <color name="glass_surface_top">#EB1C2633</color>
+    <color name="glass_surface_bottom">#E6111821</color>
+    <color name="glass_hero_top">#F2253447</color>
+    <color name="glass_hero_bottom">#EB111925</color>
+    <color name="glass_nav_top">#F218212D</color>
+    <color name="glass_nav_bottom">#EB0C121A</color>
+    <color name="glass_border_surface">#14FFFFFF</color>
+    <color name="glass_border_hero">#24FFFFFF</color>
+    <color name="glass_border_nav">#26FFFFFF</color>
+    <color name="glass_highlight">#1FFFFFFF</color>
+
+    <!-- Backdrop blooms -->
+    <color name="bloom_indigo">#991D2E50</color>
+    <color name="bloom_indigo_clear">#001D2E50</color>
+    <color name="bloom_amber">#1FFFB454</color>
+    <color name="bloom_amber_clear">#00FFB454</color>
+    <color name="bloom_teal">#6612383A</color>
+    <color name="bloom_teal_clear">#0012383A</color>
+    <color name="bloom_ember">#66352514</color>
+    <color name="bloom_ember_clear">#00352514</color>
 
     <!-- Absolute neutrals -->
     <color name="white">#FFFFFF</color>
@@ -43,27 +75,54 @@
     <color name="transparent">#00000000</color>
 
     <!-- ============================================================
-         Backward-compatible aliases.
-         Some Java/older resources still reference these names; they are
-         re-pointed at the Wise tokens so nothing dangles.
+         Backward-compatible aliases. Java and a few shared resources
+         still reference these names; they point at Night Track tokens
+         so nothing dangles.
          ============================================================ -->
-    <color name="primary_dark">@color/ink</color>
-    <color name="primary_light">@color/primary_pale</color>
-    <color name="primary_container">@color/primary_pale</color>
-    <color name="on_primary_container">@color/ink_deep</color>
-    <color name="secondary">@color/accent_cyan</color>
-    <color name="secondary_container">@color/canvas_soft</color>
-    <color name="on_secondary_container">@color/ink</color>
-    <color name="background">@color/canvas_soft</color>
-    <color name="surface">@color/canvas</color>
-    <color name="surface_variant">@color/canvas_soft</color>
-    <color name="text_primary">@color/ink</color>
-    <color name="text_secondary">@color/body</color>
-    <color name="divider">@color/canvas_soft</color>
-    <color name="success">@color/positive</color>
-    <color name="error">@color/negative</color>
-    <color name="progress_track">@color/canvas_soft</color>
+    <color name="primary">@color/accent</color>
+    <color name="on_primary">@color/lamp_ink</color>
+    <color name="primary_active">@color/accent_glow</color>
+    <color name="primary_neutral">@color/accent_track</color>
+    <color name="primary_pale">@color/accent_soft</color>
+    <color name="primary_dark">@color/accent_soft</color>
+    <color name="primary_light">@color/accent_soft</color>
+    <color name="primary_container">@color/accent_soft</color>
+    <color name="on_primary_container">@color/accent_glow</color>
 
-    <!-- 70% white for inactive floating-nav icons/labels -->
-    <color name="nav_inactive">#B3FFFFFF</color>
+    <color name="canvas">@color/midnight_ink</color>
+    <color name="canvas_soft">@color/slate_shadow</color>
+
+    <color name="ink">@color/chalk</color>
+    <color name="ink_deep">@color/accent_track</color>
+    <color name="body">@color/mist</color>
+    <color name="mute">@color/dusk</color>
+
+    <color name="positive">@color/signal_mint</color>
+    <color name="positive_deep">@color/mint_shade</color>
+    <color name="warning">@color/caution_yellow</color>
+    <color name="warning_deep">@color/caution_yellow</color>
+    <color name="warning_content">@color/caution_yellow</color>
+    <color name="negative">@color/false_start_red</color>
+    <color name="negative_deep">@color/false_start_red</color>
+    <color name="negative_darkest">@color/false_start_red</color>
+    <color name="negative_bg">@color/red_shade</color>
+
+    <color name="accent_orange">@color/ember_coral</color>
+    <color name="accent_cyan">@color/lane_periwinkle</color>
+
+    <color name="secondary">@color/lane_periwinkle</color>
+    <color name="secondary_container">@color/slate_top</color>
+    <color name="on_secondary_container">@color/chalk</color>
+    <color name="background">@color/midnight_ink</color>
+    <color name="surface">@color/slate_shadow</color>
+    <color name="surface_variant">@color/slate_raised</color>
+    <color name="text_primary">@color/chalk</color>
+    <color name="text_secondary">@color/mist</color>
+    <color name="divider">@color/hairline_slate</color>
+    <color name="success">@color/signal_mint</color>
+    <color name="error">@color/false_start_red</color>
+    <color name="progress_track">@color/slate_top</color>
+
+    <!-- Inactive floating-nav icons/labels -->
+    <color name="nav_inactive">@color/mist</color>
 </resources>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/midnight_ink" />
+        </shape>
+    </item>
+    <item android:width="340dp" android:height="340dp" android:gravity="top|start">
+        <shape android:shape="oval">
+            <gradient android:type="radial" android:gradientRadius="170dp" android:startColor="@color/bloom_indigo" android:endColor="@color/bloom_indigo_clear" />
+        </shape>
+    </item>
+    <item android:width="280dp" android:height="280dp" android:gravity="top|end">
+        <shape android:shape="oval">
+            <gradient android:type="radial" android:gradientRadius="140dp" android:startColor="@color/bloom_amber" android:endColor="@color/bloom_amber_clear" />
+        </shape>
+    </item>
+    <item android:width="320dp" android:height="320dp" android:gravity="bottom|end">
+        <shape android:shape="oval">
+            <gradient android:type="radial" android:gradientRadius="160dp" android:startColor="@color/bloom_teal" android:endColor="@color/bloom_teal_clear" />
+        </shape>
+    </item>
+    <item android:width="280dp" android:height="280dp" android:gravity="bottom|start">
+        <shape android:shape="oval">
+            <gradient android:type="radial" android:gradientRadius="140dp" android:startColor="@color/bloom_ember" android:endColor="@color/bloom_ember_clear" />
+        </shape>
+    </item>
+</layer-list>

@@ -1,14 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Full-screen Running mode. There is deliberately no bottom navigation: a run
-    is a focused task. The service owns the clock and durable session; this layout
-    only renders Ready, Running, Paused, Recovery, Finishing, Summary and Error.
+    Full-screen Running mode (glass backdrop, glass timer hero, flat cards).
+    There is deliberately no bottom navigation: a run is a focused task. The
+    service owns the clock and durable session; this layout only renders Ready,
+    Running, Paused, Recovery, Finishing, Summary and Error.
 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/canvas_soft">
+    android:background="@drawable/bg_screen_bloom">
 
     <ScrollView
         android:id="@+id/runningScroll"
@@ -23,7 +24,7 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingStart="@dimen/screen_margin"
-            android:paddingTop="@dimen/spacing_xl"
+            android:paddingTop="@dimen/spacing_lg"
             android:paddingEnd="@dimen/screen_margin"
             android:paddingBottom="@dimen/spacing_2xl">
 
@@ -36,33 +37,23 @@
 
                 <ImageButton
                     android:id="@+id/btnCloseRunning"
-                    android:layout_width="@dimen/touch_min"
-                    android:layout_height="@dimen/touch_min"
-                    android:background="?attr/selectableItemBackgroundBorderless"
+                    style="@style/Widget.Wise.IconButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_icon_tonal"
                     android:contentDescription="@string/running_close"
-                    android:padding="@dimen/spacing_md"
-                    android:scaleType="centerInside"
                     android:src="@drawable/ic_chevron_left"
-                    app:tint="@color/ink" />
+                    app:tint="@color/chalk" />
 
                 <TextView
                     android:id="@+id/runningTitle"
                     style="@style/Text.Wise.ScreenTitle"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/spacing_xs"
+                    android:layout_marginStart="@dimen/spacing_md"
                     android:layout_weight="1"
                     android:accessibilityHeading="true"
                     android:text="@string/title_run" />
-
-                <ImageView
-                    android:layout_width="@dimen/touch_min"
-                    android:layout_height="@dimen/touch_min"
-                    android:contentDescription="@null"
-                    android:importantForAccessibility="no"
-                    android:padding="@dimen/spacing_md"
-                    android:src="@drawable/ic_run"
-                    app:tint="@color/ink" />
             </LinearLayout>
 
             <TextView
@@ -73,42 +64,35 @@
                 android:layout_marginTop="@dimen/spacing_xs"
                 android:text="@string/running_subtitle" />
 
-            <TextView
+            <io.github.praneetx.motionfit.views.StatusPillView
                 android:id="@+id/runningStateLabel"
-                style="@style/Text.Wise.Label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_md"
-                android:background="@drawable/bg_badge_positive"
-                android:paddingStart="@dimen/spacing_md"
-                android:paddingTop="@dimen/spacing_xs"
-                android:paddingEnd="@dimen/spacing_md"
-                android:paddingBottom="@dimen/spacing_xs"
-                android:text="@string/running_state_ready" />
+                android:layout_marginTop="@dimen/spacing_md" />
 
-            <!-- Timer -->
+            <!-- Timer: the one glass hero on this screen. -->
             <LinearLayout
                 android:id="@+id/runningTimerCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_md"
-                android:background="@drawable/bg_wise_card_dark"
+                android:background="@drawable/bg_glass_hero"
                 android:orientation="vertical"
-                android:padding="@dimen/spacing_lg">
+                android:padding="@dimen/card_padding">
 
                 <TextView
-                    style="@style/Text.Wise.Caption.OnDark"
+                    style="@style/Text.Wise.Secondary"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/running_timer_label" />
 
                 <TextView
                     android:id="@+id/runningTimerValue"
-                    style="@style/Text.Wise.Hero.OnDark"
+                    style="@style/Text.Wise.Hero"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/spacing_xs"
-                    android:autoSizeMaxTextSize="56sp"
+                    android:autoSizeMaxTextSize="64sp"
                     android:autoSizeMinTextSize="30sp"
                     android:autoSizeStepGranularity="2sp"
                     android:autoSizeTextType="uniform"
@@ -118,7 +102,7 @@
 
                 <TextView
                     android:id="@+id/runningTimerHelper"
-                    style="@style/Text.Wise.Caption.OnDark"
+                    style="@style/Text.Wise.Caption"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/spacing_sm"
@@ -133,7 +117,7 @@
                 style="@style/Widget.Wise.Button.Primary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_xl"
+                android:layout_marginTop="@dimen/spacing_lg"
                 android:enabled="false"
                 android:text="@string/running_start" />
 
@@ -141,7 +125,7 @@
                 android:id="@+id/runningActions"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_xl"
+                android:layout_marginTop="@dimen/spacing_lg"
                 android:orientation="horizontal"
                 android:visibility="gone">
 
@@ -174,16 +158,40 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_md"
-                android:background="@drawable/bg_wise_card_sage"
+                android:background="@drawable/bg_wise_card_dark"
                 android:orientation="vertical"
                 android:padding="@dimen/card_padding"
                 android:visibility="gone">
 
-                <TextView
-                    style="@style/Text.Wise.SectionTitle"
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/running_recovery_title" />
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <FrameLayout
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:background="@drawable/bg_icon_amber_soft">
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@null"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_restore"
+                            app:tint="@color/accent" />
+                    </FrameLayout>
+
+                    <TextView
+                        style="@style/Text.Wise.SectionTitleCompact"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/spacing_md"
+                        android:layout_weight="1"
+                        android:text="@string/running_recovery_title" />
+                </LinearLayout>
 
                 <TextView
                     style="@style/Text.Wise.Secondary"
@@ -244,16 +252,18 @@
 
                     <TextView
                         android:id="@+id/runningStepValue"
-                        style="@style/Text.Wise.Hero"
+                        style="@style/Text.Wise.Timer"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/spacing_xs"
-                        android:autoSizeMaxTextSize="40sp"
+                        android:autoSizeMaxTextSize="38sp"
                         android:autoSizeMinTextSize="24sp"
                         android:autoSizeStepGranularity="2sp"
                         android:autoSizeTextType="uniform"
+                        android:fontFeatureSettings="tnum"
                         android:maxLines="1"
-                        android:text="@string/running_dash" />
+                        android:text="@string/running_dash"
+                        android:textColor="@color/accent" />
 
                     <TextView
                         style="@style/Text.Wise.Caption"
@@ -283,16 +293,18 @@
 
                     <TextView
                         android:id="@+id/runningCadenceValue"
-                        style="@style/Text.Wise.Hero"
+                        style="@style/Text.Wise.Timer"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/spacing_xs"
-                        android:autoSizeMaxTextSize="40sp"
+                        android:autoSizeMaxTextSize="38sp"
                         android:autoSizeMinTextSize="24sp"
                         android:autoSizeStepGranularity="2sp"
                         android:autoSizeTextType="uniform"
+                        android:fontFeatureSettings="tnum"
                         android:maxLines="1"
-                        android:text="@string/running_dash" />
+                        android:text="@string/running_dash"
+                        android:textColor="@color/lane_periwinkle" />
 
                     <TextView
                         style="@style/Text.Wise.Caption"
@@ -365,7 +377,8 @@
                     android:layout_width="32dp"
                     android:layout_height="32dp"
                     android:contentDescription="@string/running_saving"
-                    android:indeterminate="true" />
+                    android:indeterminate="true"
+                    android:indeterminateTint="@color/accent" />
 
                 <TextView
                     style="@style/Text.Wise.BodyStrong"
@@ -387,11 +400,29 @@
                 android:padding="@dimen/card_padding"
                 android:visibility="gone">
 
-                <TextView
-                    style="@style/Text.Wise.SectionTitle"
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/running_saved_title" />
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:contentDescription="@null"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_check"
+                        app:tint="@color/signal_mint" />
+
+                    <TextView
+                        style="@style/Text.Wise.SectionTitleCompact"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/spacing_sm"
+                        android:layout_weight="1"
+                        android:text="@string/running_saved_title"
+                        android:textColor="@color/signal_mint" />
+                </LinearLayout>
 
                 <TextView
                     android:id="@+id/runningSummaryDetails"
@@ -422,18 +453,18 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_md"
-                android:background="@drawable/bg_wise_card"
+                android:background="@drawable/bg_card_red"
                 android:orientation="vertical"
-                android:padding="@dimen/spacing_lg"
+                android:padding="@dimen/card_padding"
                 android:visibility="gone">
 
                 <TextView
                     android:id="@+id/runningErrorTitle"
-                    style="@style/Text.Wise.SectionTitle"
+                    style="@style/Text.Wise.SectionTitleCompact"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/running_error_title"
-                    android:textColor="@color/negative_deep" />
+                    android:textColor="@color/false_start_red" />
 
                 <TextView
                     android:id="@+id/runningErrorBody"
@@ -445,7 +476,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnRetryRunning"
-                    style="@style/Widget.Wise.Button.Secondary"
+                    style="@style/Widget.Wise.Button.Primary"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/spacing_md"

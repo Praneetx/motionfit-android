@@ -27,6 +27,7 @@ import io.github.praneetx.motionfit.utils.DateUtils;
 import io.github.praneetx.motionfit.utils.FormatUtils;
 import io.github.praneetx.motionfit.utils.OperationResult;
 import io.github.praneetx.motionfit.utils.ValidationUtils;
+import io.github.praneetx.motionfit.views.StatusPillView;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
@@ -54,7 +55,7 @@ public class StepsActivity extends AppCompatActivity implements StepHistoryAdapt
     private View editStepsButton;
     private TextView stepsEmptyView;
     private RecyclerView historyView;
-    private TextView trackingStatusView;
+    private StatusPillView trackingStatusView;
     private TextView trackingDetailView;
 
     private boolean trackingReceiverRegistered;
@@ -132,6 +133,10 @@ public class StepsActivity extends AppCompatActivity implements StepHistoryAdapt
     private void setUpActions() {
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
         findViewById(R.id.btnEditSteps).setOnClickListener(v -> showStepDialog());
+        View logSteps = findViewById(R.id.btnLogSteps);
+        if (logSteps != null) {
+            logSteps.setOnClickListener(v -> showStepDialog());
+        }
         findViewById(R.id.btnManageTracking).setOnClickListener(v ->
                 startActivity(new Intent(this, SettingsActivity.class)));
     }
@@ -150,6 +155,7 @@ public class StepsActivity extends AppCompatActivity implements StepHistoryAdapt
         editStepsButton.setContentDescription(
                 getString(R.string.dashboard_edit_steps_on_date, displayDate));
 
+        historyAdapter.setSelectedDate(selectedDate);
         historyAdapter.setItems(stepsRepository.getAll());
         boolean isEmpty = historyAdapter.getItemCount() == 0;
         stepsEmptyView.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
@@ -160,10 +166,12 @@ public class StepsActivity extends AppCompatActivity implements StepHistoryAdapt
         TrackingMode mode = ActivityTrackingService.getEffectiveStatus(this);
         int statusRes;
         int detailRes;
+        int tone;
         switch (mode) {
             case ACTIVE:
                 statusRes = R.string.tracking_status_active;
                 detailRes = R.string.steps_tracking_active_detail;
+                tone = StatusPillView.TONE_MINT;
                 break;
             case APP_OPEN_ONLY:
                 statusRes = R.string.tracking_status_app_open_only;
@@ -171,22 +179,25 @@ public class StepsActivity extends AppCompatActivity implements StepHistoryAdapt
                         .areTrackingNotificationsEnabled(this)
                         ? R.string.steps_tracking_app_open_fallback
                         : R.string.steps_tracking_app_open_notifications;
+                tone = StatusPillView.TONE_YELLOW;
                 break;
             case UNAVAILABLE:
                 statusRes = R.string.tracking_status_unavailable;
                 detailRes = !ActivityTrackingService.hasStepCounter(this)
                         ? R.string.steps_tracking_unavailable_sensor
                         : R.string.steps_tracking_unavailable_permission;
+                tone = StatusPillView.TONE_RED;
                 break;
             case OFF:
             default:
                 statusRes = R.string.tracking_status_off;
                 detailRes = R.string.steps_tracking_off_detail;
+                tone = StatusPillView.TONE_MIST;
                 break;
         }
 
         String status = getString(statusRes);
-        trackingStatusView.setText(status);
+        trackingStatusView.setPill(status, tone);
         trackingStatusView.setContentDescription(
                 getString(R.string.tracking_status_description, status));
         trackingDetailView.setText(detailRes);

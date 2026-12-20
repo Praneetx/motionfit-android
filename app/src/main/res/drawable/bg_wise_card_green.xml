@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- card-feature-green: goal met / highlighted summary card. -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="rectangle">
-    <solid android:color="@color/primary_pale" />
+<!-- Recorded-run tint card: Mint Shade, 28dp radius. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/mint_shade" />
     <corners android:radius="@dimen/radius_xl" />
 </shape>

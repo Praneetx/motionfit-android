@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- card-content: white card on the sage canvas. Surface contrast IS the elevation. -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="rectangle">
-    <solid android:color="@color/canvas" />
+<!-- Flat card on Midnight Ink: Slate Shadow, 28dp radius. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/slate_shadow" />
     <corners android:radius="@dimen/radius_xl" />
 </shape>

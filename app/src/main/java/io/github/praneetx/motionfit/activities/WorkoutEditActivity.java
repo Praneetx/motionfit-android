@@ -91,8 +91,8 @@ public class WorkoutEditActivity extends AppCompatActivity {
 
     private void setUpTypeSpinner() {
         ArrayAdapter<String> adapter = new ArrayAdapter<>(
-                this, android.R.layout.simple_spinner_item, Workout.TYPES);
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                this, R.layout.item_spinner, Workout.TYPES);
+        adapter.setDropDownViewResource(R.layout.item_spinner_dropdown);
         typeSpinner.setAdapter(adapter);
     }
 
@@ -254,7 +254,7 @@ public class WorkoutEditActivity extends AppCompatActivity {
         if (existingWorkout == null) {
             return;
         }
-        new MaterialAlertDialogBuilder(this)
+        new MaterialAlertDialogBuilder(this, R.style.Theme_Motionfit_Dialog_Destructive)
                 .setTitle(R.string.workout_delete_title)
                 .setMessage(R.string.workout_delete_message)
                 .setNegativeButton(R.string.action_cancel, null)

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- card-feature-dark: ink card carrying the lime hero figure. -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="rectangle">
-    <solid android:color="@color/ink" />
+<!-- Nested card inside Slate Shadow: Slate Raised, 28dp radius. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/slate_raised" />
     <corners android:radius="@dimen/radius_xl" />
 </shape>

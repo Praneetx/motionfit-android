@@ -29,9 +29,10 @@ import io.github.praneetx.motionfit.utils.UiAnimations;
 /**
  * The floating Wise pill navigation.
  *
- * <p>An ink pill floats above the content (20dp side margins, 16dp bottom margin
- * plus the system navigation inset) and holds five destinations. The active
- * destination sits inside a lime pill highlight that slides between items.</p>
+ * <p>A glass pill floats above the content (16dp side margins, 14dp bottom
+ * margin plus the system navigation inset) and holds five destinations. The
+ * active destination sits inside an amber pill highlight that slides between
+ * items.</p>
  *
  * <p>Implemented as a custom row (not BottomNavigationView) so the floating,
  * fully-rounded shape and the sliding highlight are exact.</p>
@@ -139,7 +140,7 @@ public class FloatingNavView extends FrameLayout {
 
             ImageView icon = findViewById(ICON_IDS[i]);
             TextView label = findViewById(LABEL_IDS[i]);
-            int color = getContext().getColor(active ? R.color.ink : R.color.nav_inactive);
+            int color = getContext().getColor(active ? R.color.lamp_ink : R.color.mist);
             if (icon != null) {
                 icon.setImageTintList(ColorStateList.valueOf(color));
                 icon.setImageTintMode(PorterDuff.Mode.SRC_IN);
@@ -170,7 +171,7 @@ public class FloatingNavView extends FrameLayout {
             highlight.animate()
                     .translationX(targetX)
                     .setDuration(220L)
-                    .setInterpolator(new android.view.animation.DecelerateInterpolator())
+                    .setInterpolator(new android.view.animation.PathInterpolator(0.4f, 0f, 0.2f, 1f))
                     .start();
         }
         layoutReady = true;

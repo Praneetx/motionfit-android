@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Floating nav pill: ink surface, fully rounded, no shadow. -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="rectangle">
-    <solid android:color="@color/ink" />
-    <corners android:radius="32dp" />
+<!-- Floating glass nav pill: vertical glass gradient, pill corners, white hairline. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:angle="270" android:startColor="@color/glass_nav_top" android:endColor="@color/glass_nav_bottom" />
+    <stroke android:width="@dimen/hairline" android:color="@color/glass_border_nav" />
+    <corners android:radius="@dimen/radius_pill" />
 </shape>

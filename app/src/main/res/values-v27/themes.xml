@@ -2,6 +2,6 @@
 <resources>
     <!-- android:windowLightNavigationBar was added in API 27. -->
     <style name="Theme.Motionfit" parent="Theme.Motionfit.Base">
-        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowLightNavigationBar">false</item>
     </style>
 </resources>

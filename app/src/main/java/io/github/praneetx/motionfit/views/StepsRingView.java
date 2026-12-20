@@ -3,36 +3,40 @@ package io.github.praneetx.motionfit.views;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.RectF;
-import android.os.Build;
 import android.provider.Settings;
 import android.util.AttributeSet;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.ProgressBar;
 
 import androidx.annotation.Nullable;
+import androidx.core.graphics.ColorUtils;
 
 import io.github.praneetx.motionfit.R;
 
 /**
- * The Wise hero steps ring.
+ * The Night Track steps ring.
  *
- * <p>Extends {@link ProgressBar} on purpose: the dashboard field
- * {@code stepsProgress} is declared as a {@code ProgressBar} and the view id is
- * preserved, so no Activity type changes are needed for the ring.</p>
- *
- * <p>Draws a 10dp rounded stroke that starts at 12 o'clock, an ink-deep track and
- * a lime-green progress arc. {@link #setProgressAnimated(int)} fills once on
- * screen load and is skipped when the user enabled "Remove animations".</p>
+ * <p>Extends {@link ProgressBar} on purpose so the dashboard field
+ * {@code stepsProgress} can stay a {@code ProgressBar} type. Draws a 10dp
+ * rounded stroke from 12 o'clock: accent-track rail, amber progress arc and a
+ * bright marker at the arc tip. {@link #setProgressAnimated(int)} fills once
+ * over 800ms (ease-out cubic) and is skipped when the user enabled
+ * "Remove animations".</p>
  */
 public class StepsRingView extends ProgressBar {
 
+    private static final long RING_DURATION_MS = 800L;
+
     private final Paint trackPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint progressPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint markerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF arcBounds = new RectF();
 
     private float strokeWidth;
+    private int markerColor;
     /** -1 means "use getProgress()"; otherwise an in-flight animated fraction. */
     private float animatedProgress = -1f;
     private ValueAnimator animator;
@@ -59,16 +63,21 @@ public class StepsRingView extends ProgressBar {
 
     private void init(Context context) {
         strokeWidth = getResources().getDimension(R.dimen.ring_stroke);
+        int progressColor = context.getColor(R.color.accent);
+        markerColor = ColorUtils.blendARGB(progressColor, Color.WHITE, 0.6f);
 
         trackPaint.setStyle(Paint.Style.STROKE);
         trackPaint.setStrokeWidth(strokeWidth);
         trackPaint.setStrokeCap(Paint.Cap.ROUND);
-        trackPaint.setColor(context.getColor(R.color.ink_deep));
+        trackPaint.setColor(context.getColor(R.color.accent_track));
 
         progressPaint.setStyle(Paint.Style.STROKE);
         progressPaint.setStrokeWidth(strokeWidth);
         progressPaint.setStrokeCap(Paint.Cap.ROUND);
-        progressPaint.setColor(context.getColor(R.color.primary));
+        progressPaint.setColor(progressColor);
+
+        markerPaint.setStyle(Paint.Style.FILL);
+        markerPaint.setColor(markerColor);
 
         setMax(100);
         setIndeterminate(false);
@@ -78,7 +87,7 @@ public class StepsRingView extends ProgressBar {
     }
 
     /**
-     * Animates the ring from empty to {@code progress} (0..100) over ~800ms.
+     * Animates the ring from empty to {@code progress} (0..100) over 800ms.
      * Honours the system "Remove animations" setting.
      */
     public void setProgressAnimated(int progress) {
@@ -90,8 +99,9 @@ public class StepsRingView extends ProgressBar {
             return;
         }
         animator = ValueAnimator.ofFloat(0f, progress);
-        animator.setDuration(800L);
-        animator.setInterpolator(new DecelerateInterpolator());
+        animator.setDuration(RING_DURATION_MS);
+        // easeOutCubic: DecelerateInterpolator(factor) = 1 - (1 - t)^(2 * factor).
+        animator.setInterpolator(new DecelerateInterpolator(1.5f));
         animator.addUpdateListener(animation -> {
             animatedProgress = (float) animation.getAnimatedValue();
             invalidate();
@@ -124,13 +134,13 @@ public class StepsRingView extends ProgressBar {
         if (size <= 0f) {
             return;
         }
-        float inset = strokeWidth / 2f + getPaddingLeft() * 0f;
+        float inset = strokeWidth / 2f;
         float radius = size / 2f - inset;
         float cx = getWidth() / 2f;
         float cy = getHeight() / 2f;
         arcBounds.set(cx - radius, cy - radius, cx + radius, cy + radius);
 
-        // Track: full circle in ink_deep.
+        // Track: full circle in accent-track.
         canvas.drawCircle(cx, cy, radius, trackPaint);
 
         // Progress: from 12 o'clock, clockwise.
@@ -141,8 +151,15 @@ public class StepsRingView extends ProgressBar {
             fraction = getProgress() / (float) Math.max(1, getMax());
         }
         fraction = Math.max(0f, Math.min(1f, fraction));
-        if (fraction > 0.001f) {
-            canvas.drawArc(arcBounds, -90f, 360f * fraction, false, progressPaint);
+        if (fraction > 0f) {
+            float sweep = 360f * fraction;
+            canvas.drawArc(arcBounds, -90f, sweep, false, progressPaint);
+            if (fraction < 0.999f) {
+                double angle = Math.toRadians(-90f + sweep);
+                float markerX = cx + (float) Math.cos(angle) * radius;
+                float markerY = cy + (float) Math.sin(angle) * radius;
+                canvas.drawCircle(markerX, markerY, strokeWidth * 0.3f, markerPaint);
+            }
         }
     }
 

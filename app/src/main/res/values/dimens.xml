@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- ============================================================
-         Spacing — 4dp grid from DESIGN-wise.md
+         Spacing — 4dp grid from the Night Track design system
          ============================================================ -->
     <dimen name="spacing_xxs">2dp</dimen>
     <dimen name="spacing_xs">4dp</dimen>
@@ -15,55 +15,67 @@
     <!-- ============================================================
          Radii
          ============================================================ -->
-    <dimen name="radius_sm">8dp</dimen>
-    <dimen name="radius_md">12dp</dimen>
-    <dimen name="radius_lg">16dp</dimen>
-    <dimen name="radius_xl">24dp</dimen>
+    <dimen name="radius_sm">10dp</dimen>
+    <dimen name="radius_md">14dp</dimen>
+    <dimen name="radius_lg">20dp</dimen>
+    <dimen name="radius_xl">28dp</dimen>
     <dimen name="radius_pill">999dp</dimen>
     <dimen name="radius_full">999dp</dimen>
 
     <!-- ============================================================
-         Type scale for phones (the spec's 126px hero is a web size)
+         Type scale
          ============================================================ -->
-    <dimen name="text_hero">64sp</dimen>
-    <dimen name="text_screen_title">32sp</dimen>
-    <dimen name="text_section">24sp</dimen>
+    <dimen name="text_hero">68sp</dimen>
+    <dimen name="text_metric_hero">64sp</dimen>
+    <dimen name="text_screen_title">34sp</dimen>
+    <dimen name="text_section">20sp</dimen>
+    <dimen name="text_section_compact">18sp</dimen>
+    <dimen name="text_timer">38sp</dimen>
+    <dimen name="text_metric_large">30sp</dimen>
+    <dimen name="text_metric_compact">28sp</dimen>
+    <dimen name="text_metric_small">24sp</dimen>
+    <dimen name="text_ring_percent">18sp</dimen>
     <dimen name="text_body">16sp</dimen>
     <dimen name="text_secondary">14sp</dimen>
     <dimen name="text_caption">12sp</dimen>
+    <dimen name="text_overline">12sp</dimen>
     <dimen name="text_button">16sp</dimen>
+    <dimen name="text_nav_label">11sp</dimen>
+    <dimen name="text_bare_input">32sp</dimen>
+    <dimen name="text_unit">13sp</dimen>
 
     <!-- ============================================================
          Layout metrics
          ============================================================ -->
-    <dimen name="screen_margin">16dp</dimen>
-    <dimen name="card_padding">24dp</dimen>
+    <dimen name="screen_margin">20dp</dimen>
+    <dimen name="card_padding">20dp</dimen>
     <dimen name="touch_min">48dp</dimen>
-    <dimen name="row_height">60dp</dimen>
+    <dimen name="row_height">64dp</dimen>
     <dimen name="hairline">1dp</dimen>
-    <dimen name="ring_size">228dp</dimen>
+    <dimen name="input_focus_stroke">1.6dp</dimen>
+    <dimen name="ring_size">96dp</dimen>
     <dimen name="ring_stroke">10dp</dimen>
-    <dimen name="ring_value_width">180dp</dimen>
+    <dimen name="ring_value_width">76dp</dimen>
     <dimen name="chart_height">160dp</dimen>
-    <dimen name="chart_height_small">96dp</dimen>
-    <dimen name="progress_bar_height">8dp</dimen>
+    <dimen name="chart_height_small">88dp</dimen>
+    <dimen name="progress_bar_height">10dp</dimen>
     <dimen name="icon_button_small">48dp</dimen>
+    <dimen name="status_dot">8dp</dimen>
 
     <!-- Floating pill navigation -->
-    <dimen name="nav_height">64dp</dimen>
-    <dimen name="nav_margin_side">20dp</dimen>
-    <dimen name="nav_margin_bottom">16dp</dimen>
+    <dimen name="nav_height">72dp</dimen>
+    <dimen name="nav_margin_side">16dp</dimen>
+    <dimen name="nav_margin_bottom">14dp</dimen>
     <dimen name="nav_icon">24dp</dimen>
-    <dimen name="nav_content_padding">104dp</dimen>
+    <dimen name="nav_content_padding">112dp</dimen>
 
     <!-- ============================================================
          Legacy aliases (distinct names only, so nothing is redefined).
-         All layouts are restyled, but these keep older references valid.
          ============================================================ -->
     <dimen name="spacing_s">8dp</dimen>
     <dimen name="spacing_m">16dp</dimen>
     <dimen name="spacing_l">24dp</dimen>
-    <dimen name="card_corner">24dp</dimen>
+    <dimen name="card_corner">28dp</dimen>
     <dimen name="card_elevation">0dp</dimen>
     <dimen name="top_bar_height">56dp</dimen>
     <dimen name="text_display">40sp</dimen>

@@ -1,18 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Step history row: 60dp minimum, hairline divider. -->
+<!--
+    Step history row: 64dp minimum, date + source on the left, heavy step
+    figure on the right. Selected day gets a Slate Raised card surface and an
+    amber figure; a hairline separates rows.
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical">
 
     <LinearLayout
+        android:id="@+id/stepItemRow"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="?attr/selectableItemBackground"
         android:gravity="center_vertical"
         android:minHeight="@dimen/row_height"
         android:orientation="horizontal"
+        android:paddingStart="@dimen/spacing_md"
         android:paddingTop="@dimen/spacing_md"
+        android:paddingEnd="@dimen/spacing_md"
         android:paddingBottom="@dimen/spacing_md">
 
         <LinearLayout
@@ -39,11 +46,15 @@
             android:id="@+id/stepItemSteps"
             style="@style/Text.Wise.MetricLarge"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/spacing_md" />
     </LinearLayout>
 
     <View
+        android:id="@+id/stepItemDivider"
         android:layout_width="match_parent"
         android:layout_height="@dimen/hairline"
-        android:background="@color/canvas_soft" />
+        android:layout_marginStart="@dimen/spacing_md"
+        android:layout_marginEnd="@dimen/spacing_md"
+        android:background="@color/hairline_slate" />
 </LinearLayout>

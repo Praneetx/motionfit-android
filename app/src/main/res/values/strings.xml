@@ -8,7 +8,7 @@
     <string name="title_workouts">Workouts</string>
     <string name="title_add_workout">Add Workout</string>
     <string name="title_edit_workout">Edit Workout</string>
-    <string name="title_goals">Fitness Goals</string>
+    <string name="title_goals">Goals</string>
     <string name="title_progress">Progress</string>
     <string name="title_settings">Settings</string>
     <string name="title_onboarding">Welcome</string>
@@ -48,7 +48,7 @@
     <string name="dashboard_goal_of_steps">of %1$s steps goal</string>
     <string name="dashboard_goal_of_minutes">of %1$s min goal</string>
     <string name="dashboard_recent_title">Recent workouts</string>
-    <string name="dashboard_empty_recent">No workouts recorded yet.\nTap “Add workout” to start.</string>
+    <string name="dashboard_empty_recent">No workouts yet.\nTap + to add your first workout.</string>
     <string name="dashboard_empty_title">No activity yet</string>
     <string name="dashboard_error_title">Could not load this day</string>
     <string name="dashboard_error">Could not load your activity data. Please try again.</string>
@@ -77,8 +77,8 @@
     <string name="steps_error_too_large">That number is too large.</string>
     <string name="steps_saved">Step total saved.</string>
     <string name="steps_save_failed">Could not save the step total. Please try again.</string>
-    <string name="steps_go_hint">Tap a day in the history to edit its total.</string>
-    <string name="steps_tracking_title">Automatic counting</string>
+    <string name="steps_go_hint">Tap to log steps for this day.</string>
+    <string name="steps_tracking_title">Step tracking</string>
     <string name="steps_tracking_manage">Manage automatic counting</string>
     <string name="steps_tracking_off_detail">Manual entry only. Turn on automatic counting in Settings to use the device step counter.</string>
     <string name="steps_tracking_active_detail">Counting automatically. A persistent notification is shown while tracking.</string>
@@ -135,7 +135,7 @@
 
     <!-- Goals -->
     <string name="goals_step_label">Daily step goal</string>
-    <string name="goals_minutes_label">Daily workout minutes goal</string>
+    <string name="goals_minutes_label">Daily workout goal</string>
     <string name="goals_decrease_steps">Decrease daily step goal</string>
     <string name="goals_increase_steps">Increase daily step goal</string>
     <string name="goals_decrease_minutes">Decrease daily workout minutes goal</string>
@@ -240,6 +240,7 @@
     <!-- ================= Wise restyle additions ================= -->
 
     <string name="title_today">Today</string>
+    <string name="title_yesterday">Yesterday</string>
     <string name="title_day">Day</string>
 
     <string name="nav_today">Today</string>
@@ -254,9 +255,10 @@
     <string name="label_workouts_count">Workouts</string>
     <string name="workout_time_ratio">%1$s / %2$s min</string>
     <string name="of_steps_goal">of %1$s steps</string>
-    <string name="recent_title">Recent</string>
+    <string name="recent_title">Recent workouts</string>
     <string name="label_min">min</string>
     <string name="goal_met">Goal met</string>
+    <string name="progress_goal_legend">Goal %1$s</string>
 
     <string name="progress_steps_this_period">Steps this period</string>
     <string name="progress_average">Average per day</string>

@@ -24,11 +24,14 @@ import io.github.praneetx.motionfit.utils.LoadResult;
 import io.github.praneetx.motionfit.utils.OperationResult;
 import io.github.praneetx.motionfit.utils.UiAnimations;
 import io.github.praneetx.motionfit.views.FloatingNavView;
+import io.github.praneetx.motionfit.views.StatusPillView;
 import io.github.praneetx.motionfit.views.StepsRingView;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Today screen (Wise restyle).
@@ -50,8 +53,10 @@ public class MainActivity extends AppCompatActivity implements WorkoutAdapter.Li
     private int lastStepsShown;
 
     private TextView dateView;
+    private TextView titleView;
     private TextView stepsValue;
     private TextView stepsGoalView;
+    private StatusPillView goalBadgeView;
     private StepsRingView stepsProgress;
     private TextView stepsPercentView;
     private TextView workoutCountValue;
@@ -101,8 +106,10 @@ public class MainActivity extends AppCompatActivity implements WorkoutAdapter.Li
 
     private void bindViews() {
         dateView = findViewById(R.id.dashboardDate);
+        titleView = findViewById(R.id.todayTitle);
         stepsValue = findViewById(R.id.stepsValue);
         stepsGoalView = findViewById(R.id.stepsGoal);
+        goalBadgeView = findViewById(R.id.stepsGoalBadge);
         stepsProgress = findViewById(R.id.stepsProgress);
         stepsPercentView = findViewById(R.id.stepsPercent);
         workoutCountValue = findViewById(R.id.workoutCountValue);
@@ -155,6 +162,9 @@ public class MainActivity extends AppCompatActivity implements WorkoutAdapter.Li
         String displayDate = DateUtils.formatForDisplay(selectedDate);
         dateView.setText(displayDate);
         dateView.setContentDescription(getString(R.string.dashboard_date_description, displayDate));
+        if (titleView != null) {
+            titleView.setText(dayTitle());
+        }
 
         LoadResult<DashboardData> result = dashboardRepository.loadResult(selectedDate);
         if (!result.isSuccess() || result.getData() == null) {
@@ -178,12 +188,15 @@ public class MainActivity extends AppCompatActivity implements WorkoutAdapter.Li
         editStepsButton.setContentDescription(
                 getString(R.string.dashboard_edit_steps_on_date, displayDate));
 
-        // badge-positive: only when the daily step goal is actually reached.
-        View goalBadge = findViewById(R.id.stepsGoalBadge);
-        if (goalBadge != null) {
-            goalBadge.setVisibility(GoalProgressCalculator.isReached(data.steps, data.stepGoal)
-                    ? View.VISIBLE
-                    : View.GONE);
+        // Goal pill: only when the daily step goal is actually reached.
+        if (goalBadgeView != null) {
+            if (GoalProgressCalculator.isReached(data.steps, data.stepGoal)) {
+                goalBadgeView.setPill(getString(R.string.goal_met),
+                        StatusPillView.TONE_MINT, R.drawable.ic_check);
+                goalBadgeView.setVisibility(View.VISIBLE);
+            } else {
+                goalBadgeView.setVisibility(View.GONE);
+            }
         }
 
         // Workout card
@@ -207,6 +220,18 @@ public class MainActivity extends AppCompatActivity implements WorkoutAdapter.Li
         boolean emptyDay = data.steps == 0 && data.workoutCount == 0 && noWorkouts;
         dashboardEmptyState.setVisibility(emptyDay ? View.VISIBLE : View.GONE);
         recentCard.setVisibility(emptyDay ? View.GONE : View.VISIBLE);
+    }
+
+    private String dayTitle() {
+        LocalDate today = DateUtils.parseIsoDate(DateUtils.todayIso());
+        LocalDate day = DateUtils.parseIsoDate(selectedDate);
+        if (day.equals(today)) {
+            return getString(R.string.title_today);
+        }
+        if (day.equals(today.minusDays(1))) {
+            return getString(R.string.title_yesterday);
+        }
+        return day.format(DateTimeFormatter.ofPattern("EEEE", Locale.getDefault()));
     }
 
     private void showLoadError() {
@@ -258,7 +283,7 @@ public class MainActivity extends AppCompatActivity implements WorkoutAdapter.Li
 
     @Override
     public void onWorkoutDelete(Workout workout) {
-        new MaterialAlertDialogBuilder(this)
+        new MaterialAlertDialogBuilder(this, R.style.Theme_Motionfit_Dialog_Destructive)
                 .setTitle(R.string.workout_delete_title)
                 .setMessage(R.string.workout_delete_message)
                 .setNegativeButton(R.string.action_cancel, null)

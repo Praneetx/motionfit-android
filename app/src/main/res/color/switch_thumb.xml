@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ON: lamp ink thumb on amber track; OFF: mist thumb on Slate Top track. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_checked="true" android:color="@color/lamp_ink" />
+    <item android:color="@color/mist" />
+</selector>

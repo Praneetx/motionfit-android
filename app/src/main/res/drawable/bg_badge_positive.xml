@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- badge-positive -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="rectangle">
-    <solid android:color="@color/primary_pale" />
+<!-- Signal Mint status pill: 16% fill + 30% border. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/mint_veil" />
+    <stroke android:width="@dimen/hairline" android:color="@color/mint_border" />
     <corners android:radius="@dimen/radius_pill" />
 </shape>

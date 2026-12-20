@@ -1,11 +1,14 @@
 package io.github.praneetx.motionfit.adapters;
 
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import io.github.praneetx.motionfit.R;
@@ -17,7 +20,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * RecyclerView adapter for the historical list of daily step totals.
+ * RecyclerView adapter for the historical list of daily step totals. The
+ * selected day is drawn on a raised row with an accent value.
  */
 public class StepHistoryAdapter extends RecyclerView.Adapter<StepHistoryAdapter.StepViewHolder> {
 
@@ -27,9 +31,18 @@ public class StepHistoryAdapter extends RecyclerView.Adapter<StepHistoryAdapter.
 
     private final List<DailySteps> items = new ArrayList<>();
     private final Listener listener;
+    private String selectedDate;
 
     public StepHistoryAdapter(Listener listener) {
         this.listener = listener;
+    }
+
+    public void setSelectedDate(String isoDate) {
+        if (isoDate != null ? isoDate.equals(selectedDate) : selectedDate == null) {
+            return;
+        }
+        this.selectedDate = isoDate;
+        notifyDataSetChanged();
     }
 
     public void setItems(List<DailySteps> newItems) {
@@ -50,7 +63,7 @@ public class StepHistoryAdapter extends RecyclerView.Adapter<StepHistoryAdapter.
 
     @Override
     public void onBindViewHolder(@NonNull StepViewHolder holder, int position) {
-        holder.bind(items.get(position));
+        holder.bind(items.get(position), position);
     }
 
     @Override
@@ -60,18 +73,23 @@ public class StepHistoryAdapter extends RecyclerView.Adapter<StepHistoryAdapter.
 
     final class StepViewHolder extends RecyclerView.ViewHolder {
 
+        private final LinearLayout row;
         private final TextView dateView;
         private final TextView sourceView;
         private final TextView stepsView;
+        private final View divider;
 
         StepViewHolder(@NonNull View itemView) {
             super(itemView);
+            row = itemView.findViewById(R.id.stepItemRow);
             dateView = itemView.findViewById(R.id.stepItemDate);
             sourceView = itemView.findViewById(R.id.stepItemSource);
             stepsView = itemView.findViewById(R.id.stepItemSteps);
+            divider = itemView.findViewById(R.id.stepItemDivider);
         }
 
-        void bind(final DailySteps record) {
+        void bind(final DailySteps record, int position) {
+            Context context = itemView.getContext();
             String date = DateUtils.formatForDisplay(record.getActivityDate());
             int sourceRes;
             if (DailySteps.SOURCE_SENSOR.equals(record.getSource())) {
@@ -82,17 +100,24 @@ public class StepHistoryAdapter extends RecyclerView.Adapter<StepHistoryAdapter.
                 sourceRes = R.string.steps_source_manual;
             }
             String steps = FormatUtils.intText(record.getSteps());
+            boolean selected = record.getActivityDate() != null
+                    && record.getActivityDate().equals(selectedDate);
+
+            row.setBackgroundResource(selected ? R.drawable.bg_row_workout : 0);
+            stepsView.setTextColor(ContextCompat.getColor(
+                    context, selected ? R.color.accent : R.color.chalk));
 
             dateView.setText(date);
             sourceView.setText(sourceRes);
             stepsView.setText(steps);
-            itemView.setContentDescription(itemView.getContext().getString(
+            divider.setVisibility(position < getItemCount() - 1 ? View.VISIBLE : View.GONE);
+            itemView.setContentDescription(context.getString(
                     R.string.steps_history_row_description,
                     date,
-                    itemView.getContext().getString(sourceRes),
+                    context.getString(sourceRes),
                     steps));
 
-            itemView.setOnClickListener(v -> {
+            row.setOnClickListener(v -> {
                 if (listener != null) {
                     listener.onStepRecordSelected(record);
                 }

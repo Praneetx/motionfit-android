@@ -36,6 +36,7 @@ import io.github.praneetx.motionfit.services.ReminderScheduler;
 import io.github.praneetx.motionfit.utils.FormatUtils;
 import io.github.praneetx.motionfit.utils.OperationResult;
 import io.github.praneetx.motionfit.views.FloatingNavView;
+import io.github.praneetx.motionfit.views.StatusPillView;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -63,7 +64,7 @@ public class SettingsActivity extends AppCompatActivity {
     private TextView notificationsBlockedView;
 
     private MaterialSwitch autoStepsSwitch;
-    private TextView autoStepsStatusView;
+    private StatusPillView autoStepsStatusView;
     private TextView autoStepsDetailView;
     private MaterialButton allowActivityButton;
     private MaterialButton allowNotificationsButton;
@@ -316,14 +317,17 @@ public class SettingsActivity extends AppCompatActivity {
                 NotificationHelper.areTrackingNotificationsEnabled(this);
         int statusRes;
         int detailRes;
+        int tone;
 
         switch (mode) {
             case ACTIVE:
                 statusRes = R.string.tracking_status_active;
                 detailRes = R.string.settings_auto_active_detail;
+                tone = StatusPillView.TONE_MINT;
                 break;
             case APP_OPEN_ONLY:
                 statusRes = R.string.tracking_status_app_open_only;
+                tone = StatusPillView.TONE_YELLOW;
                 if (!notificationsEnabled) {
                     detailRes = R.string.settings_auto_app_open_notifications;
                 } else if (ActivityTrackingService.getLastStartResult(this)
@@ -335,6 +339,7 @@ public class SettingsActivity extends AppCompatActivity {
                 break;
             case UNAVAILABLE:
                 statusRes = R.string.tracking_status_unavailable;
+                tone = StatusPillView.TONE_RED;
                 if (!ActivityTrackingService.hasStepCounter(this)) {
                     detailRes = R.string.settings_auto_unavailable_sensor;
                 } else if (!ActivityTrackingService.hasActivityPermission(this)) {
@@ -347,11 +352,12 @@ public class SettingsActivity extends AppCompatActivity {
             default:
                 statusRes = R.string.tracking_status_off;
                 detailRes = R.string.settings_auto_off_detail;
+                tone = StatusPillView.TONE_MIST;
                 break;
         }
 
         String status = getString(statusRes);
-        autoStepsStatusView.setText(status);
+        autoStepsStatusView.setPill(status, tone);
         autoStepsStatusView.setContentDescription(
                 getString(R.string.tracking_status_description, status));
         autoStepsDetailView.setText(detailRes);
@@ -370,7 +376,7 @@ public class SettingsActivity extends AppCompatActivity {
     // ----- Clear data / permissions -----
 
     private void confirmClearData() {
-        new MaterialAlertDialogBuilder(this)
+        new MaterialAlertDialogBuilder(this, R.style.Theme_Motionfit_Dialog_Destructive)
                 .setTitle(R.string.settings_clear_title)
                 .setMessage(R.string.settings_clear_message)
                 .setNegativeButton(R.string.action_cancel, null)

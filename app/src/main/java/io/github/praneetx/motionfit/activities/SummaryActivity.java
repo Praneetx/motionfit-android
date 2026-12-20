@@ -32,9 +32,9 @@ import java.util.List;
 /**
  * Progress screen (Wise restyle).
  *
- * <p>Hero dark card shows the period step total, the daily average and the lime
- * bar chart with a dashed goal line and today's bar at full strength. Two white
- * cards below show workout time (cyan) and workout count (orange).</p>
+ * <p>Hero card shows the period step total, the daily average and the amber
+ * bar chart with a dashed goal line and today's bar at full strength. Two flat
+ * cards below show workout time (ember coral) and workout count (periwinkle).</p>
  *
  * <p>All numbers still come from SQLite via {@link SummaryRepository} and the
  * Kotlin {@link ActivitySummaryCalculator}; only presentation changed.</p>
@@ -58,6 +58,8 @@ public class SummaryActivity extends AppCompatActivity {
     private TextView totalMinutesView;
     private TextView totalWorkoutsView;
     private TextView averageStepsView;
+    private TextView goalLegendView;
+    private View avgRow;
     private TextView bestDayView;
     private TextView activeDaysView;
     private View emptyCard;
@@ -87,6 +89,8 @@ public class SummaryActivity extends AppCompatActivity {
         totalMinutesView = findViewById(R.id.totalMinutes);
         totalWorkoutsView = findViewById(R.id.totalWorkouts);
         averageStepsView = findViewById(R.id.avgSteps);
+        goalLegendView = findViewById(R.id.goalLegend);
+        avgRow = findViewById(R.id.avgRow);
         bestDayView = findViewById(R.id.bestDay);
         activeDaysView = findViewById(R.id.activeDays);
         emptyCard = findViewById(R.id.summaryEmptyCard);
@@ -132,32 +136,32 @@ public class SummaryActivity extends AppCompatActivity {
     }
 
     /**
-     * Data colours are used ONLY inside charts: lime on the ink hero card,
-     * cyan for workout time, orange for workout count.
+     * Data colours are used ONLY inside charts: amber on the hero card,
+     * ember coral for workout time, periwinkle for workout count.
      */
     private void configureCharts() {
         chart.configure(
-                getColor(R.color.primary),
-                getColor(R.color.ink_deep),
-                getColor(R.color.canvas_soft),
-                getColor(R.color.primary_active),
-                getColor(R.color.canvas_soft));
+                getColor(R.color.accent),
+                getColor(R.color.accent_track),
+                getColor(R.color.mist),
+                getColor(R.color.accent_muted),
+                getColor(R.color.mist));
 
         minutesChart.configure(
-                getColor(R.color.accent_cyan),
-                getColor(R.color.canvas_soft),
-                getColor(R.color.body),
-                getColor(R.color.canvas_soft),
-                getColor(R.color.mute));
+                getColor(R.color.ember_coral),
+                getColor(R.color.accent_track),
+                getColor(R.color.dusk),
+                getColor(R.color.accent_muted),
+                getColor(R.color.dusk));
 
         workoutsChart.configure(
-                getColor(R.color.accent_orange),
-                getColor(R.color.canvas_soft),
-                getColor(R.color.body),
-                getColor(R.color.canvas_soft),
-                getColor(R.color.mute));
+                getColor(R.color.lane_periwinkle),
+                getColor(R.color.accent_track),
+                getColor(R.color.dusk),
+                getColor(R.color.accent_muted),
+                getColor(R.color.dusk));
 
-        chart.setDimAlphaFactor(0.5f);
+        chart.setDimAlphaFactor(0.28f);
         minutesChart.setDimAlphaFactor(1f);
         workoutsChart.setDimAlphaFactor(1f);
     }
@@ -217,6 +221,9 @@ public class SummaryActivity extends AppCompatActivity {
 
         List<DayActivity> series = result.getData();
         FitnessGoal goal = goalRepository.getGoal();
+        avgRow.setVisibility(series.size() > 1 ? View.VISIBLE : View.GONE);
+        goalLegendView.setText(getString(
+                R.string.progress_goal_legend, FormatUtils.intText(goal.getDailyStepGoal())));
 
         // Chart series + labels in one pass
         float[] stepValues = new float[series.size()];

@@ -33,6 +33,7 @@ import io.github.praneetx.motionfit.services.ActivityTrackingService;
 import io.github.praneetx.motionfit.services.NotificationHelper;
 import io.github.praneetx.motionfit.utils.FormatUtils;
 import io.github.praneetx.motionfit.utils.OperationResult;
+import io.github.praneetx.motionfit.views.StatusPillView;
 
 /**
  * Focused full-screen Running mode.
@@ -95,7 +96,7 @@ public class RunningActivity extends AppCompatActivity
     private TextView timerValue;
     private TextView stepValue;
     private TextView cadenceValue;
-    private TextView stateLabel;
+    private StatusPillView stateLabel;
     private TextView statusTitle;
     private TextView statusBody;
     private TextView backNote;
@@ -446,21 +447,21 @@ public class RunningActivity extends AppCompatActivity
     private void updateStateLabel(RunningSnapshotStatus status) {
         switch (status) {
             case RUNNING:
-                stateLabel.setText(R.string.running_state_running);
-                stateLabel.setBackgroundResource(R.drawable.bg_wise_card_green);
+                stateLabel.setPill(getString(R.string.running_state_running),
+                        StatusPillView.TONE_MINT);
                 break;
             case PAUSED:
-                stateLabel.setText(R.string.running_state_paused);
-                stateLabel.setBackgroundResource(R.drawable.bg_wise_card_sage);
+                stateLabel.setPill(getString(R.string.running_state_paused),
+                        StatusPillView.TONE_YELLOW);
                 break;
             case INTERRUPTED:
-                stateLabel.setText(R.string.running_state_interrupted);
-                stateLabel.setBackgroundResource(R.drawable.bg_wise_card_sage);
+                stateLabel.setPill(getString(R.string.running_state_interrupted),
+                        StatusPillView.TONE_YELLOW);
                 break;
             case READY:
             default:
-                stateLabel.setText(R.string.running_state_ready);
-                stateLabel.setBackgroundResource(R.drawable.bg_badge_positive);
+                stateLabel.setPill(getString(R.string.running_state_ready),
+                        StatusPillView.TONE_AMBER);
                 break;
         }
     }
@@ -537,8 +538,8 @@ public class RunningActivity extends AppCompatActivity
         // device has animations disabled.
         finishingProgress.setVisibility(
                 animationsEnabled() ? View.VISIBLE : View.GONE);
-        stateLabel.setText(R.string.running_state_saving);
-        stateLabel.setBackgroundResource(R.drawable.bg_wise_card_sage);
+        stateLabel.setPill(getString(R.string.running_state_saving),
+                StatusPillView.TONE_YELLOW);
         clearKeepScreen();
     }
 
@@ -556,8 +557,8 @@ public class RunningActivity extends AppCompatActivity
                 R.string.running_saved_details,
                 FormatUtils.clockText(summaryDurationMs),
                 stepsText));
-        stateLabel.setText(R.string.running_state_saved);
-        stateLabel.setBackgroundResource(R.drawable.bg_badge_positive);
+        stateLabel.setPill(getString(R.string.running_state_saved),
+                StatusPillView.TONE_MINT);
 
         statusCard.setVisibility(View.GONE);
         recoveryCard.setVisibility(View.GONE);
@@ -584,8 +585,8 @@ public class RunningActivity extends AppCompatActivity
         startButton.setVisibility(View.GONE);
         actions.setVisibility(View.GONE);
         backNote.setVisibility(View.GONE);
-        stateLabel.setText(R.string.running_state_error);
-        stateLabel.setBackgroundResource(R.drawable.bg_wise_card_sage);
+        stateLabel.setPill(getString(R.string.running_state_error),
+                StatusPillView.TONE_RED);
         revealCard(errorCard);
         clearKeepScreen();
     }
@@ -736,7 +737,7 @@ public class RunningActivity extends AppCompatActivity
         if (service == null || finishing) {
             return;
         }
-        new MaterialAlertDialogBuilder(this)
+        new MaterialAlertDialogBuilder(this, R.style.Theme_Motionfit_Dialog_Destructive)
                 .setTitle(R.string.running_discard_title)
                 .setMessage(R.string.running_discard_message)
                 .setNegativeButton(R.string.action_cancel, null)
