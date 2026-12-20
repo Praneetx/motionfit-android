@@ -216,12 +216,30 @@ public class BarChartView extends View {
             canvas.drawLine(0f, goalY, getWidth(), goalY, goalPaint);
         }
 
+        float widestLabel = 0f;
+        for (String label : labels) {
+            if (label != null) {
+                widestLabel = Math.max(widestLabel, labelPaint.measureText(label));
+            }
+        }
+        int maxLabels = Math.max(1, (int) Math.floor(getWidth() / (widestLabel + 20f * density)));
+        int labelEvery = Math.max(1, (int) Math.ceil(count / (float) maxLabels));
         for (int i = 0; i < count; i++) {
+            if (i % labelEvery != 0) {
+                boolean lastTooClose = i == count - 1
+                        && i % labelEvery < (labelEvery + 1) / 2;
+                if (i != count - 1 || lastTooClose) {
+                    continue;
+                }
+            }
             String text = i < labels.length && labels[i] != null ? labels[i] : "";
             if (text.isEmpty()) {
                 continue;
             }
+            float halfText = labelPaint.measureText(text) / 2f;
             float centerX = slot * i + slot / 2f;
+            centerX = Math.min(Math.max(centerX, halfText + 2f * density),
+                    getWidth() - halfText - 2f * density);
             canvas.drawText(text, centerX, labelBaseline, labelPaint);
         }
     }
