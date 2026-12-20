@@ -7,8 +7,8 @@ run with a timer and live step count, set daily goals, and see how you are doing
 the day, week and month. Everything is stored on your phone — there is no account, no
 server and no internet permission.
 
-> **Status:** `2.0.0` (versionCode 2) — V2 build on `v2-dev`; not pushed or published
-> on Google Play yet.
+> **Status:** `2.1.0` (versionCode 5) — native V2 build with the Night Track UI on `main`;
+> not pushed or published on Google Play yet.
 
 ---
 
@@ -50,7 +50,7 @@ Captured from the 2.0.0 debug build on Android.
 * **SQLite** via `SQLiteOpenHelper` — local-only storage, schema version 2.
 * **Material Components** + a custom design system (see [docs/ui-design.md](docs/ui-design.md)).
 * Gradle 9.6.0 / Android Gradle Plugin 9.4.0, `compileSdk 37`, `minSdk 26`,
-  `targetSdk 34`, version `2.0.0` (versionCode 2).
+  `targetSdk 34`, version `2.1.0` (versionCode 5).
 
 ## Offline-first and privacy
 
