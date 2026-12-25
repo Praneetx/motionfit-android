@@ -33,6 +33,14 @@ server and no internet permission.
 | GPS, routes, distance, pace or calorie estimation | **Not included** |
 | Accounts, cloud sync, analytics or network requests | **Not included** |
 
+## Screenshots
+
+Captured from the Android debug build.
+
+| Exercise picker | How to perform | Today with exercise | Workouts with exercise |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/exercise-picker.jpeg" width="160" alt="Exercise picker searching bench press with body-part and equipment filters"> | <img src="docs/screenshots/exercise-steps.jpeg" width="160" alt="Selected barbell bench press with numbered how-to steps in the workout editor"> | <img src="docs/screenshots/today-exercise.jpeg" width="160" alt="Today dashboard recent workouts showing Strength Training with barbell bench press"> | <img src="docs/screenshots/workouts-exercise.jpeg" width="160" alt="Workouts list showing Strength Training with barbell bench press"> |
+
 ## Tech stack
 
 * **Java** — Activities, adapters, custom views, repositories, SQLite helper, services,
