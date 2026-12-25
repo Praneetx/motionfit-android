@@ -33,18 +33,6 @@ server and no internet permission.
 | GPS, routes, distance, pace or calorie estimation | **Not included** |
 | Accounts, cloud sync, analytics or network requests | **Not included** |
 
-## Screenshots
-
-Captured from the 2.0.0 debug build on Android.
-
-| Today | Run | Workouts | Progress | Settings |
-|:---:|:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/today.jpeg" width="160" alt="Today dashboard with step ring and workout summary"> | <img src="docs/screenshots/run.jpeg" width="160" alt="Run screen showing timer only and disabled activity access"> | <img src="docs/screenshots/workouts.jpeg" width="160" alt="Workouts list with no workouts yet"> | <img src="docs/screenshots/progress.jpeg" width="160" alt="Progress day view with no activity recorded"> | <img src="docs/screenshots/settings.jpeg" width="160" alt="Settings with automatic step counting and reminders turned off"> |
-
-| Exercise picker | How to perform | Today with exercise | Workouts with exercise |
-|:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/exercise-picker.jpeg" width="160" alt="Exercise picker searching bench press with body-part and equipment filters"> | <img src="docs/screenshots/exercise-steps.jpeg" width="160" alt="Selected barbell bench press with numbered how-to steps in the workout editor"> | <img src="docs/screenshots/today-exercise.jpeg" width="160" alt="Today dashboard recent workouts showing Strength Training with barbell bench press"> | <img src="docs/screenshots/workouts-exercise.jpeg" width="160" alt="Workouts list showing Strength Training with barbell bench press"> |
-
 ## Tech stack
 
 * **Java** — Activities, adapters, custom views, repositories, SQLite helper, services,
