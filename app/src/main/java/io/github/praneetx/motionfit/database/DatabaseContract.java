@@ -12,7 +12,7 @@ public final class DatabaseContract {
     }
 
     public static final String DATABASE_NAME = "fitness_tracker.db";
-    public static final int DATABASE_VERSION = 2;
+    public static final int DATABASE_VERSION = 3;
 
     // ------------------------------------------------------------------
     // daily_steps : exactly one consolidated step total per calendar date
@@ -50,6 +50,10 @@ public final class DatabaseContract {
     public static final String COL_W_DURATION = "duration_minutes";
     public static final String COL_W_DURATION_SECONDS = "duration_seconds";
     public static final String COL_W_STEP_COUNT = "step_count";
+    // Optional exercise picked from the bundled library (v3). Both columns are
+    // written together: NULL for workouts without a chosen exercise.
+    public static final String COL_W_EXERCISE_ID = "exercise_id";
+    public static final String COL_W_EXERCISE_NAME = "exercise_name";
     public static final String COL_W_NOTES = "notes";
     public static final String COL_W_CREATED_AT = "created_at";
     public static final String COL_W_UPDATED_AT = "updated_at";
@@ -64,6 +68,9 @@ public final class DatabaseContract {
                     // Running-only exact values; NULL for manual and migrated workouts.
                     COL_W_DURATION_SECONDS + " INTEGER, " +
                     COL_W_STEP_COUNT + " INTEGER, " +
+                    // Optional exercise chosen in the editor; NULL when absent.
+                    COL_W_EXERCISE_ID + " TEXT, " +
+                    COL_W_EXERCISE_NAME + " TEXT, " +
                     COL_W_NOTES + " TEXT, " +
                     COL_W_CREATED_AT + " TEXT NOT NULL, " +
                     COL_W_UPDATED_AT + " TEXT NOT NULL" +

@@ -133,6 +133,21 @@
     <string name="workout_saved_failed">Could not save the workout. Please try again.</string>
     <string name="workout_updated">Workout updated.</string>
 
+    <!-- Exercise picker (bundled exercise library) -->
+    <string name="exercise_label">Exercise (optional)</string>
+    <string name="exercise_choose">Choose exercise</string>
+    <string name="exercise_content_desc_clear">Clear the selected exercise</string>
+    <string name="exercise_steps_label">How to perform</string>
+    <string name="picker_title">Choose exercise</string>
+    <string name="exercise_search_hint">Search exercises</string>
+    <string name="exercise_equipment_label">Equipment</string>
+    <string name="exercise_equipment_any">Any equipment</string>
+    <string name="exercise_body_part_all">All</string>
+    <string name="exercise_empty">No exercises match your search.</string>
+    <string name="exercise_catalog_error">Could not load the exercise library.</string>
+    <string name="exercise_row_meta">%1$s · %2$s · %3$s</string>
+    <string name="exercise_a11y_select">Select %1$s as the exercise for this workout</string>
+
     <!-- Goals -->
     <string name="goals_step_label">Daily step goal</string>
     <string name="goals_minutes_label">Daily workout goal</string>

@@ -26,6 +26,10 @@ public class Workout {
     private int durationMinutes;
     private Integer durationSeconds;
     private Integer stepCount;
+    /** Optional exercise id from the bundled library; {@code null} when absent. */
+    private String exerciseId;
+    /** Exercise display name stored alongside the id for stable rendering. */
+    private String exerciseName;
     private String notes;
     private String createdAt;
     private String updatedAt;
@@ -94,6 +98,22 @@ public class Workout {
 
     public void setStepCount(Integer stepCount) {
         this.stepCount = stepCount;
+    }
+
+    public String getExerciseId() {
+        return exerciseId;
+    }
+
+    public void setExerciseId(String exerciseId) {
+        this.exerciseId = exerciseId;
+    }
+
+    public String getExerciseName() {
+        return exerciseName;
+    }
+
+    public void setExerciseName(String exerciseName) {
+        this.exerciseName = exerciseName;
     }
 
     public String getNotes() {

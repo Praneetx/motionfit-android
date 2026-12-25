@@ -67,6 +67,9 @@ public class FitnessDatabaseHelper extends SQLiteOpenHelper {
         if (oldVersion < 2) {
             migrateV1ToV2(db);
         }
+        if (oldVersion < 3) {
+            migrateV2ToV3(db);
+        }
     }
 
     /**
@@ -87,6 +90,17 @@ public class FitnessDatabaseHelper extends SQLiteOpenHelper {
         // fill in missing rows, including the two new V2 settings.
         ensureDefaultGoal(db);
         ensureDefaultSettings(db);
+    }
+
+    /**
+     * Additive 2 -> 3 migration: two nullable exercise columns on workouts.
+     * Existing rows keep NULL, meaning "no chosen exercise".
+     */
+    private static void migrateV2ToV3(SQLiteDatabase db) {
+        db.execSQL("ALTER TABLE " + DatabaseContract.TABLE_WORKOUTS +
+                " ADD COLUMN " + DatabaseContract.COL_W_EXERCISE_ID + " TEXT");
+        db.execSQL("ALTER TABLE " + DatabaseContract.TABLE_WORKOUTS +
+                " ADD COLUMN " + DatabaseContract.COL_W_EXERCISE_NAME + " TEXT");
     }
 
     @Override

@@ -1,5 +1,9 @@
 # ---- Gradle ----
 .gradle/
+.kotlin/
+.impeccable/
+.taste-skill/
+graphify-out/
 build/
 app/build/
 captures/

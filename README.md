@@ -7,8 +7,8 @@ run with a timer and live step count, set daily goals, and see how you are doing
 the day, week and month. Everything is stored on your phone — there is no account, no
 server and no internet permission.
 
-> **Status:** `2.1.0` (versionCode 5) — native V2 build with the Night Track UI on `main`;
-> not pushed or published on Google Play yet.
+> **Status:** `2.2.0` (versionCode 6) — native build with the Night Track UI and the
+> strength-training exercise picker on `main`; not published on Google Play yet.
 
 ---
 
@@ -22,6 +22,7 @@ server and no internet permission.
 | Optional automatic daily step counting from the device step counter, with a foreground service | Available on devices with a step-counter sensor |
 | Running mode: monotonic timer, live steps, rolling cadence, pause/resume, stop confirmation, recovery | Available; timer-only when the sensor is unavailable |
 | Workout logging: add, view, edit, delete, filter by type | Available |
+| Strength-training exercise picker: search/filter 1,324 bundled exercises, how-to steps, exercise name on workout rows | Available (text-only catalog, no images; one exercise per workout) |
 | Exact Running duration and step metadata on saved workouts | Available |
 | Daily step goal and daily workout-minutes goal, with progress and percentages | Available |
 | Progress summaries for day / week / month, with charts and a seven-day step history | Available |
@@ -40,6 +41,10 @@ Captured from the 2.0.0 debug build on Android.
 |:---:|:---:|:---:|:---:|:---:|
 | <img src="docs/screenshots/today.jpeg" width="160" alt="Today dashboard with step ring and workout summary"> | <img src="docs/screenshots/run.jpeg" width="160" alt="Run screen showing timer only and disabled activity access"> | <img src="docs/screenshots/workouts.jpeg" width="160" alt="Workouts list with no workouts yet"> | <img src="docs/screenshots/progress.jpeg" width="160" alt="Progress day view with no activity recorded"> | <img src="docs/screenshots/settings.jpeg" width="160" alt="Settings with automatic step counting and reminders turned off"> |
 
+| Exercise picker | How to perform | Today with exercise | Workouts with exercise |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/exercise-picker.jpeg" width="160" alt="Exercise picker searching bench press with body-part and equipment filters"> | <img src="docs/screenshots/exercise-steps.jpeg" width="160" alt="Selected barbell bench press with numbered how-to steps in the workout editor"> | <img src="docs/screenshots/today-exercise.jpeg" width="160" alt="Today dashboard recent workouts showing Strength Training with barbell bench press"> | <img src="docs/screenshots/workouts-exercise.jpeg" width="160" alt="Workouts list showing Strength Training with barbell bench press"> |
+
 ## Tech stack
 
 * **Java** — Activities, adapters, custom views, repositories, SQLite helper, services,
@@ -47,7 +52,7 @@ Captured from the 2.0.0 debug build on Android.
 * **Kotlin** — pure logic for step accounting, Running clock/controller, cadence,
   duration conversion, goal progress and activity summaries (called from Java).
 * **XML layouts** — native Android views, no Compose.
-* **SQLite** via `SQLiteOpenHelper` — local-only storage, schema version 2.
+* **SQLite** via `SQLiteOpenHelper` — local-only storage, schema version 3.
 * **Material Components** + a custom design system (see [docs/ui-design.md](docs/ui-design.md)).
 * Gradle 9.6.0 / Android Gradle Plugin 9.4.0, `compileSdk 37`, `minSdk 26`,
   `targetSdk 34`, version `2.1.0` (versionCode 5).
@@ -147,13 +152,15 @@ location, routes, distance, pace or calorie data**.
 .\gradlew.bat lintDebug
 ```
 
-Final V2 result on 2026-10-27:
+Result for 2.2.0 on 2026-12-25:
 
-* **95 JVM unit tests**, 0 failures, 0 errors.
-* **104 instrumented tests**, 0 failures, 0 errors on the API 30 emulator.
-* **Lint:** 0 errors, 105 warnings; no lint baseline was added.
-* `assembleDebug` and `assembleDebugAndroidTest` succeeded; the debug APK reports
-  `versionCode 2`, `versionName 2.0.0`.
+* **104 JVM unit tests**, 0 failures, 0 errors.
+* **114 instrumented tests**, 0 failures, 0 errors on the Medium Phone API 37.0 emulator.
+* `assembleDebug` succeeded; the debug APK reports `versionCode 6`,
+  `versionName 2.2.0`.
+
+(Earlier V2 result on 2026-10-27: 95 JVM unit tests, 104 instrumented tests on
+the API 30 emulator, lint 0 errors / 105 warnings.)
 
 Physical-device sensor accuracy, real notification/FGS behaviour, process death,
 reboot, OEM battery policies, TalkBack and a real V1→V2 APK upgrade remain **NOT RUN**.

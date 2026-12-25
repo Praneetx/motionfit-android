@@ -1,7 +1,7 @@
 # Database
 
 Motionfit stores everything in one local SQLite database, **`fitness_tracker.db`**,
-managed by `FitnessDatabaseHelper` (a `SQLiteOpenHelper`). The schema is **version 2**.
+managed by `FitnessDatabaseHelper` (a `SQLiteOpenHelper`). The schema is **version 3**.
 
 Table and column names are defined once in
 `io.github.praneetx.motionfit.database.DatabaseContract`.
@@ -61,6 +61,8 @@ correction.
 | `duration_minutes` | INTEGER | NOT NULL, CHECK (`duration_minutes` > 0) |
 | `duration_seconds` | INTEGER | nullable |
 | `step_count` | INTEGER | nullable |
+| `exercise_id` | TEXT | nullable |
+| `exercise_name` | TEXT | nullable |
 | `notes` | TEXT | nullable |
 | `created_at` | TEXT | NOT NULL |
 | `updated_at` | TEXT | NOT NULL |
@@ -76,6 +78,10 @@ There is no distance or calorie column.
   UI shows "steps unavailable".
 * Running workout rows are created by the finish transaction in
   `RunningSessionRepository`, not by the manual editor.
+* `exercise_id` / `exercise_name` name one optional exercise from the bundled
+  library (see [exercise-catalog.md](exercise-catalog.md)). They are set together
+  and are only offered for Strength Training; all other rows are NULL. The name is
+  stored alongside the id so rows render even if the catalog changes later.
 
 ### `fitness_goals`
 
@@ -167,7 +173,7 @@ concatenating user text.
 
 ## Versioning and migrations
 
-`DATABASE_VERSION` is `2`. `onCreate` creates all five tables, indexes and default
+`DATABASE_VERSION` is `3`. `onCreate` creates all five tables, indexes and default
 goal/settings rows.
 
 `onUpgrade` performs the additive **1 → 2** migration:
@@ -179,12 +185,17 @@ goal/settings rows.
 5. fill in missing goal/settings rows, including `auto_steps_enabled` and
    `onboarding_completed`.
 
+`onUpgrade` then performs the additive **2 → 3** migration:
+
+1. add `workouts.exercise_id TEXT` (NULL for existing rows);
+2. add `workouts.exercise_name TEXT` (NULL for existing rows).
+
 Existing steps, workouts, goals and reminder settings are preserved. The migration does
 not call `onCreate` as a shortcut. It is covered by
 `app/src/androidTest/java/io/github/praneetx/motionfit/database/DatabaseMigrationTest.java`,
-which builds a genuine version-1 database, upgrades it through the real helper, checks
-the resulting version and schema, verifies the old rows survive with NULL new columns,
-and reopens the upgraded database.
+which builds genuine version-1 and version-2 databases, upgrades them through the real
+helper (both straight to the current version), checks the resulting version and schema,
+verifies the old rows survive with NULL new columns, and reopens the upgraded database.
 
 `onDowngrade` recreates the schema, which destroys data. Downgrades are not supported;
 see [limitations.md](limitations.md).

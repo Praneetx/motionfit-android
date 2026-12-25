@@ -139,6 +139,26 @@ physical device.
 | Tablet / landscape | usable layout | not performed | **NOT RUN** |
 | Keyboard/IME | forms remain usable | not performed manually | **NOT RUN** |
 
+## Exercise picker (2026-12-25)
+
+Bundled text-only exercise catalog for Strength Training (see
+[exercise-catalog.md](exercise-catalog.md)); schema 2 → 3.
+
+| Test | Command / check | Actual | Status |
+|---|---|---|---|
+| JVM tests | `.\gradlew.bat testDebugUnitTest` | 104 tests, 0 failures (incl. 9 `ExerciseCatalogTest`) | **PASS** |
+| Debug build + install | Android Studio Run, Medium Phone API 37.0 emulator | installed and launched; existing Walking workout preserved after upgrade | **PASS** |
+| Instrumented tests (picker, catalog asset, 2 → 3 migration, repository round-trip) | Android Studio All Tests, Medium Phone API 37.0 emulator | 114 tests, 0 failures, 0 errors | **PASS** |
+| Manual picker flow on emulator | Strength Training → Choose exercise → search "bench press" → select barbell bench press → steps shown → save 45 min → Recent + Workouts list show exercise name | as expected | **PASS** |
+
+Fixes needed to get the instrumented suite green (2026-12-25): missing
+`java.util.List` import in `ExerciseCatalogAssetTest`; stale `R.id.itemEdit`
+references in `UiAccessibilityTest` / `WorkoutsProgressTest` updated to the
+workout row (now carrying the edit content description) + Delete pill; and the
+caption-contrast test updated from the old light surfaces to the current dark
+canvas surfaces (`mute` on canvas ≈ 6.35:1). First full run: 113/114, the one
+failure being that contrast test; after the fix: 114/114.
+
 ## Reproducing these results
 
 ```powershell

@@ -47,16 +47,16 @@ import org.junit.runner.RunWith;
 public class UiAccessibilityTest {
 
     @Test
-    public void captionTokenMeetsContrastOnWhiteAndSage() {
+    public void captionTokenMeetsContrastOnDarkSurfaces() {
         Context context = themedContext();
         int mute = context.getColor(R.color.mute);
-        int white = context.getColor(R.color.white);
-        int sage = context.getColor(R.color.canvas_soft);
+        int canvas = context.getColor(R.color.canvas);
+        int canvasSoft = context.getColor(R.color.canvas_soft);
 
-        assertTrue("mute on white must reach 4.5:1",
-                ColorUtils.calculateContrast(mute, white) >= 4.5);
-        assertTrue("mute on sage must reach 4.5:1",
-                ColorUtils.calculateContrast(mute, sage) >= 4.5);
+        assertTrue("mute on canvas must reach 4.5:1",
+                ColorUtils.calculateContrast(mute, canvas) >= 4.5);
+        assertTrue("mute on canvas_soft must reach 4.5:1",
+                ColorUtils.calculateContrast(mute, canvasSoft) >= 4.5);
     }
 
     @Test
@@ -64,16 +64,16 @@ public class UiAccessibilityTest {
         Context context = themedContext();
         View row = LayoutInflater.from(context)
                 .inflate(R.layout.item_workout, null, false);
-        ImageButton edit = row.findViewById(R.id.itemEdit);
-        ImageButton delete = row.findViewById(R.id.itemDelete);
+        // The row itself is the edit tap target; Delete is a pill action.
+        View workoutRow = row.findViewById(R.id.itemWorkoutRow);
+        TextView delete = row.findViewById(R.id.itemDelete);
 
-        assertNotNull(edit);
+        assertNotNull(workoutRow);
         assertNotNull(delete);
         int target = dp(context, 48);
-        assertTrue("edit action width", edit.getLayoutParams().width >= target);
-        assertTrue("edit action height", edit.getLayoutParams().height >= target);
-        assertTrue("delete action width", delete.getLayoutParams().width >= target);
-        assertTrue("delete action height", delete.getLayoutParams().height >= target);
+        assertTrue("workout row height", workoutRow.getMinimumHeight() >= target);
+        assertTrue("delete action width", delete.getMinWidth() >= target);
+        assertTrue("delete action height", delete.getMinHeight() >= target);
     }
 
     @Test

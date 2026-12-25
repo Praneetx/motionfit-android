@@ -1,16 +1,22 @@
 package io.github.praneetx.motionfit.activities;
 
 import android.app.DatePickerDialog;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
+import android.widget.ImageButton;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
 import io.github.praneetx.motionfit.R;
+import io.github.praneetx.motionfit.exercises.Exercise;
+import io.github.praneetx.motionfit.exercises.ExerciseCatalog;
 import io.github.praneetx.motionfit.models.Workout;
 import io.github.praneetx.motionfit.repositories.WorkoutRepository;
 import io.github.praneetx.motionfit.utils.DateUtils;
@@ -22,17 +28,24 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
 
 import java.time.LocalDate;
+import java.util.List;
+import java.util.Locale;
 
 /**
  * Add or edit a single workout. The same screen handles "details" by showing an
  * existing record in full, so there is no separate screen to maintain.
+ *
+ * <p>Strength Training workouts can additionally name one exercise from the
+ * bundled library; other categories hide the exercise field.</p>
  */
 public class WorkoutEditActivity extends AppCompatActivity {
 
     public static final String EXTRA_WORKOUT_ID = "extra_workout_id";
     public static final String EXTRA_DATE = "extra_date";
 
+    private static final int REQUEST_PICK_EXERCISE = 41;
     private static final int MAX_NOTES_LENGTH = 500;
+    private static final String STRENGTH_TRAINING_KEY = "strength training";
 
     private WorkoutRepository workoutRepository;
 
@@ -50,6 +63,13 @@ public class WorkoutEditActivity extends AppCompatActivity {
     private View recordedRunCard;
     private TextView recordedDurationValue;
     private TextView recordedStepsValue;
+    private View exerciseSection;
+    private MaterialButton chooseExerciseButton;
+    private ImageButton clearExerciseButton;
+    private View exerciseStepsCard;
+    private TextView exerciseStepsText;
+    private String selectedExerciseId;
+    private String selectedExerciseName;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -72,6 +92,11 @@ public class WorkoutEditActivity extends AppCompatActivity {
         recordedRunCard = findViewById(R.id.recordedRunCard);
         recordedDurationValue = findViewById(R.id.recordedDurationValue);
         recordedStepsValue = findViewById(R.id.recordedStepsValue);
+        exerciseSection = findViewById(R.id.exerciseSection);
+        chooseExerciseButton = findViewById(R.id.btnChooseExercise);
+        clearExerciseButton = findViewById(R.id.btnClearExercise);
+        exerciseStepsCard = findViewById(R.id.exerciseStepsCard);
+        exerciseStepsText = findViewById(R.id.exerciseStepsText);
 
         setUpTypeSpinner();
 
@@ -79,6 +104,23 @@ public class WorkoutEditActivity extends AppCompatActivity {
         dateButton.setOnClickListener(v -> showDatePicker());
         findViewById(R.id.btnSaveWorkout).setOnClickListener(v -> save());
         deleteButton.setOnClickListener(v -> confirmDelete());
+        chooseExerciseButton.setOnClickListener(v -> launchExercisePicker());
+        clearExerciseButton.setOnClickListener(v -> {
+            selectedExerciseId = null;
+            selectedExerciseName = null;
+            refreshExerciseUi();
+        });
+        // The exercise field only applies to Strength Training.
+        typeSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                handleTypeChanged();
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+            }
+        });
 
         if (workoutId > 0L) {
             loadExistingWorkout();
@@ -108,6 +150,8 @@ public class WorkoutEditActivity extends AppCompatActivity {
 
         selectedDate = existingWorkout.getWorkoutDate();
         selectType(existingWorkout.getWorkoutType());
+        selectedExerciseId = existingWorkout.getExerciseId();
+        selectedExerciseName = existingWorkout.getExerciseName();
         durationInput.setText(String.valueOf(existingWorkout.getDurationMinutes()));
         if (existingWorkout.getNotes() != null) {
             notesInput.setText(existingWorkout.getNotes());
@@ -115,6 +159,7 @@ public class WorkoutEditActivity extends AppCompatActivity {
         updateDateButton();
         showMetaCaption();
         showRecordedRunMetrics();
+        refreshExerciseUi();
     }
 
     /**
@@ -179,6 +224,102 @@ public class WorkoutEditActivity extends AppCompatActivity {
         }
     }
 
+    // ------------------------------------------------------------------
+    // Exercise picker (Strength Training only)
+    // ------------------------------------------------------------------
+
+    private String getSelectedType() {
+        Object selected = typeSpinner.getSelectedItem();
+        return selected == null ? null : selected.toString();
+    }
+
+    private static boolean isStrengthTraining(String type) {
+        return type != null
+                && type.trim().toLowerCase(Locale.ROOT).equals(STRENGTH_TRAINING_KEY);
+    }
+
+    /** Shows the exercise field only for Strength Training, clearing it otherwise. */
+    private void handleTypeChanged() {
+        boolean strength = isStrengthTraining(getSelectedType());
+        exerciseSection.setVisibility(strength ? View.VISIBLE : View.GONE);
+        if (!strength) {
+            selectedExerciseId = null;
+            selectedExerciseName = null;
+        }
+        refreshExerciseUi();
+    }
+
+    private void launchExercisePicker() {
+        startActivityForResult(
+                new Intent(this, ExercisePickerActivity.class), REQUEST_PICK_EXERCISE);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_PICK_EXERCISE && resultCode == RESULT_OK && data != null) {
+            selectedExerciseId = data.getStringExtra(ExercisePickerActivity.EXTRA_EXERCISE_ID);
+            selectedExerciseName = data.getStringExtra(ExercisePickerActivity.EXTRA_EXERCISE_NAME);
+            refreshExerciseUi();
+        }
+    }
+
+    /** Updates the choose/clear controls and the how-to steps card. */
+    private void refreshExerciseUi() {
+        boolean hasExercise = selectedExerciseName != null
+                && !selectedExerciseName.trim().isEmpty();
+        chooseExerciseButton.setText(hasExercise
+                ? selectedExerciseName
+                : getString(R.string.exercise_choose));
+        clearExerciseButton.setVisibility(hasExercise ? View.VISIBLE : View.GONE);
+        showExerciseSteps();
+    }
+
+    /** Loads the steps for the selected exercise off the main thread. */
+    private void showExerciseSteps() {
+        final String requestedId = selectedExerciseId;
+        if (requestedId == null || requestedId.trim().isEmpty()) {
+            exerciseStepsCard.setVisibility(View.GONE);
+            exerciseStepsText.setText("");
+            return;
+        }
+        ExerciseCatalog.loadAsync(this, new ExerciseCatalog.LoadCallback() {
+            @Override
+            public void onLoaded(ExerciseCatalog catalog) {
+                if (!requestedId.equals(selectedExerciseId)) {
+                    return; // the user picked something else meanwhile
+                }
+                Exercise exercise = catalog.getById(requestedId);
+                if (exercise == null || exercise.getSteps().isEmpty()) {
+                    exerciseStepsCard.setVisibility(View.GONE);
+                    exerciseStepsText.setText("");
+                } else {
+                    exerciseStepsText.setText(numberedSteps(exercise.getSteps()));
+                    exerciseStepsCard.setVisibility(View.VISIBLE);
+                }
+            }
+
+            @Override
+            public void onError() {
+                if (!requestedId.equals(selectedExerciseId)) {
+                    return;
+                }
+                exerciseStepsCard.setVisibility(View.GONE);
+            }
+        });
+    }
+
+    private static String numberedSteps(List<String> steps) {
+        StringBuilder text = new StringBuilder();
+        for (int i = 0; i < steps.size(); i++) {
+            if (text.length() > 0) {
+                text.append('\n');
+            }
+            text.append(i + 1).append(". ").append(steps.get(i));
+        }
+        return text.toString();
+    }
+
     private void updateDateButton() {
         dateButton.setText(DateUtils.formatForDisplay(selectedDate));
     }
@@ -221,6 +362,11 @@ public class WorkoutEditActivity extends AppCompatActivity {
 
         Workout workout = new Workout(
                 selectedType.toString(), selectedDate, parsedDuration.value, notes);
+
+        if (isStrengthTraining(selectedType.toString())) {
+            workout.setExerciseId(selectedExerciseId);
+            workout.setExerciseName(selectedExerciseName);
+        }
 
         boolean isUpdate = existingWorkout != null;
         if (isUpdate && existingWorkout.getDurationSeconds() != null) {

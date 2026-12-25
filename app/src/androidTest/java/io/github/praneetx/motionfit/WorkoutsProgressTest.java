@@ -176,7 +176,7 @@ public class WorkoutsProgressTest {
         try (ActivityScenario<WorkoutListActivity> scenario =
                      ActivityScenario.launch(WorkoutListActivity.class)) {
             onView(withId(R.id.itemWorkoutMeta)).check(matches(withText(expectedMeta)));
-            onView(withId(R.id.itemEdit))
+            onView(withId(R.id.itemWorkoutRow))
                     .check(matches(isDisplayed()))
                     .check(matches(withContentDescription(expectedEdit)));
             onView(withId(R.id.itemDelete))
@@ -185,10 +185,10 @@ public class WorkoutsProgressTest {
 
             scenario.onActivity(activity -> {
                 assertTrue("edit action must be 48dp",
-                        activity.findViewById(R.id.itemEdit).getLayoutParams().height
+                        activity.findViewById(R.id.itemWorkoutRow).getHeight()
                                 >= dp(context, 48));
                 assertTrue("delete action must be 48dp",
-                        activity.findViewById(R.id.itemDelete).getLayoutParams().height
+                        activity.findViewById(R.id.itemDelete).getHeight()
                                 >= dp(context, 48));
             });
         }

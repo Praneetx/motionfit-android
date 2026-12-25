@@ -67,6 +67,12 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
+            android:name=".activities.ExercisePickerActivity"
+            android:exported="false"
+            android:label="@string/picker_title"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
             android:name=".activities.GoalsActivity"
             android:exported="false"
             android:label="@string/title_goals"

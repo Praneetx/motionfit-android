@@ -53,6 +53,17 @@
                 android:maxLines="1" />
 
             <TextView
+                android:id="@+id/itemWorkoutExercise"
+                style="@style/Text.Wise.Caption"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_xxs"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/signal_mint"
+                android:visibility="gone" />
+
+            <TextView
                 android:id="@+id/itemWorkoutMeta"
                 style="@style/Text.Wise.Caption"
                 android:layout_width="match_parent"

@@ -192,6 +192,78 @@
                 </FrameLayout>
             </LinearLayout>
 
+            <!-- Exercise (optional, Strength Training only) -->
+            <LinearLayout
+                android:id="@+id/exerciseSection"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/exerciseLabel"
+                    style="@style/Text.Wise.Overline"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_lg"
+                    android:labelFor="@id/btnChooseExercise"
+                    android:text="@string/exercise_label" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_sm"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnChooseExercise"
+                        style="@style/Widget.Wise.Button.Tertiary"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="@string/exercise_choose" />
+
+                    <ImageButton
+                        android:id="@+id/btnClearExercise"
+                        style="@style/Widget.Wise.IconButton"
+                        android:layout_width="@dimen/touch_min"
+                        android:layout_height="@dimen/touch_min"
+                        android:layout_marginStart="@dimen/spacing_sm"
+                        android:background="@drawable/bg_icon_red_soft"
+                        android:contentDescription="@string/exercise_content_desc_clear"
+                        android:src="@drawable/ic_close"
+                        android:visibility="gone"
+                        app:tint="@color/false_start_red" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/exerciseStepsCard"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_sm"
+                    android:background="@drawable/bg_wise_card"
+                    android:orientation="vertical"
+                    android:padding="@dimen/card_padding"
+                    android:visibility="gone">
+
+                    <TextView
+                        style="@style/Text.Wise.CaptionStrong"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/exercise_steps_label" />
+
+                    <TextView
+                        android:id="@+id/exerciseStepsText"
+                        style="@style/Text.Wise.Secondary"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_xs" />
+                </LinearLayout>
+            </LinearLayout>
+
             <!-- Date -->
             <TextView
                 android:id="@+id/dateLabel"

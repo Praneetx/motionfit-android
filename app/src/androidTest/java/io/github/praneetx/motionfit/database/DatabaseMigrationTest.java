@@ -26,9 +26,10 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * Proves a genuine version-1 database upgrades to version 2 additively.
+ * Proves genuine version-1 and version-2 databases upgrade additively to the
+ * current schema (workout exercise columns in v3) without losing rows.
  *
- * <p>The version-1 DDL is intentionally repeated here instead of using
+ * <p>The historical DDL is intentionally repeated here instead of using
  * DatabaseContract, so a future edit to the production schema cannot silently
  * rewrite the historical fixture and make this test meaningless.</p>
  */
@@ -75,6 +76,38 @@ public class DatabaseMigrationTest {
             "CREATE TABLE app_settings (" +
                     "setting_key TEXT PRIMARY KEY, " +
                     "setting_value TEXT" +
+                    ");";
+
+    /** v2 added two nullable columns on workouts and the running_sessions table. */
+    private static final String V2_WORKOUTS_SQL =
+            "CREATE TABLE workouts (" +
+                    "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                    "workout_type TEXT NOT NULL, " +
+                    "workout_date TEXT NOT NULL, " +
+                    "duration_minutes INTEGER NOT NULL CHECK (duration_minutes > 0), " +
+                    "duration_seconds INTEGER, " +
+                    "step_count INTEGER, " +
+                    "notes TEXT, " +
+                    "created_at TEXT NOT NULL, " +
+                    "updated_at TEXT NOT NULL" +
+                    ");";
+
+    private static final String V2_RUNNING_SESSIONS_SQL =
+            "CREATE TABLE running_sessions (" +
+                    "id INTEGER PRIMARY KEY CHECK (id = 1), " +
+                    "status TEXT NOT NULL CHECK (status IN ('active', 'paused')), " +
+                    "started_at TEXT NOT NULL, " +
+                    "started_elapsed_ms INTEGER NOT NULL, " +
+                    "accumulated_ms INTEGER NOT NULL DEFAULT 0 CHECK (accumulated_ms >= 0), " +
+                    "duration_ms INTEGER NOT NULL DEFAULT 0 CHECK (duration_ms >= 0), " +
+                    "last_resumed_elapsed_ms INTEGER, " +
+                    "step_count INTEGER NOT NULL DEFAULT 0 CHECK (step_count >= 0), " +
+                    "start_raw_steps INTEGER, " +
+                    "last_raw_steps INTEGER, " +
+                    "boot_count INTEGER NOT NULL DEFAULT -1, " +
+                    "interrupted INTEGER NOT NULL DEFAULT 0 CHECK (interrupted IN (0, 1)), " +
+                    "created_at TEXT NOT NULL, " +
+                    "updated_at TEXT NOT NULL" +
                     ");";
 
     private Context context;
@@ -264,9 +297,106 @@ public class DatabaseMigrationTest {
         }
     }
 
+    // ------------------------------------------------------------------
+    // Version 3: exercise columns
+    // ------------------------------------------------------------------
+
     @Test
-    public void upgradedDatabase_reopensWithoutLosingData() {
+    public void versionTwoDatabase_upgradesToV3AndPreservesRows() {
+        createV2Database();
+
+        FitnessDatabaseHelper helper = new FitnessDatabaseHelper(context, UPGRADE_DB, 3);
+        SQLiteDatabase db = helper.getWritableDatabase();
+        try {
+            assertEquals("migration must set user_version to 3", 3, db.getVersion());
+
+            try (Cursor cursor = db.query(
+                    "workouts",
+                    new String[]{"workout_type", "duration_minutes", "notes",
+                            "duration_seconds", "step_count", "exercise_id", "exercise_name"},
+                    "workout_date = ?",
+                    new String[]{V1_DATE},
+                    null, null, null)) {
+                assertTrue("v2 workout row must survive", cursor.moveToFirst());
+                assertEquals("Strength Training", cursor.getString(0));
+                assertEquals(45, cursor.getInt(1));
+                assertEquals("v2 row", cursor.getString(2));
+                assertTrue("duration_seconds must stay NULL for manual v2 rows",
+                        cursor.isNull(3));
+                assertTrue(cursor.isNull(4));
+                assertTrue("new exercise_id column must be NULL for v2 rows", cursor.isNull(5));
+                assertTrue("new exercise_name column must be NULL for v2 rows", cursor.isNull(6));
+            }
+        } finally {
+            helper.close();
+        }
+    }
+
+    @Test
+    public void versionOneDatabase_upgradesDirectlyToV3() {
         createV1Database();
+
+        FitnessDatabaseHelper helper = new FitnessDatabaseHelper(context, UPGRADE_DB, 3);
+        SQLiteDatabase db = helper.getWritableDatabase();
+        try {
+            assertEquals(3, db.getVersion());
+            assertTableColumns(db, "workouts", new String[]{
+                    "id", "workout_type", "workout_date", "duration_minutes",
+                    "duration_seconds", "step_count", "exercise_id", "exercise_name",
+                    "notes", "created_at", "updated_at"
+            });
+
+            try (Cursor cursor = db.query(
+                    "workouts", new String[]{"exercise_id", "exercise_name"},
+                    "workout_date = ?", new String[]{V1_DATE}, null, null, null)) {
+                assertTrue("v1 workout row must survive", cursor.moveToFirst());
+                assertTrue(cursor.isNull(0));
+                assertTrue(cursor.isNull(1));
+            }
+        } finally {
+            helper.close();
+        }
+    }
+
+    @Test
+    public void versionThreeSchema_roundTripsExerciseColumns() {
+        createV2Database();
+
+        FitnessDatabaseHelper helper = new FitnessDatabaseHelper(context, UPGRADE_DB, 3);
+        SQLiteDatabase db = helper.getWritableDatabase();
+        try {
+            ContentValues workout = new ContentValues();
+            workout.put("exercise_id", "0025");
+            workout.put("exercise_name", "barbell bench press");
+            assertEquals(1, db.update("workouts", workout,
+                    "workout_date = ?", new String[]{V1_DATE}));
+            try (Cursor cursor = db.query("workouts",
+                    new String[]{"exercise_id", "exercise_name"},
+                    "workout_date = ?", new String[]{V1_DATE}, null, null, null)) {
+                assertTrue(cursor.moveToFirst());
+                assertEquals("0025", cursor.getString(0));
+                assertEquals("barbell bench press", cursor.getString(1));
+            }
+
+            ContentValues cleared = new ContentValues();
+            cleared.putNull("exercise_id");
+            cleared.putNull("exercise_name");
+            assertEquals(1, db.update("workouts", cleared,
+                    "workout_date = ?", new String[]{V1_DATE}));
+            try (Cursor cursor = db.query("workouts",
+                    new String[]{"exercise_id", "exercise_name"},
+                    "workout_date = ?", new String[]{V1_DATE}, null, null, null)) {
+                assertTrue(cursor.moveToFirst());
+                assertTrue(cursor.isNull(0));
+                assertTrue(cursor.isNull(1));
+            }
+        } finally {
+            helper.close();
+        }
+    }
+
+    @Test
+    public void upgradedDatabase_reopensWithoutLosingData() {        createV1Database();
 
         FitnessDatabaseHelper first = new FitnessDatabaseHelper(context, UPGRADE_DB, 2);
         SQLiteDatabase db = first.getWritableDatabase();
@@ -299,6 +429,62 @@ public class DatabaseMigrationTest {
             assertEquals(1L, DatabaseUtils.queryNumEntries(reopened, "running_sessions"));
         } finally {
             second.close();
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Version-2 fixture
+    // ------------------------------------------------------------------
+
+    /** A genuine version-2 database: v1 schema plus the v2 columns and table. */
+    private void createV2Database() {
+        SQLiteDatabase db = context.openOrCreateDatabase(UPGRADE_DB, Context.MODE_PRIVATE, null);
+        try {
+            db.beginTransaction();
+            try {
+                db.execSQL(V1_DAILY_STEPS_SQL);
+                db.execSQL(V2_WORKOUTS_SQL);
+                db.execSQL(V1_GOALS_SQL);
+                db.execSQL(V1_SETTINGS_SQL);
+                db.execSQL(V2_RUNNING_SESSIONS_SQL);
+                db.execSQL("CREATE INDEX idx_workouts_date ON workouts (workout_date);");
+                db.execSQL("CREATE INDEX idx_workouts_type ON workouts (workout_type);");
+
+                ContentValues daily = new ContentValues();
+                daily.put("activity_date", V1_DATE);
+                daily.put("steps", 4321);
+                daily.put("source", "manual");
+                daily.put("created_at", V1_TIMESTAMP);
+                daily.put("updated_at", V1_UPDATED);
+                db.insertOrThrow("daily_steps", null, daily);
+
+                ContentValues workout = new ContentValues();
+                workout.put("workout_type", "Strength Training");
+                workout.put("workout_date", V1_DATE);
+                workout.put("duration_minutes", 45);
+                workout.put("notes", "v2 row");
+                workout.put("created_at", V1_TIMESTAMP);
+                workout.put("updated_at", V1_UPDATED);
+                db.insertOrThrow("workouts", null, workout);
+
+                ContentValues goal = new ContentValues();
+                goal.put("id", 1);
+                goal.put("daily_step_goal", 9000);
+                goal.put("daily_workout_minutes_goal", 45);
+                goal.put("updated_at", V1_UPDATED);
+                db.insertOrThrow("fitness_goals", null, goal);
+
+                insertSetting(db, "reminder_enabled", "true");
+                insertSetting(db, "auto_steps_enabled", "true");
+                insertSetting(db, "onboarding_completed", "true");
+
+                db.setTransactionSuccessful();
+            } finally {
+                db.endTransaction();
+            }
+            db.setVersion(2);
+        } finally {
+            db.close();
         }
     }
 

@@ -101,4 +101,66 @@ public class WorkoutRepositoryTest {
         assertFalse(repository.insert(workout).isSuccess());
         assertTrue(repository.getAll().isEmpty());
     }
+
+    @Test
+    public void exerciseFieldsRoundTrip() {
+        Workout workout = new Workout("Strength Training", DATE, 45, null);
+        workout.setExerciseId("0025");
+        workout.setExerciseName("barbell bench press");
+
+        assertTrue(repository.insert(workout).isSuccess());
+
+        Workout stored = repository.getById(workout.getId());
+        assertNotNull(stored);
+        assertEquals("0025", stored.getExerciseId());
+        assertEquals("barbell bench press", stored.getExerciseName());
+    }
+
+    @Test
+    public void blankExerciseFieldsAreStoredAsNull() {
+        Workout workout = new Workout("Strength Training", DATE, 30, null);
+        workout.setExerciseId("   ");
+        workout.setExerciseName("");
+
+        assertTrue(repository.insert(workout).isSuccess());
+
+        Workout stored = repository.getById(workout.getId());
+        assertNotNull(stored);
+        assertNull(stored.getExerciseId());
+        assertNull(stored.getExerciseName());
+    }
+
+    @Test
+    public void updateCanClearAndSetExerciseFields() {
+        Workout workout = new Workout("Strength Training", DATE, 45, "note");
+        workout.setExerciseId("0025");
+        workout.setExerciseName("barbell bench press");
+        assertTrue(repository.insert(workout).isSuccess());
+
+        Workout cleared = repository.getById(workout.getId());
+        assertNotNull(cleared);
+        cleared.setExerciseId(null);
+        cleared.setExerciseName(null);
+        assertTrue(repository.update(cleared).isSuccess());
+
+        Workout stored = repository.getById(workout.getId());
+        assertNotNull(stored);
+        assertNull(stored.getExerciseId());
+        assertNull(stored.getExerciseName());
+        assertEquals("note", stored.getNotes());
+    }
+
+    @Test
+    public void runningWorkoutLeavesExerciseFieldsNull() {
+        Workout workout = new Workout("Running", DATE, 1, null);
+        workout.setDurationSeconds(65);
+        workout.setStepCount(123);
+
+        assertTrue(repository.insert(workout).isSuccess());
+
+        Workout stored = repository.getById(workout.getId());
+        assertNotNull(stored);
+        assertNull(stored.getExerciseId());
+        assertNull(stored.getExerciseName());
+    }
 }

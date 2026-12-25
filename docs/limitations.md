@@ -86,11 +86,22 @@ limitations below are known and deliberate unless stated otherwise.
   explains the consequence instead of silently failing.
 * Not verified across reboots, force-stops and every Android version.
 
+## Exercise catalog
+
+* Strength Training workouts can name **one** exercise from a bundled, text-only
+  catalog of 1,324 exercises (see [exercise-catalog.md](exercise-catalog.md)).
+  There is no sets/reps/weight logging and no multi-exercise session yet.
+* No exercise images or GIFs ship with the app: the upstream media is © Gym visual
+  and needs a separate licence, so the picker shows text steps only.
+* The catalog has no walking, running, cycling or yoga entries, so the exercise
+  field is only offered for Strength Training.
+
 ## Database migrations
 
-* Schema version is 2. The additive 1 → 2 migration preserves existing steps, workouts,
-  goals and reminder settings, and is tested from a genuine version-1 database.
-* A real installed-APK V1 → V2 upgrade has not been performed.
+* Schema version is 3. The additive 1 → 2 and 2 → 3 migrations preserve existing
+  steps, workouts, goals and reminder settings, and are tested from genuine
+  version-1 and version-2 databases.
+* A real installed-APK upgrade (V1 → V2 or V2 → V3) has not been performed.
 * `onDowngrade` recreates the schema, which destroys data.
 
 ## UI and accessibility
@@ -105,7 +116,9 @@ limitations below are known and deliberate unless stated otherwise.
 
 ## Testing gaps
 
-* 95 JVM unit tests and 104 instrumented tests pass on the API 30 emulator.
+* 104 JVM unit tests and 114 instrumented tests pass (2026-12-25, Medium Phone
+  API 37.0 emulator; see [testing.md](testing.md)). The older 104-test
+  instrumented run recorded there was on the API 30 emulator.
 * The emulator has no step-counter sensor, so real sensor accuracy, cadence from real
   movement, notification permission flows, FGS background execution, reboot recovery
   and OEM battery behaviour are **NOT RUN**.

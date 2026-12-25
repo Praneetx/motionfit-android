@@ -124,6 +124,7 @@ public class WorkoutAdapter extends RecyclerView.Adapter<WorkoutAdapter.WorkoutV
         private final View badge;
         private final ImageView iconView;
         private final TextView typeView;
+        private final TextView exerciseView;
         private final TextView metaView;
         private final TextView notesView;
         private final TextView deleteButton;
@@ -134,6 +135,7 @@ public class WorkoutAdapter extends RecyclerView.Adapter<WorkoutAdapter.WorkoutV
             badge = itemView.findViewById(R.id.itemWorkoutBadge);
             iconView = itemView.findViewById(R.id.itemWorkoutIcon);
             typeView = itemView.findViewById(R.id.itemWorkoutType);
+            exerciseView = itemView.findViewById(R.id.itemWorkoutExercise);
             metaView = itemView.findViewById(R.id.itemWorkoutMeta);
             notesView = itemView.findViewById(R.id.itemWorkoutNotes);
             deleteButton = itemView.findViewById(R.id.itemDelete);
@@ -142,6 +144,7 @@ public class WorkoutAdapter extends RecyclerView.Adapter<WorkoutAdapter.WorkoutV
         void bind(final Workout workout) {
             Context context = itemView.getContext();
             typeView.setText(workout.getWorkoutType());
+            bindExercise(workout.getExerciseName());
 
             int tone = colorForType(context, workout.getWorkoutType());
             GradientDrawable badgeBg = new GradientDrawable();
@@ -175,6 +178,9 @@ public class WorkoutAdapter extends RecyclerView.Adapter<WorkoutAdapter.WorkoutV
                         R.string.workout_row_meta, displayDate, duration));
             }
 
+            row.setContentDescription(context.getString(
+                    R.string.workout_edit_action_description,
+                    workout.getWorkoutType(), displayDate));
             deleteButton.setContentDescription(context.getString(
                     R.string.workout_delete_action_description,
                     workout.getWorkoutType(), displayDate));
@@ -203,6 +209,17 @@ public class WorkoutAdapter extends RecyclerView.Adapter<WorkoutAdapter.WorkoutV
                     listener.onWorkoutDelete(workout);
                 }
             });
+        }
+
+        /** Shows the optional exercise name under the workout type. */
+        private void bindExercise(String exerciseName) {
+            if (exerciseName == null || exerciseName.trim().isEmpty()) {
+                exerciseView.setVisibility(View.GONE);
+                exerciseView.setText(null);
+            } else {
+                exerciseView.setText(exerciseName.trim());
+                exerciseView.setVisibility(View.VISIBLE);
+            }
         }
     }
 }

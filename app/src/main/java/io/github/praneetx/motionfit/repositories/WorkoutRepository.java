@@ -252,6 +252,8 @@ public class WorkoutRepository {
         } else {
             values.put(DatabaseContract.COL_W_STEP_COUNT, workout.getStepCount());
         }
+        putTrimmedOrNull(values, DatabaseContract.COL_W_EXERCISE_ID, workout.getExerciseId());
+        putTrimmedOrNull(values, DatabaseContract.COL_W_EXERCISE_NAME, workout.getExerciseName());
         String notes = workout.getNotes();
         if (notes == null || notes.trim().isEmpty()) {
             values.putNull(DatabaseContract.COL_W_NOTES);
@@ -259,6 +261,15 @@ public class WorkoutRepository {
             values.put(DatabaseContract.COL_W_NOTES, notes.trim());
         }
         return values;
+    }
+
+    /** Stores trimmed text, or SQL NULL when the value is blank/absent. */
+    private static void putTrimmedOrNull(ContentValues values, String column, String value) {
+        if (value == null || value.trim().isEmpty()) {
+            values.putNull(column);
+        } else {
+            values.put(column, value.trim());
+        }
     }
 
     private static Workout mapCursor(Cursor cursor) {
@@ -273,6 +284,10 @@ public class WorkoutRepository {
         workout.setStepCount(cursor.isNull(stepsIndex) ? null : cursor.getInt(stepsIndex));
         int notesIndex = cursor.getColumnIndexOrThrow(DatabaseContract.COL_W_NOTES);
         workout.setNotes(cursor.isNull(notesIndex) ? null : cursor.getString(notesIndex));
+        int exerciseIdIndex = cursor.getColumnIndexOrThrow(DatabaseContract.COL_W_EXERCISE_ID);
+        workout.setExerciseId(cursor.isNull(exerciseIdIndex) ? null : cursor.getString(exerciseIdIndex));
+        int exerciseNameIndex = cursor.getColumnIndexOrThrow(DatabaseContract.COL_W_EXERCISE_NAME);
+        workout.setExerciseName(cursor.isNull(exerciseNameIndex) ? null : cursor.getString(exerciseNameIndex));
         workout.setCreatedAt(cursor.getString(cursor.getColumnIndexOrThrow(DatabaseContract.COL_W_CREATED_AT)));
         workout.setUpdatedAt(cursor.getString(cursor.getColumnIndexOrThrow(DatabaseContract.COL_W_UPDATED_AT)));
         return workout;
